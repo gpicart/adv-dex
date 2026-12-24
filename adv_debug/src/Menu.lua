@@ -16,7 +16,8 @@ Menu.LABEL = "DEBUG"
 -- Outermost on START, so the row is the last one whatever other mods add.
 Menu.PRIORITY = 1000
 
--- env = { open(layer, screen), close(layer), leave() (START too), sound(name) }
+-- env = { open(layer, screen), close(layer), leave() (START too),
+-- sound(name), touch() (src/Backup.lua) }
 function Menu.new(env)
   return setmetatable({ env = env, entries = {}, pages = {} }, Menu)
 end
@@ -43,6 +44,28 @@ function Menu:back()
   self.pages[#self.pages] = nil
   local page = self:top()
   if page then page:refresh() else self.env.close(Menu.LAYER) end
+end
+
+-- A change to the save: its copy first (env.touch), then `change()`, which
+-- answers false and why when it cannot.  Says `note` or that reason on
+-- `list`; answers whether it changed.
+function Menu:edit(list, change, note)
+  self.env.touch()
+  local ok, why = change()
+  if ok == false then
+    list:say("Cannot: " .. tostring(why), "red")
+    return false
+  end
+  if note then list:say(note) end
+  return true
+end
+
+-- The same from a page that picks something: it goes back and the page
+-- under it says it.
+function Menu:choose(list, change, note)
+  if not self:edit(list, change) then return end
+  self:back()
+  if note then self:top():say(note) end
 end
 
 -- Out of every menu, to the map.

@@ -3,6 +3,9 @@
 --
 -- Pure: `maps` is the engine's { [id] = def }, `nameOf(id, section)` answers
 -- a place's name as the game writes it.
+local MODULE = ...
+local Names = require(MODULE:gsub("Places$", "Names"))
+
 local Places = {}
 
 Places.TABS = {
@@ -25,18 +28,11 @@ local function hidden(id)
   return id:find("PROTOTYPE", 1, true) ~= nil or TOWER[id:match("^[RS][UA]_BATTLE_TOWER_(.+)$")] == true
 end
 
--- "LITTLEROOT TOWN" as "Littleroot Town".
-function Places.title(name)
-  return (tostring(name):gsub("%a[%a\128-\255']*", function(word)
-    return word:sub(1, 1):upper() .. word:sub(2):lower()
-  end))
-end
-
 local function letters(text) return (tostring(text):upper():gsub("[^%w]", "")) end
 
 local function word(token)
   if token:match("^B?%d+[FR]$") then return token end
-  return (Places.title(token):gsub("(%a)(%d)", "%1 %2"))
+  return (Names.title(token):gsub("(%a)(%d)", "%1 %2"))
 end
 
 -- What sets a map apart in its place: "EM_ROUTE104_PRETTY_PETAL_FLOWER_SHOP"
@@ -50,7 +46,7 @@ function Places.label(id, place)
     joined = joined .. token
     if joined == wanted then from = i + 1 end
   end
-  if from > #tokens then return Places.title(place) end
+  if from > #tokens then return Names.title(place) end
   local out = {}
   for i = from, #tokens do out[#out + 1] = word(tokens[i]) end
   return table.concat(out, " ")
@@ -69,7 +65,7 @@ local function gather(maps, nameOf)
       local section = tonumber(def.regionMapSectionId) or 0
       local name = nameOf(id, section)
       if not name or name == "" then name = "No name" end
-      local place = byName[name] or { name = Places.title(name), section = section, maps = {}, types = {} }
+      local place = byName[name] or { name = Names.title(name), section = section, maps = {}, types = {} }
       byName[name] = place
       place.section = math.min(place.section, section)
       place.maps[#place.maps + 1] = { id = id, label = Places.label(id, name) }
