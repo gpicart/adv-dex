@@ -98,7 +98,7 @@ return function(game)
     openStart()
     check(not rowOf("dexnav"), "no Pokedex: no DEXNAV row")
     leave()
-    for _, what in ipairs({ "POKEDEX", "POKEMON", "POKENAV" }) do setFlag("FLAG_SYS_" .. what .. "_GET") end
+    for _, what in ipairs({ "POKEDEX", "POKEMON" }) do setFlag("FLAG_SYS_" .. what .. "_GET") end
     exports.setOption("dexnav", "off")
     openStart()
     check(not rowOf("dexnav"), "DEXNAV on OFF: no row")

@@ -17,8 +17,9 @@
 --   * the legendaries (src/legends/): on the map (src/Legends.lua,
 --     src/LegendArt.lua), the event islands' tickets (src/Tickets.lua), and
 --     Kanto's three beasts, one after the other (src/Beasts.lua);
---   * DEXNAV: the map's wild Pokemon, from the START menu, a call to
---     battle one of them, and the chain of the same species (src/nav/).
+--   * DEXNAV: the map's wild Pokemon, from the START menu, Hoenn's PokeNav
+--     or SELECT, a call to battle one of them, and the chain of the same
+--     species (src/nav/).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -28,7 +29,8 @@ local MODULES = {
   "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
-  "nav.Call", "nav.Field", "nav.Chain",
+  "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
+  "nav.Select",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -229,6 +231,8 @@ local function dexNavEnv(app, parts)
     parts.Stack.push(layer, screen, { hideBelow = true, fullscreen = true })
   end
   env.close = parts.Stack.pop
+  -- Until installSelect.
+  env.select = { get = function() return false end, toggle = function() end }
   function env.random(n) return parts.Rng.Random() % n end
   function env.calls() return app.option("dexnavCall") == "on" end
   function env.around() return m["nav.Field"].around(parts, m["nav.Call"].RODS) end
@@ -281,10 +285,47 @@ local function installDexNav(app)
     Space = "core.game3.scripting.space",
     Stack = "ui.game3.stack",
     StartMenu = "ui.game3.start_menu",
+    EmeraldNav = "ui.game3.rse.pokenav.init",
+    RubyNav = "ui.game3.rs.pokenav.init",
   })
   if not parts then return end
-  app.m["nav.DexNav"].install(app.m, dexNavEnv(app, parts), app.mod.hooks,
-    function() return app.option("dexnav") == "on" end)
+  local function on() return app.option("dexnav") == "on" end
+  local env = dexNavEnv(app, parts)
+  app.dexNav = { env = env, open = app.m["nav.DexNav"].install(app.m, env, app.mod.hooks, on) }
+end
+
+-- The DexNav on SELECT.  After installDexNav, whose screens assign it.
+local function installSelect(app)
+  local parts = engineParts({
+    Field = "core.game3.field",
+    Game3 = "core.Game3",
+    Link = "core.game3.link",
+    Map = "core.game3.map",
+    Pike = "core.game3.rse.frontier.pike",
+    Player = "core.game3.player",
+    Pyramid = "core.game3.rse.frontier.pyramid",
+    Runtime = "core.game3.runtime",
+    UnionRoom = "core.game3.link.union_room",
+  })
+  if not (parts and app.dexNav) then return end
+  local function on() return app.option("dexnav") == "on" end
+  app.dexNav.env.select = app.m["nav.Select"].install(parts, app.mod.save, on, app.dexNav.open)
+end
+
+-- The DexNav in Hoenn's PokeNav.  After installDexNav, which says how to
+-- open it.
+local function installPokeNav(app)
+  local parts = engineParts({
+    EmeraldGfx = "ui.game3.rse.pokenav.gfx",
+    Font = "ui.game3.frlg_font",
+    MainMenu = "ui.game3.rse.pokenav.main_menu",
+    RubyGfx = "ui.game3.rs.pokenav.gfx",
+    RubyNav = "ui.game3.rs.pokenav.init",
+  })
+  if not (parts and app.dexNav) then return end
+  local function on() return app.option("dexnav") == "on" end
+  app.m["nav.PokeNav"].installEmerald(parts, on, app.dexNav.open)
+  app.m["nav.PokeNav"].installRuby(parts, on, app.dexNav.open)
 end
 
 local function exportAll(exports, app)
@@ -310,6 +351,8 @@ return function(mod)
   installNationalDex(app)
   installChain(app)
   installDexNav(app)
+  installSelect(app)
+  installPokeNav(app)
   mod.exports = mod.exports or {}
   exportAll(mod.exports, app)
 end
