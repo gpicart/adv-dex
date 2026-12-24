@@ -97,6 +97,16 @@ Raikou, Entei and Suicune roam one after the other, on REGION and NATIONAL: the 
 
 The Pokedex's AREA page shows the spots of the tables. A change of WILD counts from the next map.
 
+## DexNav
+
+With DEXNAV on, the START menu has a DEXNAV row once you have the Pokedex. It opens on the wild Pokemon of the map you are standing on.
+
+- A line for each way of meeting them: grass, cave or inside a building, SURF, ROCK SMASH and the three rods. The likeliest come first; the ones you have never seen are grey shapes, the caught ones carry a ball, and WILD's guests an orange corner.
+- At the foot, the one under the cursor: its levels and how often it appears that way, guests counted in.
+- A opens its card, with every way of meeting it on that map. Left and right go to the next one.
+
+It lists what the map's tables give: not Feebas's own tiles, outbreaks, roaming Pokemon or the legendaries that stand on the map. DEXNAV CALL and DEXNAV CHAIN change nothing yet.
+
 ## Trade evolutions
 
 With TRADE EVOS on ON:

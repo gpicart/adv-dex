@@ -1,0 +1,87 @@
+-- The DexNav's data: each way of meeting wild Pokemon on a map, with who
+-- comes that way, how often and at what levels.  Pure Lua, over the game's
+-- encounter table of the map and WILD's guests on it (src/Wild.lua).
+local Ways = {}
+
+-- By the areas' keys (Guests.AREAS), and the land's other two looks.
+Ways.LABELS = {
+  land = "GRASS", cave = "CAVE", floor = "INSIDE", water = "SURF", rocks = "ROCK SMASH",
+  old = "OLD ROD", good = "GOOD ROD", super = "SUPER ROD",
+}
+
+-- Adds the slots of `area` to `found`, `weight` of them (0 to 1).
+local function addSlots(found, slots, area, weight, guest)
+  for i, odds in ipairs(area.odds) do
+    local slot = slots[area.from + i - 1]
+    if slot then
+      local row = found.by[slot.species]
+      if not row then
+        row = { species = slot.species, share = 0, min = slot.minLevel, max = slot.maxLevel, guest = guest }
+        found.by[slot.species], found.list[#found.list + 1] = row, row
+      end
+      row.share = row.share + odds * weight
+      row.min, row.max = math.min(row.min, slot.minLevel), math.max(row.max, slot.maxLevel)
+    end
+  end
+end
+
+-- The likeliest first; the lower number breaks a tie.
+local function byShare(a, b)
+  if math.abs(a.share - b.share) > 1e-6 then return a.share > b.share end
+  return a.species < b.species
+end
+
+-- A map's ways as { key, label, rows = { { species, share (of 100), min, max,
+-- guest } ... } }.
+--   header     the game's table for the map, nil for none;
+--   guests     its guests' slots by field, nil for none;
+--   areas      Guests.AREAS;
+--   guestOdds  one encounter in this many is a guest;
+--   land       what the map's land is: "land", "cave" or "floor".
+function Ways.of(header, guests, areas, guestOdds, land)
+  local out = {}
+  for _, area in ipairs(areas) do
+    local native = header and header[area.field] and header[area.field].slots
+    if native and native[area.from] then
+      local mine, found = guests and guests[area.field], { by = {}, list = {} }
+      addSlots(found, native, area, mine and 1 - 1 / guestOdds or 1, false)
+      if mine then addSlots(found, mine, area, 1 / guestOdds, true) end
+      table.sort(found.list, byShare)
+      local key = area.key == "land" and land or area.key
+      out[#out + 1] = { key = key, label = Ways.LABELS[key], rows = found.list }
+    end
+  end
+  return out
+end
+
+-- A map's land by its type (pret MAP_TYPE_*): caves are 4, buildings 8.
+function Ways.landOf(mapType)
+  return mapType == 4 and "cave" or mapType == 8 and "floor" or "land"
+end
+
+-- Every way of meeting `species` there, as { way, row } pairs.
+function Ways.meeting(ways, species)
+  local out = {}
+  for _, way in ipairs(ways) do
+    for _, row in ipairs(way.rows) do
+      if row.species == species then out[#out + 1] = { way = way, row = row } end
+    end
+  end
+  return out
+end
+
+-- How many species there are, and how many of them `caught(species)`.
+function Ways.count(ways, caught)
+  local seen, all, own = {}, 0, 0
+  for _, way in ipairs(ways) do
+    for _, row in ipairs(way.rows) do
+      if not seen[row.species] then
+        seen[row.species], all = true, all + 1
+        if caught(row.species) then own = own + 1 end
+      end
+    end
+  end
+  return own, all
+end
+
+return Ways

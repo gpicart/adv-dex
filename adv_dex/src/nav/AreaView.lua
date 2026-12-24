@@ -1,0 +1,65 @@
+-- The DexNav's area screen: a line of icons for each way of meeting a
+-- Pokemon on the map, and the one under the cursor at the foot.
+local AreaView = {}
+
+local PITCH, LINE_H, LEFT, TOP, FOOT = 26, 28, 25, 20, 132
+
+local function head(ui, view)
+  ui.box(ui.DARK, 0, 0, 240, 19)
+  ui.text(view.title, 6, 2, ui.WHITE)
+  ui.textTo(226, view.own .. "/" .. view.all, 4, ui.WHITE)
+  ui.drawing(view.icons.BALL, 228, 6)
+end
+
+local function tile(ui, def, x, y)
+  ui.frame(def.edge, def.tile, x, y, 18, 18)
+  ui.drawing(def, x + 3, y + 3)
+end
+
+local function cell(ui, view, row, x, y, chosen)
+  if chosen then ui.frame({ 248, 168, 32 }, { 255, 240, 200 }, x, y + 1, PITCH, LINE_H - 3) end
+  if row.guest then ui.corner(x + PITCH - 2, y + 2) end
+  local state = view.state(row.species)
+  ui.icon(row.species, x - 3, y - 5, state == "unseen")
+  if state == "caught" then ui.drawing(view.icons.BALL, x + 17, y + 17) end
+end
+
+local function lineAt(ui, view, n, y)
+  local cursor = view.cursor
+  local line, after = cursor.lines[n], cursor.lines[n + 1]
+  if line.first then tile(ui, view.icons.WAYS[line.way.key], 4, y + 5) end
+  for i, row in ipairs(line.cells) do
+    cell(ui, view, row, LEFT + (i - 1) * PITCH, y, n == cursor.line and i == cursor.col)
+  end
+  if not after or after.first then ui.box(ui.LINE, 4, y + LINE_H - 1, 228, 1) end
+end
+
+local function foot(ui, view)
+  ui.box(ui.PANEL, 0, FOOT, 240, 28)
+  ui.box(ui.EDGE, 0, FOOT, 240, 1)
+  local way, row = view.cursor:at()
+  if not row then return end
+  ui.text(view.name(row.species), 6, FOOT, ui.INK)
+  ui.textTo(234, view.levels(row), FOOT + 2, ui.INK)
+  ui.text(way.label .. (row.guest and "  GUEST" or ""), 6, FOOT + 14, row.guest and ui.ORANGE or ui.GREY, true)
+  ui.share(110, FOOT + 19, 70, row.share)
+  ui.text(view.percent(row.share), 184, FOOT + 14, ui.INK, true)
+  ui.text("{A_BUTTON}", 222, FOOT + 14, ui.INK, true)
+end
+
+-- `ui` is Paint's brush; `view` is what DexNav.lua's screen says of itself.
+function AreaView.draw(ui, view)
+  ui.box(ui.WHITE, 0, 0, 240, 160)
+  head(ui, view)
+  local cursor = view.cursor
+  if #cursor.lines == 0 then ui.text("No wild POKéMON here.", 58, 66, ui.GREY) end
+  for k = 1, math.min(cursor.ON_SCREEN, #cursor.lines - cursor.top) do
+    lineAt(ui, view, cursor.top + k, TOP + (k - 1) * LINE_H)
+  end
+  local above, below = cursor:more()
+  if above then ui.arrow(232, 25, -1) end
+  if below then ui.arrow(232, 126, 1) end
+  foot(ui, view)
+end
+
+return AreaView
