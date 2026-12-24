@@ -5,6 +5,8 @@ A debug menu to test Advance Moves, Advance Challenge and Advance Dex by hand, i
 It opens with the DEBUG row at the end of START. The buttons are on each page's last line; tabs change with SELECT (in Ruby, Sapphire and Emerald with L and R too: in FireRed and LeafGreen those open the game's HELP).
 
 - **Warp to map**: every map of the game, by place. It lands where Fly does, or beside a door, or on the widest ground; a map that is all water is landed on surfing.
+- **Story**: the marks of a save's progress. Badges, League won, the Pokedex, the National Dex, the event tickets (with the flag that lets the ferry sail), the Pokedex's seen and caught by groups, and the trainers beaten, this map's one by one or all of them reset. It sets marks and does not play the story: people stay where their own flags put them. In Hoenn the ferry asks for the League; in FireRed and LeafGreen the tickets page has a row that makes Vermilion's ferry sail.
+- **Clock**: the hour and the minute, on the same day, in Ruby, Sapphire and Emerald. It says which tide Shoal Cave has on entering, and whether Eevee evolves by friendship into Espeon or Umbreon.
 - **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
 - **Heal party**: HP, PP and status.
 

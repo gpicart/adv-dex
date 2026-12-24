@@ -4,26 +4,35 @@
 --
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
-local MODULES = { "Backup", "Heal", "Menu", "Switches", "Warp", "World" }
+local MODULES = { "Backup", "Clock", "Heal", "Menu", "Story", "Switches", "Warp", "World" }
 
 local ENGINE = {
   Audio = "core.game3.audio",
+  Bag = "core.game3.bag",
   Collision = "core.game3.collision",
+  Constants = "core.game3.constants",
+  Dex = "core.game3.dex",
   Encounters = "core.game3.encounters",
   Field = "core.game3.field",
+  Flags = "core.game3.scripting.flags",
   Map = "core.game3.map",
   Mapsec = "ui.game3.rse.mapsec",
   Party = "core.game3.party",
   Player = "core.game3.player",
+  PokedexData = "core.game3.pokedex_data",
+  Pokemon = "core.game3.pokemon",
   Profile = "core.game3.profile",
+  Rtc = "core.game3.rtc",
   Runtime = "core.game3.runtime",
   SaveData = "core.SaveData",
   Sections = "import.gba.map_sections_extract",
   Sounds = "core.game3.se_ids",
+  Space = "core.game3.scripting.space",
   Stack = "ui.game3.stack",
   StartMenu = "ui.game3.start_menu",
   Tiles = "core.CollPermissions",
   TrainerSight = "core.game3.trainer_sight",
+  Trainers = "core.game3.scripting.trainers",
   Warp = "core.game3.warp",
 }
 
@@ -55,8 +64,11 @@ return function(mod)
   world.touch = newTouch(mod, m, parts)
   m.Warp.install(menu, world)
   local switches = m.Switches.install(menu, parts)
+  local story = m.Story.install(menu, parts, world.touch)
+  m.Clock.install(menu, parts, world.touch)
   m.Heal.install(menu, parts, world.touch)
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
   mod.exports.menu, mod.exports.world, mod.exports.switches = menu, world, switches
+  mod.exports.story = story
 end
