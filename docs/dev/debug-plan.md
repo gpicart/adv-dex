@@ -2,7 +2,7 @@
 
 A debug menu for the five Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen), to test Advance Moves, Advance Challenge and Advance Dex by hand without playing thirty hours for each check: warp, edit the party and the bag, put the save at a point of the League, fight anyone, and try what each mod adds.
 
-Status: approved by gpicart 2026-12-24. Coded: PRs 1, 2 and 5.
+Status: approved by gpicart 2026-12-24. Coded: PRs 1, 2, 4 and 5.
 
 ## Decisions taken in the brainstorm
 
@@ -28,7 +28,7 @@ Maps, species, moves, items and trainers are read from the engine when the page 
 | Money and coins | Both, by number |
 | Story | Badges, League won, National Dex, event tickets, Pokedex seen and caught, trainers beaten |
 | Clock | The hour, in Ruby, Sapphire and Emerald (Shoal Cave's tide, Espeon and Umbreon). FireRed and LeafGreen have none, so no row |
-| Battle | Bosses, Trainers and Wild tabs. SELECT shows the team without fighting. A loss does not black out, and the party, bag, money and flags come back after it unless asked otherwise |
+| Battle | Bosses, Trainers and Wild tabs. START shows the team without fighting (SELECT turns the tabs in FireRed and LeafGreen). A loss does not black out, and the party, bag, money and flags come back after it unless asked otherwise |
 | Switches | No wild encounters, walk through walls, trainers do not see you. Off again each time the game starts |
 | Heal party | As a Pokemon Center |
 
