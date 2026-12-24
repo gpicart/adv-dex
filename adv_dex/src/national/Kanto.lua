@@ -1,0 +1,101 @@
+-- What NATIONAL adds to FireRed and LeafGreen's maps, on top of REGION's
+-- guests (src/guests/Kanto.lua, same lines): Hoenn's species, and Johto's
+-- that the two games lack or keep for the Sevii Islands.
+local Kanto = {}
+
+Kanto.MAPS = {
+  -- Before the first badge.
+  ROUTE1 = { land = "SENTRET 30 2-4, POOCHYENA 30 2-4, ZIGZAGOON 30 2-4" },
+  ROUTE2 = { land = "HOOTHOOT 30 3-5, TAILLOW 30 3-5, WURMPLE 30 3-5" },
+  ROUTE22 = { land = "LOTAD 30 3-5, SEEDOT 30 3-5, SKITTY 20 3-5, RALTS 10 4-5", good = "CORPHISH 100 10-20" },
+  VIRIDIAN_FOREST = {
+    land = "WURMPLE 20 4-6, LEDYBA 20 4-6, SPINARAK 20 4-6, SHROOMISH 20 5-6, SLAKOTH 15 5-6, NINCADA 15 5-6",
+  },
+
+  -- First and second badge.
+  ROUTE3 = { land = "WHISMUR 30 6-8, MAKUHITA 25 6-8, SNUBBULL 20 6-8" },
+  MT_MOON_1F = { land = "WHISMUR 30 7-10, ARON 20 8-10, LUNATONE 15 9-11, SOLROCK 15 9-11, NOSEPASS 15 8-10" },
+  MT_MOON_B1F = { land = "ARON 30 7-10, LUNATONE 20 8-10, SOLROCK 20 8-10, TOGEPI 10 8-10" },
+  MT_MOON_B2F = { land = "ARON 30 8-11, LUNATONE 20 9-12, SOLROCK 20 9-12, NOSEPASS 20 8-11" },
+  ROUTE4 = { land = "NUMEL 25 8-12, SPINDA 20 8-12", water = "BARBOACH 100 15-30" },
+  ROUTE24 = { land = "ROSELIA 20 12-14, VOLBEAT 15 12-14, ILLUMISE 15 12-14", water = "CORPHISH 100 15-30" },
+  ROUTE25 = { land = "SUNKERN 20 10-13, PINECO 20 11-14, SURSKIT 15 11-14, RALTS 10 11-14" },
+
+  -- Second to fourth badge.
+  ROUTE5 = { land = "HOPPIP 20 13-15, SWABLU 20 13-16, SKITTY 15 13-16" },
+  ROUTE6 = { land = "MAREEP 20 13-16, GULPIN 20 13-16" },
+  VERMILION_CITY = { water = "WINGULL 60 10-25, CHINCHOU 40 15-30" },
+  ROUTE11 = {
+    land = "ELECTRIKE 30 12-15, WINGULL 20 12-15, PLUSLE 15 12-15, MINUN 15 12-15",
+    water = "CARVANHA 100 15-30",
+  },
+  DIGLETTS_CAVE_B1F = { land = "NINCADA 40 15-19, TRAPINCH 30 15-22" },
+  ROUTE9 = { land = "NUMEL 20 11-17, CACNEA 20 14-17, PHANPY 15 14-17" },
+  ROUTE10 = { land = "ELECTRIKE 25 11-17, CACNEA 15 14-17", water = "BARBOACH 100 15-30" },
+  ROCK_TUNNEL_1F = { land = "ARON 25 14-17, MAKUHITA 25 14-17, NOSEPASS 15 14-17, SABLEYE 15 14-17, MAWILE 15 14-17" },
+  ROCK_TUNNEL_B1F = {
+    land = "MEDITITE 25 14-17, BALTOY 25 14-17, SABLEYE 15 14-17, MAWILE 15 14-17", rocks = "SHUCKLE 100 15-30",
+  },
+  ROUTE8 = { land = "MEDITITE 20 16-19, HOUNDOUR 20 16-19" },
+  ROUTE7 = { land = "SPOINK 20 18-21, GULPIN 20 18-21, SMEARGLE 10 19-21" },
+  POKEMON_TOWER_3F = { land = "SHUPPET 30 14-18, DUSKULL 30 14-18" },
+  POKEMON_TOWER_4F = { land = "SHUPPET 30 14-18, DUSKULL 30 14-18" },
+  POKEMON_TOWER_5F = { land = "SHUPPET 30 15-19, DUSKULL 30 15-19" },
+  POKEMON_TOWER_6F = { land = "SHUPPET 30 16-20, DUSKULL 30 16-20, CHIMECHO 10 18-20" },
+  POKEMON_TOWER_7F = { land = "SHUPPET 30 17-21, DUSKULL 30 17-21, CHIMECHO 15 18-22" },
+
+  -- Fourth to sixth badge.
+  ROUTE12 = { land = "SWABLU 25 23-26, KECLEON 15 23-26", water = "WAILMER 100 20-35" },
+  ROUTE13 = { land = "TROPIUS 15 24-27, YANMA 15 23-26" },
+  ROUTE14 = { land = "GLIGAR 25 23-26, AIPOM 20 23-26" },
+  ROUTE15 = { land = "MILTANK 25 24-27, SUDOWOODO 20 24-27" },
+  ROUTE16 = { land = "ZANGOOSE 25 21-24, SEVIPER 25 21-24" },
+  ROUTE17 = { land = "CACNEA 30 23-27, SPINDA 20 22-25, ABSOL 10 25-28" },
+  ROUTE18 = { land = "GIRAFARIG 30 23-27, CASTFORM 15 24-26" },
+  SAFARI_ZONE_CENTER = { land = "STANTLER 15 24-28, GIRAFARIG 15 24-28" },
+  SAFARI_ZONE_EAST = { land = "AIPOM 15 24-28, MILTANK 10 25-28" },
+  SAFARI_ZONE_NORTH = { land = "TEDDIURSA 20 25-29, HERACROSS 10 26-30" },
+  SAFARI_ZONE_WEST = { land = "TROPIUS 15 26-30, STANTLER 15 25-29" },
+  POWER_PLANT = { land = "ELECTRIKE 40 23-25, PLUSLE 20 24-28, MINUN 20 24-28" },
+
+  -- Sixth to eighth badge.
+  PALLET_TOWN = { water = "WINGULL 60 10-24, LUVDISC 40 15-30" },
+  ROUTE19 = { water = "WINGULL 60 15-24, WAILMER 40 20-35" },
+  ROUTE20 = { water = "SPHEAL 60 25-31, WAILMER 40 25-35" },
+  ROUTE_21_NORTH = { water = "WINGULL 60 15-24, LUVDISC 40 15-30" },
+  ROUTE_21_SOUTH = { water = "CHINCHOU 60 20-26, CORSOLA 40 20-35" },
+  CINNABAR_ISLAND = { water = "CORSOLA 60 20-35, CLAMPERL 40 20-35" },
+  SEAFOAM_ISLANDS_1F = { land = "SPHEAL 55 26-31" },
+  SEAFOAM_ISLANDS_B1F = { land = "SPHEAL 40 27-31, SNORUNT 20 28-32" },
+  SEAFOAM_ISLANDS_B2F = { land = "SPHEAL 30 28-31, SNORUNT 30 28-32" },
+  SEAFOAM_ISLANDS_B3F = { land = "SNORUNT 40 28-34" },
+  SEAFOAM_ISLANDS_B4F = { land = "SNORUNT 40 28-35" },
+  POKEMON_MANSION_1F = { land = "TORKOAL 15 28-32, HOUNDOUR 10 26-29" },
+  POKEMON_MANSION_2F = { land = "TORKOAL 15 28-32, NUMEL 10 28-32" },
+  POKEMON_MANSION_3F = { land = "TORKOAL 15 28-32, HOUNDOUR 10 26-29" },
+  POKEMON_MANSION_B1F = { land = "TORKOAL 15 30-34, NUMEL 10 28-32" },
+
+  -- The way to the League.
+  ROUTE23 = { land = "ZANGOOSE 15 33-38, SEVIPER 15 33-38, ABSOL 10 34-38" },
+  VICTORY_ROAD_1F = { land = "LAIRON 15 34-40, PUPITAR 5 36-40" },
+  VICTORY_ROAD_2F = { land = "LAIRON 15 36-41, METANG 5 38-42" },
+  VICTORY_ROAD_3F = { land = "MEDICHAM 15 38-42, SHELGON 5 36-42" },
+}
+
+-- Fixed slots, as REGION's: the other regions' starters and fossils, and the
+-- rare ones that would take too much of a map with few guests.
+Kanto.CHOICES = {
+  ROUTE5 = { land = "CHIKORITA 10 13-15" },
+  ROUTE6 = { land = "TOTODILE 10 13-16" },
+  ROUTE7 = { land = "CYNDAQUIL 10 17-19" },
+  ROUTE12 = { land = "MUDKIP 10 24-26" },
+  ROUTE15 = { land = "TREECKO 10 24-26" },
+  ROUTE16 = { land = "TORCHIC 10 22-24" },
+  SAFARI_ZONE_NORTH = { super = "LILEEP 15 25-30" },
+  SAFARI_ZONE_WEST = { super = "ANORITH 15 25-30" },
+  ROUTE25 = { good = "FEEBAS 20 10-20" },
+  SEAFOAM_ISLANDS_B3F = { water = "RELICANTH 5 30-35" },
+  SEAFOAM_ISLANDS_B4F = { water = "RELICANTH 5 30-35" },
+}
+
+return Kanto
