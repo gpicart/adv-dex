@@ -1,5 +1,5 @@
--- The way in and out of the new entry: A on a Pokemon of the game's own
--- lists.  SELECT leaves to the game's own entry, which then works as ever.
+-- The new Pokedex in the place of the game's, and the way to the game's own
+-- from inside it: the whole of it, or one entry that comes straight back.
 -- The entry of a new catch stays the game's.
 local Native = {}
 
@@ -7,84 +7,88 @@ local function indexOf(list, value)
   for i, entry in ipairs(list) do if entry == value then return i end end
 end
 
--- FireRed and LeafGreen.  engine = { KantoDex, PokedexData, Dex, Pokemon }.
+-- `Pokedex.show` opens ours when it is on.  Answers the game's own.
+local function takeOver(Pokedex, enabled, open)
+  local show = Pokedex.show
+  function Pokedex.show(dex, opts)
+    if not enabled() then return show(dex, opts) end
+    return open(opts and opts.onClose)
+  end
+  return show
+end
+
 local ROWS_ON_SCREEN = 9
 
--- The list's cursor on `species`, for when the list or the game's entry
--- goes on.
-local function kantoSelect(engine, species)
-  local Pokedex = engine.KantoDex
-  local list = engine.PokedexData.getOrderList(Pokedex.currentOrder, Pokedex._dex)
-  Pokedex.selectedSpecies = species
-  local at = indexOf(list, species)
-  if not at then return end
-  Pokedex.listCursor, Pokedex.cursor = at, at
-  local top = math.min(Pokedex.listScroll, at - 1)
-  Pokedex.listScroll = math.max(0, top, at - ROWS_ON_SCREEN)
-end
-
-local function kantoList(engine)
-  local Pokedex, species = engine.KantoDex, {}
-  for _, id in ipairs(engine.PokedexData.getOrderList(Pokedex.currentOrder, Pokedex._dex)) do
-    if engine.Dex.isSeen(Pokedex._dex, id) then species[#species + 1] = id end
-  end
-  local at = indexOf(species, Pokedex.selectedSpecies)
-  if not at then species, at = { Pokedex.selectedSpecies }, 1 end
-  local list = { species = species, at = at }
-  function list.back(i)
-    if Pokedex.subScreenPrev == "ordered_list" then kantoSelect(engine, species[i]) end
-    Pokedex.page, Pokedex.screen = "list", Pokedex.subScreenPrev
-  end
-  function list.original(i) kantoSelect(engine, species[i]) end
-  return list
-end
-
+-- FireRed and LeafGreen.  engine = { KantoDex, PokedexData, Runtime }.
+-- Answers { original(), entry(species, national) }.
 function Native.installKanto(engine, enabled, open)
-  local Pokedex = engine.KantoDex
+  local Pokedex, alone = engine.KantoDex, false
+  local show = takeOver(Pokedex, enabled, open)
   local handle = Pokedex.handleInput
   function Pokedex.handleInput(input)
-    local before = Pokedex.screen
     handle(input)
-    if before ~= "data" and Pokedex.screen == "data" and enabled() then open(kantoList(engine)) end
-  end
-end
-
--- Ruby, Sapphire and Emerald, whose list has its Pokemon from 0.
-local function hoennList(engine, s)
-  local species, places, at = {}, {}, 1
-  for i = 0, s.list.count - 1 do
-    local item = s.list.items[i]
-    if item and item.seen then
-      species[#species + 1], places[#places + 1] = engine.HoennDex.speciesOf(item.dexNum), i
-      if i == s.selected then at = #species end
+    if alone and Pokedex.screen ~= "data" then
+      alone = false
+      Pokedex.close()
     end
   end
-  local list = { species = species, at = at }
-  function list.back(i)
-    s.selected, s.fn = places[i], "exitInfo"
+  local function session() return engine.Runtime.getSession() end
+  local way = {}
+  function way.original()
+    alone = false
+    show(session().dex, { session = session() })
   end
-  function list.original(i)
-    -- The picture that flew in is of the Pokemon first chosen.
-    if places[i] ~= s.selected then s.info.monDone = false end
-    s.selected = places[i]
+  function way.entry(species, national)
+    show(session().dex, { session = session(), mode = national and "national" or "kanto" })
+    local at = indexOf(engine.PokedexData.getOrderList(Pokedex.currentOrder, session().dex), species) or 1
+    Pokedex.listCursor, Pokedex.cursor, Pokedex.listScroll = at, at, math.max(0, at - ROWS_ON_SCREEN)
+    Pokedex.selectedSpecies, Pokedex.subScreenPrev = species, "ordered_list"
+    Pokedex.page, Pokedex.screen, alone = "entry", "data", true
   end
-  return list
+  return way
 end
 
-function Native.installHoenn(engine, enabled, open)
-  local tasks = engine.HoennDex.tasks
-  local move, load = tasks.openInfoAfterMove, tasks.loadInfo
-  function tasks.openInfoAfterMove(s, ...)
-    s.advDexEntry = enabled()
-    return move(s, ...)
+-- The place of `species` in Hoenn's list, which counts from 0.
+local function hoennPlace(Pokedex, s, species)
+  for i = 0, s.list.count - 1 do
+    local item = s.list.items[i]
+    if item and Pokedex.speciesOf(item.dexNum) == species then return i end
   end
-  -- The first load after the list's A, once the list has faded out.
-  function tasks.loadInfo(s, ...)
-    if not s.advDexEntry then return load(s, ...) end
+  return 0
+end
+
+-- `s.advDexOnly`: the species whose entry is all there is to see.
+local function wrapTasks(Pokedex)
+  local tasks = Pokedex.tasks
+  local main, exit = tasks.openMain, tasks.exitInfo
+  function tasks.openMain(s, ...)
+    if not s.advDexOnly then return main(s, ...) end
+    s.selected = hoennPlace(Pokedex, s, s.advDexOnly)
+    s.info = { scrolling = false, monDone = false, bgLoaded = false, skipCry = false }
+    s.fn, s.state = "loadInfo", 0
+  end
+  function tasks.exitInfo(s, ...)
+    if not s.advDexOnly then return exit(s, ...) end
     if s.pal:fadeActive() then return end
-    s.advDexEntry = nil
-    open(hoennList(engine, s))
+    s.selected, s.dexMode, s.dexOrder = unpack(s.advDexKept, 1, 3)
+    s.fn = "close"
   end
+end
+
+-- Ruby, Sapphire and Emerald.  engine = { HoennDex, Runtime }.
+function Native.installHoenn(engine, enabled, open)
+  local Pokedex = engine.HoennDex
+  local show = takeOver(Pokedex, enabled, open)
+  wrapTasks(Pokedex)
+  local function session() return engine.Runtime.getSession() end
+  local way = {}
+  function way.original() show(session().dex, { session = session() }) end
+  function way.entry(species, national)
+    local s = show(session().dex, { session = session() })
+    s.advDexKept = { s.selected, s.dexMode, s.dexOrder }
+    s.advDexOnly, s.dexMode, s.dexOrder = species, national and 1 or 0, 0
+  end
+  return way
 end
 
 return Native

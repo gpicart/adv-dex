@@ -55,7 +55,7 @@ local function newFamily(parts, own, game)
 end
 
 -- `own`: m, option(key), maps(), wildTable(id), guests(header), legends(),
--- mapId(name), placeName(id, def), ui, and state(species), sound(name), open
+-- mapId(name), placeName(id, def), ui, national(), and state(species), sound(name), open
 -- and close as the DexNav has them.
 function Game.new(parts, own)
   local env = { Pokemon = parts.Pokemon, ui = own.ui, state = own.state, sound = own.sound, open = own.open,
@@ -75,6 +75,26 @@ function Game.new(parts, own)
     if env.game().family == "rse" then return hoennText(parts, species) end
     return parts.PokedexData.getEntry(parts.Pokemon.national(species)).description
   end
+  -- The region's Pokedex, and the National one once the save has it.
+  function env.dexes()
+    local dexes = { { name = env.game().family == "rse" and "HOENN" or "KANTO", species = {} } }
+    if own.national() then dexes[2] = { name = "NATIONAL", species = {} } end
+    for number = 1, 386 do
+      local species = parts.Pokemon.speciesFromNational(number)
+      local regional = parts.Dex.regionalNumber(species)
+      if regional then dexes[1].species[regional] = species end
+      if dexes[2] then dexes[2].species[number] = species end
+    end
+    return dexes
+  end
+  -- adv_moves brings the Fairy type.
+  function env.hasFairy()
+    local clefairy = parts.Pokemon.types(35)
+    return clefairy[1] == 18 or clefairy[2] == 18
+  end
+  local last = {}
+  function env.remember(species, dex) last.species, last.dex = species, dex end
+  function env.recall() return last.species, last.dex end
   function env.cry(species) parts.Audio.playCry(species) end
   return env
 end

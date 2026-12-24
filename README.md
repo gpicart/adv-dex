@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The whole Pokedex in one save, without trades, for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen): trade evolutions without a trade, wild Pokemon of the other versions or of every region, a DexNav, shiny odds, and a Pokedex that knows all of it.
 
-Work in progress: the Pokedex has its new entry, its new list is on the way. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: all the options work, and the last checks before a release are left. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -100,7 +100,13 @@ The Pokedex's AREA page shows the spots of the tables. A change of WILD counts f
 
 ## Pokedex
 
-With DEX STYLE on DEVICE, A on a Pokemon of the Pokedex's list opens a new entry, in the colour of the game you play. GAME leaves the Pokedex as it is, and so does the entry of a new catch.
+With DEX STYLE on DEVICE the Pokedex is a new one, in the colour of the game you play. GAME leaves the game's own, and so is the entry of a new catch in both.
+
+It opens closed, with its list on the cover: 32 miniatures at a time, the ones you have never seen as grey shapes and the caught ones with a ball. A swipes the cover away and shows the entry of the one under the cursor; B brings it back.
+
+**START** opens the filters: all, seen, caught or missing; the type; the first letter; and, once you have the National Pokedex, which of the two is on the cover (in Ruby, Sapphire and Emerald, L and R too). SELECT clears them. The type and the letter leave the unseen ones out.
+
+**SELECT** opens the game's own Pokedex, with its habitats, orders and search; inside an entry, the game's own entry of that Pokemon. B comes back.
 
 | Tab | What it says |
 | --- | --- |
@@ -110,7 +116,7 @@ With DEX STYLE on DEVICE, A on a Pokemon of the Pokedex's list opens a new entry
 | EVO | The whole family and how each one evolves, TRADE EVOS counted in |
 | MOVES | What it learns by level, with type and power |
 
-- Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), B goes back to the list and SELECT opens the game's own entry, with its AREA, CRY and SIZE.
+- Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), B goes back to the cover and SELECT opens the game's own entry, with its AREA, CRY and SIZE.
 - What WILD put in the game is in orange. A place with several floors is one row, with its best floor's share.
 - INFO, STATS and MOVES wait until you catch it; WHERE and EVO help from the moment you see it.
 

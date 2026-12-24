@@ -3,7 +3,6 @@
 -- the next page or its cry, and SELECT the game's own entry.
 local Entry = {}
 
-Entry.LAYER = "adv_dex_entry"
 Entry.TABS = { "INFO", "WHERE", "STATS", "EVO", "MOVES" }
 
 -- Tabs that say what only the ones caught tell.
@@ -28,7 +27,7 @@ local function reader(m, env, view)
   end
 end
 
-function Entry.view(m, env)
+function Entry.view(m, env, numberOf)
   local view = {
     device = m["dex.Device"], icons = m["nav.Icons"], marks = m["dex.Marks"], tabs = Entry.TABS, tab = "INFO",
     top = 0, theme = m["dex.Device"].theme(env.game().id), state = env.state,
@@ -37,7 +36,7 @@ function Entry.view(m, env)
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
   function view.show(species)
     view.species, view.top, view.said = species, 0, {}
-    view.name, view.number = env.Pokemon.name(species), env.Pokemon.national(species)
+    view.name, view.number = env.Pokemon.name(species), numberOf(species)
     view.types, view.caught = env.Pokemon.types(species), env.state(species) == "caught"
   end
   view.page = reader(m, env, view)
@@ -74,11 +73,12 @@ local function nextPage(m, view)
   return true
 end
 
--- The entry as a layer of the engine's menus.
---   list = { species = { ... }, at, back(at), original(at) }: the Pokemon to
---   go through, the first one shown, and what B and SELECT leave to.
+-- The entry as a screen: { draw, handleInput }.
+--   list = { species = { ... }, at, number(species), back(at), original(at) }:
+--   the Pokemon to go through, the first one shown, their numbers, and what B
+--   and SELECT leave to.
 function Entry.screen(m, env, list)
-  local view = Entry.view(m, env)
+  local view = Entry.view(m, env, list.number)
   local screen = { view = view, at = list.at }
   view.show(list.species[screen.at])
   env.cry(view.species)
@@ -92,7 +92,6 @@ function Entry.screen(m, env, list)
     env.cry(species)
   end
   local function leave(way)
-    env.close(Entry.LAYER)
     env.sound("SE_SELECT")
     list[way](screen.at)
   end
@@ -116,7 +115,5 @@ function Entry.screen(m, env, list)
   end
   return screen
 end
-
-function Entry.open(m, env, list) env.open(Entry.LAYER, Entry.screen(m, env, list)) end
 
 return Entry

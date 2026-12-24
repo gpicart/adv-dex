@@ -69,15 +69,16 @@ end
 -- The 8x8 mark of the caught ones.
 function Device.ball(ui, icons, x, y) ui.drawing(icons.BALL, x, y) end
 
--- The lens and the three lamps, `x` the lens' middle.
-function Device.lights(ui, theme, x)
-  disc(ui.WHITE, x, 12, 9)
-  disc({ 40, 120, 208 }, x, 12, 7)
-  disc({ 120, 200, 248 }, x, 12, 4)
-  ui.box(ui.WHITE, x - 3, 8, 3, 3, 1)
+-- The lens and the three lamps, `x`, `y` the lens' middle.
+function Device.lights(ui, theme, x, y)
+  local r = math.min(9, y - 3)
+  disc(ui.WHITE, x, y, r)
+  disc({ 40, 120, 208 }, x, y, r - 2)
+  disc({ 120, 200, 248 }, x, y, 4)
+  ui.box(ui.WHITE, x - 3, y - 4, 3, 3, 1)
   for i, lamp in ipairs(LAMPS) do
-    disc(theme.dark, x + 11 + i * 9, 8, 3)
-    disc(lamp, x + 11 + i * 9, 8, 2)
+    disc(theme.dark, x + r + 2 + i * 9, 8, 3)
+    disc(lamp, x + r + 2 + i * 9, 8, 2)
   end
 end
 
@@ -118,7 +119,7 @@ local function hero(ui, view)
   local theme = view.theme
   Device.gradient(ui, theme.top, theme.mid, 0, 0, 84, 160)
   ui.box(theme.dark, 83, 0, 1, 160)
-  Device.lights(ui, theme, 13)
+  Device.lights(ui, theme, 13, 12)
   for i = 0, 3 do ui.box(theme.dark, 64 + i * 4, 5, 2, 9) end
   screen(ui, view)
   Device.middle(ui, view.name, 42, 99, ui.WHITE, true, TEXT_SHADE)

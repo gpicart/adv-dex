@@ -20,8 +20,8 @@
 --   * DEXNAV: the map's wild Pokemon, from the START menu, Hoenn's PokeNav
 --     or SELECT, a call to battle one of them, and the chain of the same
 --     species (src/nav/);
---   * DEX STYLE: the new Pokedex entry, with where to find each Pokemon and
---     how it evolves (src/dex/).
+--   * DEX STYLE: the new Pokedex, its list on the cover and an entry with
+--     where to find each Pokemon and how it evolves (src/dex/).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -34,7 +34,7 @@ local MODULES = {
   "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
   "nav.Select",
   "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages", "dex.StatsPage",
-  "dex.Entry", "dex.Game", "dex.Native",
+  "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe", "dex.Pokedex", "dex.Game", "dex.Native",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -353,6 +353,10 @@ local function pokedexOwn(app, parts)
     guests = function(header) return app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil end,
     wildTable = function(id) return wildTable(parts, id) end,
     placeName = function(id, def) return placeName(parts, id, def) end,
+    national = function()
+      local session = parts.Runtime.getSession()
+      return app.option("wild") == "national" or parts.PokedexData.isNationalUnlocked(session, session.dex)
+    end,
   }
 end
 
@@ -378,9 +382,11 @@ local function installPokedex(app)
   if not (parts and app.dexNav and app.legends) then return end
   local env = app.m["dex.Game"].new(parts, pokedexOwn(app, parts))
   local function on() return app.option("dexStyle") ~= "game" end
-  local function open(list) app.m["dex.Entry"].open(app.m, env, list) end
-  app.m["dex.Native"].installHoenn(parts, on, open)
-  app.m["dex.Native"].installKanto(parts, on, open)
+  local function open(onClose) app.m["dex.Pokedex"].open(app.m, env, onClose) end
+  local ways = { rse = app.m["dex.Native"].installHoenn(parts, on, open),
+    frlg = app.m["dex.Native"].installKanto(parts, on, open) }
+  function env.original() ways[env.game().family].original() end
+  function env.originalEntry(...) ways[env.game().family].entry(...) end
   app.pokedex = env
 end
 
