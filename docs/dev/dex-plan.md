@@ -4,7 +4,7 @@ One mod for the Gen 3 games on gen1recomp (Ruby, Sapphire, Emerald, FireRed, Lea
 
 It lives in `gpicart/adv-dex`, as `adv_dex/` at the root, with the same layout and harness as adv-challenge (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20). It is new code: the Crystal mods (gleaming_wild, gleaming_dexnav, gleaming_shiny, gleaming_dex) bring the rules, not the code.
 
-Status: proposed. Merging this pull request is gpicart's OK to start coding.
+Status: approved 2026-12-24.
 
 ## How much is missing
 
