@@ -16,7 +16,8 @@
 -- `mod.find("adv_dex").exports.option(key)`.
 
 local MODULES = {
-  "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto", "Wild", "DexAreas",
+  "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
+  "national.Hoenn", "Wild", "DexAreas",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -101,8 +102,9 @@ local function installWild(app)
     Area = "ui.game3.rse.pokedex_area",
   })
   if not parts then return end
-  local function enabled() return app.option("wild") ~= "game" end
-  app.atlas = app.m.Wild.install(app.m, parts, enabled)
+  local function mode() return app.option("wild") end
+  local function enabled() return mode() ~= "game" end
+  app.atlas = app.m.Wild.install(app.m, parts, mode)
   app.m.DexAreas.installHoenn(parts.Area, app.atlas, enabled)
   app.m.DexAreas.installKanto(parts, app.atlas, enabled)
 end

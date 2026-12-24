@@ -6,6 +6,7 @@ local Guests = require("adv_dex.src.Guests")
 local Wild = require("adv_dex.src.Wild")
 local Hoenn = require("adv_dex.src.guests.Hoenn")
 local Kanto = require("adv_dex.src.guests.Kanto")
+local NationalHoenn = require("adv_dex.src.national.Hoenn")
 local t = require("adv_dex.tests.kit").new()
 local check = t.check
 
@@ -51,6 +52,8 @@ end
 checkMaps("Hoenn", Hoenn.MAPS)
 checkMaps("Ruby and Sapphire's Safari Zone", Hoenn.EXTRA.MAPS)
 checkMaps("Hoenn's choices", Hoenn.CHOICES)
+checkMaps("NATIONAL's Hoenn", NationalHoenn.MAPS)
+checkMaps("NATIONAL's choices in Hoenn", NationalHoenn.CHOICES)
 checkMaps("Kanto", Kanto.MAPS)
 checkMaps("Kanto's choices", Kanto.CHOICES)
 
@@ -62,7 +65,7 @@ local function land(species)
 end
 local route = { mapGroup = 3, mapNum = 23, land = land("ODDISH") }
 local town = { mapGroup = 3, mapNum = 99, land = land("RATTATA") }
-local roll, on = 0, true
+local roll, wild = 0, "region"
 local function read(id)
   local header = ({ r5 = route, town = town })[id]
   return header.land.slots[1].species, header.land.rate
@@ -73,12 +76,13 @@ local Encounters = {
   tableFor = function(id) return ({ r5 = route, town = town })[id] end,
   onStep = read, rollSweetScent = read, rollRocks = function() error("broken roll") end, rollFishing = read,
 }
-local atlas = Wild.install({ Guests = Guests, ["guests.Kanto"] = Kanto, ["guests.Hoenn"] = Hoenn }, {
+local atlas = Wild.install({ Guests = Guests, ["guests.Kanto"] = Kanto, ["guests.Hoenn"] = Hoenn,
+  ["national.Kanto"] = { MAPS = { ROUTE5 = { land = "PIDGEOTTO 900 13-15" } } } }, {
   Encounters = Encounters,
   Pokemon = { speciesFromName = function(name) return name end },
   Profile = { active = function() return { id = "firered" } end },
   Rng = { Random = function() return roll end },
-}, function() return on end)
+}, function() return wild end)
 
 local own = route.land.slots
 local species, rate = Encounters.onStep("r5")
@@ -92,7 +96,9 @@ check(Encounters.onStep("r5") == "ODDISH", "the other three encounters are the g
 roll = 0
 check(Encounters.onStep("town") == "RATTATA", "a map without guests")
 check(not pcall(Encounters.rollRocks, "r5") and route.land.slots == own, "a roll that fails leaves the table as it was")
-on = false
+wild = "national"
+check(Encounters.onStep("r5") == "PIDGEOTTO", "NATIONAL: its own guests beside the region's")
+wild = "game"
 check(Encounters.onStep("r5") == "ODDISH", "GAME: no guests")
 
 t.finish()
