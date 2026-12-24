@@ -1,0 +1,98 @@
+-- WILD's guests: the slots built from a line, the region's tables, and the
+-- roll with the engine's modules stood in for: run from the repository's
+-- root with luajit adv_dex/tests/guests_test.lua.
+package.path = "./?.lua;" .. package.path
+local Guests = require("adv_dex.src.Guests")
+local Wild = require("adv_dex.src.Wild")
+local Hoenn = require("adv_dex.src.guests.Hoenn")
+local Kanto = require("adv_dex.src.guests.Kanto")
+local t = require("adv_dex.tests.kit").new()
+local check = t.check
+
+local AREA = {}
+for _, area in ipairs(Guests.AREAS) do AREA[area.key] = area end
+
+local function rows(line)
+  local out = Guests.parse(line)
+  for _, row in ipairs(out) do row.species = row.name end
+  return out
+end
+local function odds(area, slots)
+  local out = {}
+  for i, slot in pairs(slots) do out[slot.species] = (out[slot.species] or 0) + AREA[area].odds[i] end
+  return out
+end
+
+local alone = Guests.slots(AREA.land, rows("SEVIPER 19 15-17"), {})
+check(#alone == 12 and odds("land", alone).SEVIPER == 100, "a guest alone takes every slot")
+check(alone[1].minLevel == 15 and alone[1].maxLevel == 17, "at its levels")
+local two = odds("land", Guests.slots(AREA.land, rows("LOTAD 30 1-2, SEEDOT 30 1-2, SURSKIT 1 3-3"), {}))
+check(math.abs(two.LOTAD - two.SEEDOT) <= 2 and two.SURSKIT >= 1 and two.SURSKIT <= 4, "shares follow the line")
+local mixed = Guests.slots(AREA.land, rows("ODDISH 35 22-26"), rows("BULBASAUR 10 24-26"))
+check(odds("land", mixed).BULBASAUR == 10 and odds("land", mixed).ODDISH == 90, "a choice is one 10% slot")
+local only = Guests.slots(AREA.super, {}, rows("OMANYTE 15 25-30"))
+check(only[3].species == "OMANYTE" and only[1] == nil and only[5] == nil, "a choice alone leaves the rest to the game")
+check(Guests.slots(AREA.land, {}, {}) == nil, "nobody to place")
+
+-- Every line of the two tables reads whole, and fits its area.
+local function checkMaps(label, maps)
+  for name, lines in pairs(maps) do
+    for key, line in pairs(lines) do
+      local parsed, back = Guests.parse(line), {}
+      for _, r in ipairs(parsed) do back[#back + 1] = ("%s %d %d-%d"):format(r.name, r.share, r.min, r.max) end
+      if table.concat(back, ", ") ~= line or not AREA[key] then check(false, label .. " " .. name .. " " .. key) end
+      for _, r in ipairs(parsed) do
+        if r.min > r.max or r.min < 2 or r.max > 70 or r.share < 1 then check(false, name .. ": " .. r.name) end
+      end
+    end
+  end
+  check(next(maps) ~= nil, label .. " read")
+end
+checkMaps("Hoenn", Hoenn.MAPS)
+checkMaps("Ruby and Sapphire's Safari Zone", Hoenn.EXTRA.MAPS)
+checkMaps("Hoenn's choices", Hoenn.CHOICES)
+checkMaps("Kanto", Kanto.MAPS)
+checkMaps("Kanto's choices", Kanto.CHOICES)
+
+-- The roll: a FireRed with one map, where every roll reads the first slot.
+local function land(species)
+  local slots = {}
+  for i = 1, 12 do slots[i] = { species = species, minLevel = 5, maxLevel = 5 } end
+  return { rate = 21, slots = slots }
+end
+local route = { mapGroup = 3, mapNum = 23, land = land("ODDISH") }
+local town = { mapGroup = 3, mapNum = 99, land = land("RATTATA") }
+local roll, on = 0, true
+local function read(id)
+  local header = ({ r5 = route, town = town })[id]
+  return header.land.slots[1].species, header.land.rate
+end
+local Encounters = {
+  _tables = { ROUTE5 = route, TOWN = town },
+  ensureLoaded = function() end,
+  tableFor = function(id) return ({ r5 = route, town = town })[id] end,
+  onStep = read, rollSweetScent = read, rollRocks = function() error("broken roll") end, rollFishing = read,
+}
+local atlas = Wild.install({ Guests = Guests, ["guests.Kanto"] = Kanto, ["guests.Hoenn"] = Hoenn }, {
+  Encounters = Encounters,
+  Pokemon = { speciesFromName = function(name) return name end },
+  Profile = { active = function() return { id = "firered" } end },
+  Rng = { Random = function() return roll end },
+}, function() return on end)
+
+local own = route.land.slots
+local species, rate = Encounters.onStep("r5")
+check(species == "BELLSPROUT" and rate == 21, "FireRed's Route 5 lends LeafGreen's BELLSPROUT, at the map's own rate")
+check(route.land.slots == own, "the game's table is back after the roll")
+for _, slot in ipairs(atlas.maps()["3:23"].land) do
+  if slot.species == "ODDISH" then check(false, "a species the map already has is no guest") end
+end
+roll = 1
+check(Encounters.onStep("r5") == "ODDISH", "the other three encounters are the game's")
+roll = 0
+check(Encounters.onStep("town") == "RATTATA", "a map without guests")
+check(not pcall(Encounters.rollRocks, "r5") and route.land.slots == own, "a roll that fails leaves the table as it was")
+on = false
+check(Encounters.onStep("r5") == "ODDISH", "GAME: no guests")
+
+t.finish()

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The whole Pokedex in one save, without trades, for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen): trade evolutions without a trade, wild Pokemon of the other versions or of every region, a DexNav, shiny odds, and a Pokedex that knows all of it.
 
-Work in progress: TRADE EVOS and SHINY ODDS work; the other options are there but change nothing yet. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRADE EVOS, SHINY ODDS and WILD's REGION work; the other options are there but change nothing yet. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -20,6 +20,25 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV CHAIN | OFF / ON | ON |
 
 Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
+
+## Wild Pokemon
+
+With WILD on REGION, one save meets what every version of its region has: Ruby, Sapphire and Emerald together, or FireRed and LeafGreen together.
+
+- A species that lives on a map in another version of the game is a **guest** there. One encounter in four is a guest, the rest are the game's own; it is the same in grass, caves, water, rocks and with each rod. No species leaves a map.
+- Guests come at the levels of that version, and the ones that are common there are common here.
+- The Pokemon you did not choose show up around the middle of the game, one encounter in forty on their map (the Safari Zone's, about one in 27 with the Super Rod):
+
+| Region | Where |
+| --- | --- |
+| Hoenn | Torchic on Route 117, Mudkip on Route 118, Treecko on Route 119, Lileep and Anorith in Route 111's desert |
+| Kanto | Squirtle on Route 13, Bulbasaur on Route 14, Hitmonlee on Route 16, Charmander on Route 17, Hitmonchan on Route 18, Omanyte (centre) and Kabuto (east) in the Safari Zone's water with the Super Rod |
+
+- Ruby and Sapphire's Safari Zone also has the Pokemon of the areas Emerald opened there.
+- The Pokedex's AREA page shows the guests' places too.
+- The legendaries of the other version are not in yet. NATIONAL does the same as REGION for now.
+
+GAME leaves the game's tables alone, and a change of the option counts from the next encounter. Other mods get every map's tables with the guests from `exports.guests()`: `["group:number"] = {land = slots, water = slots, rocks = slots, fishing = slots}`.
 
 ## Trade evolutions
 

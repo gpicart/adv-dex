@@ -7,12 +7,17 @@
 --   * TRADE EVOS: trade evolutions by level or with the item, no trade
 --     (src/TradeEvos.lua);
 --   * SHINY ODDS: an extra shiny roll wherever a Pokemon is made
---     (src/Shiny.lua).
+--     (src/Shiny.lua);
+--   * WILD: the species the player's version lacks, as guests on its maps
+--     (src/Wild.lua, src/Guests.lua, src/guests/), and in the Pokedex's AREA
+--     page (src/DexAreas.lua).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
 
-local MODULES = { "Settings", "OptionsPage", "TradeEvos", "Shiny" }
+local MODULES = {
+  "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto", "Wild", "DexAreas",
+}
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -83,10 +88,31 @@ local function installShiny(app)
   if parts then app.m.Shiny.install(parts, function() return app.option("shinyOdds") end) end
 end
 
-local function exportOptions(exports, app)
+-- The guests in the wild and in the Pokedex.
+local function installWild(app)
+  local parts = engineParts({
+    Encounters = "core.game3.encounters",
+    Pokemon = "core.game3.pokemon",
+    Profile = "core.game3.profile",
+    Rng = "core.game3.rng",
+    PokedexData = "core.game3.pokedex_data",
+    Family = "import.gba.family",
+    Sections = "import.gba.map_sections_extract",
+    Area = "ui.game3.rse.pokedex_area",
+  })
+  if not parts then return end
+  local function enabled() return app.option("wild") ~= "game" end
+  app.atlas = app.m.Wild.install(app.m, parts, enabled)
+  app.m.DexAreas.installHoenn(parts.Area, app.atlas, enabled)
+  app.m.DexAreas.installKanto(parts, app.atlas, enabled)
+end
+
+local function exportAll(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
   exports.option = app.option
+  -- WILD's guests by map number: { land = slots, fishing = slots ... }.
+  exports.guests = function() return app.atlas and app.atlas.maps() or {} end
   exports.options = function() return Settings.all(mod.save) end
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
 end
@@ -96,6 +122,7 @@ return function(mod)
   installOptions(app)
   installTradeEvos(app)
   installShiny(app)
+  installWild(app)
   mod.exports = mod.exports or {}
-  exportOptions(mod.exports, app)
+  exportAll(mod.exports, app)
 end
