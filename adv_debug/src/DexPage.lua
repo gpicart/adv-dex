@@ -3,7 +3,7 @@
 local MODULE = ...
 local List = require(MODULE:gsub("DexPage$", "List"))
 local Number = require(MODULE:gsub("DexPage$", "Number"))
-local Places = require(MODULE:gsub("DexPage$", "Places"))
+local Names = require(MODULE:gsub("DexPage$", "Names"))
 
 local DexPage = {}
 
@@ -77,8 +77,8 @@ local function openLegends(env, exports)
       for i, spot in ipairs(exports.legends()) do
         local id = tests.legendMap(spot)
         local def = env.world.maps()[id]
-        rows[i] = { label = Places.title((spot.name:gsub("_", "-"))),
-          value = Places.title(env.world.nameOf(id, def and def.regionMapSectionId)),
+        rows[i] = { label = Names.title((spot.name:gsub("_", "-"))),
+          value = Names.title(env.world.nameOf(id, def and def.regionMapSectionId)),
           action = function() goToLegend(env, tests, spot.name) end }
       end
       return rows
