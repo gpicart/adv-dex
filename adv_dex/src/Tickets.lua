@@ -57,14 +57,15 @@ local function ticketRows(ticket, flag, name, after)
 end
 
 -- The scripts and texts by key; talking starts at key("start").
-function Tickets.build(tickets, flagId)
+-- `afterText`: what follows a ticket, when it is not Hoenn's.
+function Tickets.build(tickets, flagId, afterText)
   local scripts, texts = {}, {}
   for _, name in ipairs({ "give", "done", "full" }) do texts[key(name)] = TEXT[name] end
   scripts[key("done")], scripts[key("full")] = talk("done"), talk("full")
   local after = key("done")
   for i = #tickets, 1, -1 do
     local ticket, name = tickets[i], "ticket" .. i
-    texts[key(name)] = TEXT.after:format(ticket.name, ticket.place)
+    texts[key(name)] = (afterText or TEXT.after):format(ticket.name, ticket.place)
     scripts[key(name)] = ticketRows(ticket, flagId(ticket.flag), name, after)
     after = key(name)
   end
@@ -86,8 +87,8 @@ local function giver(env, mapId)
   end
 end
 
-local function installScripts(env, bundle, list)
-  local scripts, texts = Tickets.build(list, env.flagId)
+local function installScripts(env, bundle, list, afterText)
+  local scripts, texts = Tickets.build(list, env.flagId, afterText)
   for name, rows in pairs(scripts) do bundle.scripts[name] = rows end
   for name, text in pairs(texts) do bundle.text[name] = env.toText(text) end
 end
@@ -101,7 +102,7 @@ local function refreshGiver(env, region, state)
     if there then env.Objects.removeRuntimeObject(there.id, Tickets.OWNER) end
     return
   end
-  installScripts(env, bundle, ticketsFor(region.TICKETS[state.game] or {}, state.wild))
+  installScripts(env, bundle, ticketsFor(region.TICKETS[state.game] or {}, state.wild), region.AFTER)
   if there then return end
   env.Objects.addRuntimeObject(mapId, {
     x = spot.x, y = spot.y, graphicsId = spot.graphicsId, graphics = spot.graphicsId,

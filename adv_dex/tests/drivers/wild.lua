@@ -22,7 +22,7 @@ local SAMPLE = {
 }
 -- Given by the game's code or by a character's trade, not by a script the
 -- report can read.
-local GIVEN = KANTO and "BULBASAUR HITMONLEE PORYGON EEVEE RAIKOU FARFETCHD LICKITUNG MR_MIME JYNX"
+local GIVEN = KANTO and "BULBASAUR HITMONLEE PORYGON EEVEE FARFETCHD LICKITUNG MR_MIME JYNX"
   or "TREECKO FEEBAS"
 -- The roaming one and the event islands', whose scripts name them in ways the
 -- report cannot read; with NATIONAL the second list too.
@@ -30,14 +30,9 @@ local ISLANDS = {
   emerald = { "LATIAS LATIOS DEOXYS", "LUGIA HO_OH MEW" },
   ruby = { "LATIAS LATIOS", "" },
   sapphire = { "LATIAS LATIOS", "" },
+  firered = { "RAIKOU ENTEI SUICUNE", "LUGIA HO_OH DEOXYS" },
+  leafgreen = { "RAIKOU ENTEI SUICUNE", "LUGIA HO_OH DEOXYS" },
 }
--- Waiting for Kanto's legendaries.
-local LATER = {}
-if KANTO then
-  for name in ("MEW ENTEI SUICUNE LUGIA HO_OH CELEBI REGIROCK REGICE REGISTEEL "
-    .. "GROUDON KYOGRE RAYQUAZA LATIAS LATIOS JIRACHI DEOXYS"):gmatch("%S+") do LATER[name] = true end
-end
-
 return function(game)
   local fails, checks = 0, 0
   local function check(cond, msg)
@@ -222,7 +217,7 @@ return function(game)
     local found = {}
     eachSlot(Encounters._tables, found)
     eachSlot(exports.guests(), found)
-    local islands, national = ISLANDS[VERSION] or { "", "" }, exports.option("wild") == "national"
+    local islands, national = ISLANDS[VERSION], exports.option("wild") == "national"
     local given = GIVEN .. " " .. islands[1] .. " " .. (national and islands[2] or "")
     for name in given:gmatch("%S+") do found[id(name)] = true end
     for _, spot in ipairs(exports.legends()) do found[id(spot.name)] = true end
@@ -269,17 +264,15 @@ return function(game)
   local function coverage(wild)
     exports.setOption("wild", wild)
     report(wild)
-    local found, missing, later, all = closure(sources()), {}, {}, 0
+    local found, missing, all = closure(sources()), {}, 0
     for sp = 1, 411 do
       -- 252 to 276 are the ROM's empty slots.
       local name = (sp < 252 or sp > 276) and Pokemon.keyName(sp)
       if name and found[sp] then all = all + 1 end
-      if name and not found[sp] and inDex(sp, wild) then table.insert(LATER[name] and later or missing, name) end
+      if name and not found[sp] and inDex(sp, wild) then missing[#missing + 1] = name end
     end
-    print(("REPORT %s, %s: %d species in one save; left for the legendaries: %s"):format(VERSION, wild, all,
-      table.concat(later, " ")))
-    check(#missing == 0,
-      wild .. ": complete but for them: " .. (missing[1] and table.concat(missing, " ") or "yes"))
+    print(("REPORT %s, %s: %d species in one save"):format(VERSION, wild, all))
+    check(#missing == 0, wild .. ": complete" .. (missing[1] and " but for " .. table.concat(missing, " ") or ""))
     exports.setOption("wild", "region")
   end
 

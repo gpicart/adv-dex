@@ -24,17 +24,22 @@ local function withFields(header, fields)
   return out
 end
 
--- The maps where a legendary stands, as encounter tables with only it in.
-local function addLegends(tables, species, engine, legends)
+-- Calls `fn(group, num)` for each map where a legendary of `species` stands.
+local function eachLegendMap(species, engine, legends, fn)
   local spots, mapId = legends()
   for _, spot in ipairs(spots) do
     if engine.Pokemon.speciesFromName(spot.name) == species then
       local group, num = engine.Catalog.groupNumFor(mapId(spot.map))
-      if group then
-        tables[group .. ":" .. num] = { mapGroup = group, mapNum = num, land = { slots = { { species = species } } } }
-      end
+      if group then fn(group, num) end
     end
   end
+end
+
+-- Those maps as encounter tables with only it in.
+local function addLegends(tables, species, engine, legends)
+  eachLegendMap(species, engine, legends, function(group, num)
+    tables[group .. ":" .. num] = { mapGroup = group, mapNum = num, land = { slots = { { species = species } } } }
+  end)
 end
 
 -- `engine`: its modules Area, Catalog and Pokemon.  `legends()` answers the
@@ -68,7 +73,8 @@ local function areaFinder(engine)
   end
 end
 
-local function addAreas(own, guests, areaOf, species)
+-- `maps`: the other maps where it stands, by "group:number".
+local function addAreas(own, guests, areaOf, species, maps)
   local out, seen = {}, {}
   local function add(area)
     if area and not seen[area] then seen[area], out[#out + 1] = true, area end
@@ -77,18 +83,25 @@ local function addAreas(own, guests, areaOf, species)
   for id, fields in pairs(guests) do
     if hasSpecies(fields, species) then add(areaOf(id)) end
   end
+  for _, id in ipairs(maps) do add(areaOf(id)) end
   return out
 end
 
--- `engine`: its modules PokedexData, Family and Sections.
-function DexAreas.installKanto(engine, atlas, enabled)
+-- `engine`: its modules PokedexData, Family, Sections, Catalog and Pokemon;
+-- `legends` as above.
+function DexAreas.installKanto(engine, atlas, enabled, legends)
   local PokedexData, areaOf = engine.PokedexData, nil
   local areas = PokedexData.getWildAreasForSpecies
   function PokedexData.getWildAreasForSpecies(species)
     local own = areas(species)
     if not enabled() or engine.Profile.active().family == "rse" then return own end
     areaOf = areaOf or areaFinder(engine)
-    return addAreas(own, atlas.maps(), areaOf, tonumber(species))
+    species = tonumber(species)
+    local maps = {}
+    if legends then
+      eachLegendMap(species, engine, legends, function(group, num) maps[#maps + 1] = group .. ":" .. num end)
+    end
+    return addAreas(own, atlas.maps(), areaOf, species, maps)
   end
 end
 
