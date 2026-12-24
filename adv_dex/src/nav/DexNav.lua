@@ -1,5 +1,5 @@
--- The DexNav: its row in the START menu, after the Pokedex, and its two
--- screens, the map's Pokemon (AreaView.lua) and the card of one of them
+-- The DexNav: its row in the START menu, after the Pokedex and until the
+-- PokeNav takes it in (PokeNav.lua), and its two screens, the map's Pokemon (AreaView.lua) and the card of one of them
 -- (CardView.lua), from where A calls it (Call.lua).
 local DexNav = {}
 
@@ -18,6 +18,7 @@ function DexNav.view(m, env)
   local ways, Pokemon = env.ways(), env.Pokemon
   local view = { title = env.title(), icons = m["nav.Icons"], cursor = m["nav.Cursor"].new(ways),
     ways = ways, state = env.state, percent = DexNav.percent, levels = DexNav.levels, types = Pokemon.types }
+  view.onSelect = env.select.get
   view.calls, view.chain, view.marks = env.calls, env.chain, m["nav.Chain"].MARKS
   view.own, view.all = m["nav.Ways"].count(ways, function(sp) return env.state(sp) == "caught" end)
   function view.name(species) return env.state(species) == "unseen" and "?????" or Pokemon.name(species) end
@@ -53,8 +54,9 @@ local function call(m, env, view)
   env.fight(DexNav.LAYER, m["nav.Call"].encounter(row, env.random))
 end
 
--- The screen as a layer of the engine's menus.
-function DexNav.screen(m, env)
+-- The screen as a layer of the engine's menus.  `held`: SELECT opened it, and
+-- that press is not one of its own.
+function DexNav.screen(m, env, held)
   local screen = { view = DexNav.view(m, env), card = false }
   function screen.draw()
     local view = screen.card and m["nav.CardView"] or m["nav.AreaView"]
@@ -69,8 +71,13 @@ function DexNav.screen(m, env)
     if screen.card then screen.card = false else env.close(DexNav.LAYER) end
   end
   function screen.handleInput(input)
+    local select = input:wasPressed("select")
+    if select and held then return end
+    held = false
     if input:wasPressed("a") and screen.card then return call(m, env, screen.view) end
-    if input:wasPressed("b") then
+    if select then
+      env.select.toggle()
+    elseif input:wasPressed("b") then
       back()
     elseif input:wasPressed("a") and screen.view.all > 0 then
       openCard()
@@ -84,11 +91,15 @@ function DexNav.screen(m, env)
   return screen
 end
 
--- `items` with the DEXNAV row after the Pokedex's: none before the Pokedex.
+-- `items` with the DEXNAV row after the Pokedex's: none before the Pokedex,
+-- nor once Hoenn's PokeNav has it.
 function DexNav.withRow(items, open)
+  for _, item in ipairs(items) do
+    if item.id == "pokenav" then return items end
+  end
   for i, item in ipairs(items) do
     if item.id == "pokedex" then
-      table.insert(items, i + 1, { id = "dexnav", label = "DEXNAV", onSelect = open })
+      table.insert(items, i + 1, { id = "dexnav", label = "DEXNAV", onSelect = function() open() end })
       break
     end
   end
@@ -96,9 +107,9 @@ function DexNav.withRow(items, open)
 end
 
 -- `m`, the mod's modules; `hooks`, the mod's; `enabled()`, DEXNAV's value.
--- Answers what opens it.
+-- Answers what opens it, `held` when SELECT does.
 function DexNav.install(m, env, hooks, enabled)
-  local function open() env.open(DexNav.LAYER, DexNav.screen(m, env)) end
+  local function open(held) env.open(DexNav.LAYER, DexNav.screen(m, env, held)) end
   hooks:wrap("ui.start_menu.items", function(next, game, items)
     items = next(game, items)
     if type(items) ~= "table" or not enabled() then return items end

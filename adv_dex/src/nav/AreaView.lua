@@ -4,9 +4,17 @@ local AreaView = {}
 
 local PITCH, LINE_H, LEFT, TOP, FOOT = 26, 28, 25, 20, 132
 
+-- Lit while SELECT opens the DexNav.
+local function selectMark(ui, view)
+  local lit = view.onSelect()
+  ui.box(lit and ui.GREEN or { 72, 78, 104 }, 150, 4, 36, 12, 2)
+  ui.text("SELECT", 168 - math.floor(ui.width("SELECT", true) / 2), 3, lit and ui.WHITE or ui.EDGE, true)
+end
+
 local function head(ui, view)
   ui.box(ui.DARK, 0, 0, 240, 19)
   ui.text(view.title, 6, 2, ui.WHITE)
+  selectMark(ui, view)
   ui.textTo(226, view.own .. "/" .. view.all, 4, ui.WHITE)
   ui.drawing(view.icons.BALL, 228, 6)
 end

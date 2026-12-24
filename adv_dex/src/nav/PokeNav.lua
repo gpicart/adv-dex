@@ -98,7 +98,7 @@ function PokeNav.installEmerald(parts, on, open)
   function MainMenu:callback(input)
     local mine = self.handler == "main" and self.currMenuItem == DEXNAV_ITEM and (input.new or {}).a
     local result = callback(self, input)
-    if mine and result == MainMenu.FUNC.NONE then open() end
+    if mine and result == MainMenu.FUNC.NONE then open(false) end
     return result
   end
 end

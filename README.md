@@ -99,7 +99,9 @@ The Pokedex's AREA page shows the spots of the tables. A change of WILD counts f
 
 ## DexNav
 
-With DEXNAV on, the START menu has a DEXNAV row once you have the Pokedex. It opens on the wild Pokemon of the map you are standing on.
+With DEXNAV on, the START menu has a DEXNAV row once you have the Pokedex. It opens on the wild Pokemon of the map you are standing on. In Hoenn the row moves into the PokeNav's menu, above SWITCH OFF, as soon as you are given one.
+
+**On SELECT**: SELECT inside the DexNav assigns it to that button, and its SELECT mark lights up green; from then on SELECT on the map opens it. The button holds one thing, as in the game: the DexNav takes the registered item's place, registering an item takes it back, and SELECT inside the DexNav frees the button.
 
 - A line for each way of meeting them: grass, cave or inside a building, SURF, ROCK SMASH and the three rods. The likeliest come first; the ones you have never seen are grey shapes, the caught ones carry a ball, and WILD's guests an orange corner.
 - At the foot, the one under the cursor: its levels and how often it appears that way, guests counted in.
