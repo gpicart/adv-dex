@@ -1,10 +1,12 @@
 -- The warp: how the maps are grouped and named, and where one lands.
 local Kit = dofile("adv_debug/tests/kit.lua")
 local t = Kit.new()
-local Places, Landing, World = Kit.module("Places"), Kit.module("Landing"), Kit.module("World")
+local Names, Places = Kit.module("Names"), Kit.module("Places")
+local Landing, World = Kit.module("Landing"), Kit.module("World")
 
-t.equal(Places.title("POK\195\169MON TOWER"), "Pok\195\169mon Tower", "a name in capitals")
-t.equal(Places.title("MT. PYRE"), "Mt. Pyre", "with a stop")
+t.equal(Names.title("POK\195\169MON TOWER"), "Pok\195\169mon Tower", "a name in capitals")
+t.equal(Names.title("MT. PYRE"), "Mt. Pyre", "with a stop")
+t.equal(Names.title("HP UP"), "HP Up", "HP stays in capitals")
 t.equal(Places.label("EM_ROUTE104_PRETTY_PETAL_FLOWER_SHOP", "ROUTE 104"), "Pretty Petal Flower Shop",
   "a map without its place's name")
 t.equal(Places.label("EM_ROUTE104", "ROUTE 104"), "Route 104", "the place's own map")

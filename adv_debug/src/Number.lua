@@ -6,7 +6,7 @@ local List = require(MODULE:gsub("Number$", "List"))
 
 local Number = {}
 
-Number.HINT = "UP/DOWN: 1   LEFT/RIGHT: 10   A: set   B: back"
+Number.HINT = "UP/DOWN: %d   LEFT/RIGHT: %d   A: set   B: back"
 
 -- The value after `key`; opts: min, max, step (1), big (10).
 function Number.press(value, key, opts)
@@ -23,7 +23,7 @@ function Number.new(opts)
   local value = math.max(opts.min, math.min(opts.max, opts.value or opts.min))
   local format = opts.format or tostring
   local page = List.new({
-    title = opts.title, hint = Number.HINT,
+    title = opts.title, hint = Number.HINT:format(opts.step or 1, opts.big or 10),
     rows = function() return { { label = opts.label, value = format(value) } } end,
   })
   function page.keys(self, pressed)

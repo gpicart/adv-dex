@@ -5,6 +5,9 @@ A debug menu to test Advance Moves, Advance Challenge and Advance Dex by hand, i
 It opens with the DEBUG row at the end of START. The buttons are on each page's last line; tabs change with SELECT (in Ruby, Sapphire and Emerald with L and R too: in FireRed and LeafGreen those open the game's HELP).
 
 - **Warp to map**: every map of the game, by place. It lands where Fly does, or beside a door, or on the widest ground; a map that is all water is landed on surfing.
+- **Party**: add a Pokemon, or change one: species, level, moves (the ones it learns, or every move there is), held item, nature, ability, gender, shiny, IVs, EVs (510 in all, as in the game), friendship, its place. A change leaves the rest as it was, and heals the Pokemon.
+- **Items**: every item, a tab a pocket, with how many the bag holds; every TM and HM in one row. What another mod adds is there too.
+- **Money** and **Coins**.
 - **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
 - **Heal party**: HP, PP and status.
 - **Advance Dex** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**:
