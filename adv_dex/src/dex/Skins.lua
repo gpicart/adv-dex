@@ -4,6 +4,8 @@
 --   columns, lines   Pokemon on the list's screen;
 --   rows             rows on a page of the tabs that can take several;
 --   textWidth        of the entry's text;
+--   textOnA          the entry's text shows on A;
+--   look             the model's own brush, `view.look` for its pages;
 --   theme(game)      the colours the shared parts use;
 --   cover(ui, view), entry(ui, view)   draw them.
 local Skins = {}
@@ -29,9 +31,19 @@ end
 function Skins.notebook(m)
   local Notebook, pages = m["dex.Notebook"], m["dex.NotebookPages"]
   return { columns = 5, lines = 3, rows = pages.ROWS, textWidth = 186, theme = Notebook.theme,
-    cover = m["dex.NotebookList"].draw, entry = function(ui, view)
+    look = Notebook, cover = m["dex.NotebookList"].draw, entry = function(ui, view)
       Notebook.draw(ui, view)
       if view.locked() then return view.device.middle(ui, "CATCH IT TO SEE THEM", 114, 76, ui.INK) end
+      pages[view.tab](ui, view, view.page())
+    end }
+end
+
+function Skins.dark(m)
+  local Dark, pages = m["dex.Dark"], m["dex.DarkPages"]
+  return { columns = 4, lines = 4, rows = pages.ROWS, textWidth = 222, textOnA = true, theme = Dark.theme,
+    look = Dark, cover = m["dex.DarkList"].draw, entry = function(ui, view)
+      Dark.draw(ui, view)
+      if view.locked() then return view.device.middle(ui, "CATCH IT TO SEE THEM", 120, 76, ui.WHITE) end
       pages[view.tab](ui, view, view.page())
     end }
 end

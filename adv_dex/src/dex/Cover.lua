@@ -120,7 +120,7 @@ function Cover.drawNews(ui, view, text)
   local theme = view.theme
   ui.box(theme.dark, 26, 58, 188, 42, 4)
   ui.box(theme.page, 28, 60, 184, 38, 3)
-  view.device.middle(ui, text, 120, 64, ui.INK)
+  view.device.middle(ui, text, 120, 64, theme.ink or ui.INK)
   view.device.middle(ui, "{A_BUTTON} OK", 120, 80, theme.mid)
 end
 
@@ -129,6 +129,7 @@ local PANEL_X, PANEL_Y, PANEL_W, ROW_H = 48, 32, 144, 17
 -- The filters over the cover, row `row` in hand.
 function Cover.drawFilters(ui, view, row)
   local theme, roster, rows = view.theme, view.roster, view.filters
+  local ink, soft = theme.ink or ui.INK, theme.soft or ui.GREY
   love.graphics.setColor(0, 0, 0, 0.45)
   love.graphics.rectangle("fill", 0, 0, 240, 160)
   ui.box(theme.dark, PANEL_X - 2, PANEL_Y - 2, PANEL_W + 4, 40 + #rows * ROW_H, 4)
@@ -138,8 +139,8 @@ function Cover.drawFilters(ui, view, row)
   for i, filter in ipairs(rows) do
     local y, on = PANEL_Y + 1 + i * ROW_H, i == row
     if on then ui.box(theme.row, PANEL_X + 3, y, PANEL_W - 6, ROW_H - 1, 2) end
-    ui.text(filter.label, PANEL_X + 8, y + 1, on and ui.INK or ui.GREY, true)
-    view.device.middle(ui, roster:label(filter.key), 152, y + 1, on and theme.mid or ui.INK)
+    ui.text(filter.label, PANEL_X + 8, y + 1, on and ink or soft, true)
+    view.device.middle(ui, roster:label(filter.key), 152, y + 1, on and theme.mid or ink)
     if on then
       for a = 0, 3 do
         ui.box(theme.mid, 116 - a, y + 5 + a, 1, 7 - 2 * a)
@@ -148,8 +149,8 @@ function Cover.drawFilters(ui, view, row)
     end
   end
   local y = PANEL_Y + 3 + (#rows + 1) * ROW_H
-  ui.text(#roster.list .. " FOUND", PANEL_X + 8, y, ui.INK, true)
-  ui.textTo(PANEL_X + PANEL_W - 8, "SELECT CLEAR", y, ui.GREY)
+  ui.text(#roster.list .. " FOUND", PANEL_X + 8, y, ink, true)
+  ui.textTo(PANEL_X + PANEL_W - 8, "SELECT CLEAR", y, soft)
 end
 
 return Cover

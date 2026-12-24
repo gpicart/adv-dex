@@ -1,19 +1,21 @@
 -- Driver: the Pokedex's models won in the real game (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen [ADV_PHASE=2] tools/driver.sh adv_dex/tests/drivers/models.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen [ADV_PHASE=2|3] \
+--     tools/driver.sh adv_dex/tests/drivers/models.lua
 --
 -- Every leader's script gives nothing until the fourth badge; that one gives
 -- the notebook, after the badge and the TM.  The item used from the bag, the
--- notebook with the pad; and on phase 2, the professor for a save that had
--- the badges.  Prints PASS/FAIL lines, writes screenshots to SHOT_DIR and
--- quits with the count.
+-- notebook with the pad; on phase 2, the professor for a save that had the
+-- badges; and on phase 3, the dark one from the eighth leader, its text on A.
+-- Prints PASS/FAIL lines, writes screenshots to SHOT_DIR and quits with the
+-- count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 local KANTO = VERSION == "firered" or VERSION == "leafgreen"
 local PREFIX = KANTO and "FR_" or ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION]
 local LAB = KANTO and { "OAKS_LAB", 6, 4 } or { "LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB", 6, 5 }
 local GYM = KANTO and "CELADON_CITY_GYM" or "LAVARIDGE_TOWN_GYM_1F"
-local NOTEBOOK = 900
+local NOTEBOOK, DARK = 900, 901
 
 return function(game)
   local fails, checks = 0, 0
@@ -48,7 +50,7 @@ return function(game)
 
   local function press(key) U.tap(game, key); U.wait(4) end
   local function shot(name) U.still(game, ("%s/%s-models-%s.png"):format(SHOTS, VERSION, name)) end
-  local function has() return Bag.has(session.bag, NOTEBOOK, 1) end
+  local function has(item) return Bag.has(session.bag, item or NOTEBOOK, 1) end
   local function badges(count)
     for i = 1, 8 do
       Flags.setFlag(Space.getStore(), nil, Flags.active().IDS[("FLAG_BADGE%02d_GET"):format(i)], i <= count)
@@ -64,7 +66,7 @@ return function(game)
   local function listen(name)
     local seen = false
     untilTrue(function()
-      if name and not seen and has() then
+      if name and not seen and (has() or has(DARK)) then
         seen = true
         U.wait(30)
         shot(name)
@@ -162,6 +164,36 @@ return function(game)
     shot("own-talk")
   end
 
+  local function dark()
+    badges(7)
+    goTo(GYM, 5, 14)
+    Space.startScript(badgeScript(8))
+    listen("eighth")
+    check(has(DARK) and not has(), "the eighth leader gives the dark one alone")
+    ItemUse.useField(session, session.bag, DARK)
+    check(dex.option("dexStyle") == "dark", "used: DARK")
+    local Dex = require("src.core.game3.dex")
+    local species = KANTO and 1 or require("src.core.game3.pokemon").speciesFromName("TREECKO")
+    Dex.setSeen(session.dex, species)
+    Dex.setCaught(session.dex, species)
+    Screens.get("pokedex", session).show(session.dex, { session = session })
+    U.wait(5)
+    local screen = Stack.top().mod
+    if screen.news then press("a") end
+    press("down")
+    check(screen.roster.at == 5, "DOWN goes one line of four")
+    press("up")
+    press("a")
+    check(untilTrue(function() return screen.entry and not screen.swipe end, 200), "its entry")
+    press("a")
+    check(screen.entry.view.reading, "A: the text")
+    shot("dark")
+    press("a")
+    check(not screen.entry.view.reading, "A: the whole picture")
+    for _ = 1, 4 do press("right"); check(screen.entry.view.page() ~= nil, screen.entry.view.tab) end
+    Stack.clear()
+  end
+
   local function run()
     untilTrue(function() return game.phase == "boot" and game.boot end)
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
@@ -171,6 +203,7 @@ return function(game)
     U.wait(60)
     session, dex = Runtime.getSession(), game.mods.exports.adv_dex
     if os.getenv("ADV_PHASE") == "2" then return professor() end
+    if os.getenv("ADV_PHASE") == "3" then return dark() end
     leaders()
     using()
     bagScreen()

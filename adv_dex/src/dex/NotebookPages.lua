@@ -30,7 +30,7 @@ local function eachRow(ui, view, rows, fn)
 end
 
 function Pages.INFO(ui, view, info)
-  view.notebook.photo(ui, view, view.species, 23, 25, 64, 4)
+  view.look.photo(ui, view, view.species, 23, 25, 64, 4)
   ui.text(info.category, 103, 24, PEN, true)
   local pair = view.types
   view.device.chip(ui, pair[1], 103, 38, 42)
@@ -110,7 +110,7 @@ local function album(ui, view, line)
   local x = math.floor(115 - #line * 63 / 2)
   for i, one in ipairs(line) do
     local y, me = 34 + (i % 2) * 8, one.species == view.species
-    view.notebook.photo(ui, view, one.species, x, y, 58, 2)
+    view.look.photo(ui, view, one.species, x, y, 58, 2)
     view.device.middle(ui, view.nameOf(one.species), x + 31, y + 69, me and RED or PEN)
     if me then ui.box(RED, x + 10, y + 82, 42, 1) end
     if one.how then view.device.middle(ui, one.how, x + 31, y + 82, PENCIL) end
@@ -130,7 +130,7 @@ end
 -- Several from the same one.
 local function fan(ui, view, steps)
   local root = steps[1].from
-  view.notebook.photo(ui, view, root, LEFT, 42, 64, 4)
+  view.look.photo(ui, view, root, LEFT, 42, 64, 4)
   view.device.middle(ui, view.nameOf(root), 58, 116, root == view.species and RED or PEN)
   for i, step in ipairs(steps) do
     local y = 24 + (i - 1) * 25
@@ -148,25 +148,12 @@ local function each(ui, view, steps)
   end
 end
 
--- "line" when each comes from the one before, "fan" when all come from the
--- same one, "tree" for the rest.
-function Pages.shape(steps)
-  local line, same = #steps <= 2, true
-  for i = 2, #steps do
-    line = line and steps[i].from == steps[i - 1].to
-    same = same and steps[i].from == steps[1].from
-  end
-  return line and "line" or same and "fan" or "tree"
-end
+local EVO = { line = album, fan = fan, tree = each }
 
 function Pages.EVO(ui, view, steps)
   if #steps == 0 then return nothing(ui, view, "IT DOES NOT EVOLVE") end
-  local shape = Pages.shape(steps)
-  if shape == "fan" then return fan(ui, view, steps) end
-  if shape == "tree" then return each(ui, view, steps) end
-  local line = { { species = steps[1].from } }
-  for i, step in ipairs(steps) do line[i + 1] = { species = step.to, how = step.how } end
-  album(ui, view, line)
+  local shape, line = view.shape(steps)
+  EVO[shape](ui, view, line or steps)
 end
 
 function Pages.MOVES(ui, view, moves)

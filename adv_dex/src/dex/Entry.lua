@@ -29,7 +29,8 @@ end
 
 function Entry.view(m, env, numberOf, skin)
   local view = {
-    skin = skin, notebook = m["dex.Notebook"], tile = m["dex.Pages"].tile, sceneOf = env.scene,
+    skin = skin, look = skin.look, tile = m["dex.Pages"].tile, sceneOf = env.scene,
+    shape = m["dex.Family"].shape,
     device = m["dex.Device"], icons = m["nav.Icons"], marks = m["dex.Marks"], tabs = Entry.TABS, tab = "INFO",
     top = 0, theme = skin.theme(env.game().id), state = env.state,
     percent = m["nav.DexNav"].percent, levels = m["nav.DexNav"].levels,
@@ -48,12 +49,16 @@ end
 local function turn(view, step)
   local at = 1
   for i, name in ipairs(view.tabs) do if name == view.tab then at = i end end
-  view.tab, view.top = view.tabs[(at - 1 + step) % #view.tabs + 1], 0
+  view.tab, view.top, view.reading = view.tabs[(at - 1 + step) % #view.tabs + 1], 0, false
 end
 
--- The next page of a long tab, the first after the last; false when it all
--- fits.
+-- The next page of a long tab, the first after the last, or the text of a
+-- model that leaves it for A; false when it is all there.
 local function nextPage(view)
+  if view.skin.textOnA and view.tab == "INFO" then
+    view.reading = not view.reading
+    return true
+  end
   local fit = view.skin.rows[view.tab]
   local count = fit and not view.locked() and #view.page() or 0
   if count <= (fit or 0) then return false end

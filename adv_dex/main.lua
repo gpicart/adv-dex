@@ -36,7 +36,8 @@ local MODULES = {
   "nav.Select",
   "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
   "dex.StatsPage", "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe",
-  "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Skins", "dex.Models",
+  "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Dark", "dex.DarkPages", "dex.DarkList",
+  "dex.Skins", "dex.Models",
   "dex.Pokedex", "dex.Game", "dex.Native",
 }
 

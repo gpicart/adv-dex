@@ -18,7 +18,7 @@ Advance Dex is developed here, in the open: every change is a pull request to `m
 
 - `adv_dex/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_dex/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves and gpicart/adv-challenge: a change to one goes to all.
-- `docs/dev/`: plans.
+- `docs/dev/`: the plan, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
 
 ## Before a pull request
 

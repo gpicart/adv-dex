@@ -9,14 +9,14 @@ local function tabs(ui, view)
   local roster = view.roster
   for i, name in ipairs(roster.values.dex) do
     local on, y = i == roster.pick.dex, 8 + (i - 1) * 36
-    view.notebook.mark(ui, view, TABS[i], y, on and 33 or 28, 32)
+    view.look.mark(ui, view, TABS[i], y, on and 33 or 28, 32)
     view.device.middle(ui, name == "NATIONAL" and "NAT." or "REG.", on and 226 or 224, y + 9, ui.WHITE)
   end
 end
 
 -- Not seen yet: the place of its photo.
 local function gap(ui, view, x, y)
-  local rgb = view.device.mix(view.notebook.PAPER, { 40, 24, 16 }, 0.3)
+  local rgb = view.device.mix(view.look.PAPER, { 40, 24, 16 }, 0.3)
   for i = 0, 32, 6 do
     ui.box(rgb, x + i, y, 3, 1)
     ui.box(rgb, x + i, y + 35, 3, 1)
@@ -26,13 +26,13 @@ local function gap(ui, view, x, y)
 end
 
 local function print(ui, view, species, x, y)
-  ui.box(view.device.mix(view.notebook.PAPER, { 40, 24, 16 }, 0.3), x + 1, y + 1, 35, 36)
+  ui.box(view.device.mix(view.look.PAPER, { 40, 24, 16 }, 0.3), x + 1, y + 1, 35, 36)
   ui.box({ 252, 252, 248 }, x, y, 35, 36)
-  view.notebook.scene(ui, view.sceneOf(species), x + 2, y + 2, 31, 25)
+  view.look.scene(ui, view.sceneOf(species), x + 2, y + 2, 31, 25)
 end
 
 local function cursor(ui, view, x, y)
-  local rgb = view.notebook.RED
+  local rgb = view.look.RED
   ui.box(rgb, x - 2, y - 2, 39, 2)
   ui.box(rgb, x - 2, y + 36, 39, 2)
   ui.box(rgb, x - 2, y, 2, 36)
@@ -48,12 +48,12 @@ local function photo(ui, view, at, x, y)
   ui.icon(species, x + 1, y - (state == "unseen" and 2 or 4), state == "unseen")
   if at == roster.at then cursor(ui, view, x, y) end
   local caught = state == "caught"
-  view.device.middle(ui, ("%03d"):format(roster:number(species)), x + (caught and 13 or 17), y + 24, view.notebook.PEN)
+  view.device.middle(ui, ("%03d"):format(roster:number(species)), x + (caught and 13 or 17), y + 24, view.look.PEN)
   if caught then view.device.ball(ui, view.icons, x + 24, y + 27) end
 end
 
 local function foot(ui, view)
-  local roster, notebook = view.roster, view.notebook
+  local roster, notebook = view.roster, view.look
   view.device.ball(ui, view.icons, 23, 143)
   ui.text(tostring(roster.caught), 33, 140, notebook.RED, true)
   if roster:lines() > roster.rows then
@@ -65,7 +65,7 @@ local function foot(ui, view)
 end
 
 function List.draw(ui, view)
-  local roster, notebook = view.roster, view.notebook
+  local roster, notebook = view.roster, view.look
   notebook.binding(ui, view)
   tabs(ui, view)
   notebook.paper(ui, view)

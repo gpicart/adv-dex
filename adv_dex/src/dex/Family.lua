@@ -95,4 +95,18 @@ function Family.new(env)
   return self
 end
 
+-- How a page draws `steps`: "line" when each comes from the one before, and
+-- then { species, how } one after the other; "fan" when all come from the
+-- same one; "tree" for the rest.
+function Family.shape(steps)
+  local chain, same, line = #steps <= 2, true, { { species = steps[1].from } }
+  for i, step in ipairs(steps) do
+    chain = chain and (i == 1 or step.from == steps[i - 1].to)
+    same = same and step.from == steps[1].from
+    line[i + 1] = { species = step.to, how = step.how }
+  end
+  if chain then return "line", line end
+  return same and "fan" or "tree"
+end
+
 return Family
