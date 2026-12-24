@@ -55,7 +55,7 @@ local function newFamily(parts, own, game)
 end
 
 -- `own`: m, option(key), maps(), wildTable(id), guests(header), legends(),
--- mapId(name), placeName(id, def), ui, national(), and state(species), sound(name), open
+-- mapId(name), placeName(id, def), ui, national(), news(), and state(species), sound(name), open
 -- and close as the DexNav has them.
 function Game.new(parts, own)
   local env = { Pokemon = parts.Pokemon, ui = own.ui, state = own.state, sound = own.sound, open = own.open,
@@ -71,6 +71,16 @@ function Game.new(parts, own)
     if indexOf ~= wild then index, indexOf = own.m["dex.Where"].index(whereEnv(parts, own, env.game)), wild end
     return own.m["dex.Where"].rows(index, species, env.family, parts.Pokemon.name)
   end
+  -- Where most of them live, for a photo: land, cave, floor or water.
+  local scenes, scenesOf = {}, nil
+  function env.scene(species)
+    local wild = own.option("wild")
+    if scenesOf ~= wild then scenes, scenesOf = {}, wild end
+    scenes[species] = scenes[species] or own.m["dex.Notebook"].sceneOf(env.where(species))
+    return scenes[species]
+  end
+  function env.style() return own.option("dexStyle") end
+  env.news = own.news
   function env.text(species)
     if env.game().family == "rse" then return hoennText(parts, species) end
     return parts.PokedexData.getEntry(parts.Pokemon.national(species)).description

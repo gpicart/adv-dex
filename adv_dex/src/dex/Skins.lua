@@ -1,0 +1,41 @@
+-- The new Pokedex's models: how the list and the entry of each look.  The
+-- values of DEX STYLE that are not the game's own Pokedex.
+--
+--   columns, lines   Pokemon on the list's screen;
+--   rows             rows on a page of the tabs that can take several;
+--   textWidth        of the entry's text;
+--   theme(game)      the colours the shared parts use;
+--   cover(ui, view), entry(ui, view)   draw them.
+local Skins = {}
+
+local function deviceEntry(m)
+  return function(ui, view)
+    view.device.draw(ui, view)
+    if view.locked() then
+      view.device.middle(ui, "CATCH IT TO SEE THEM", 162, 76, ui.INK)
+    elseif view.tab == "STATS" then
+      m["dex.StatsPage"].draw(ui, view, view.page())
+    else
+      m["dex.Pages"][view.tab](ui, view, view.page())
+    end
+  end
+end
+
+function Skins.device(m)
+  return { columns = 8, lines = 4, rows = m["dex.Pages"].ROWS, textWidth = 144, theme = m["dex.Device"].theme,
+    cover = m["dex.Cover"].draw, entry = deviceEntry(m) }
+end
+
+function Skins.notebook(m)
+  local Notebook, pages = m["dex.Notebook"], m["dex.NotebookPages"]
+  return { columns = 5, lines = 3, rows = pages.ROWS, textWidth = 186, theme = Notebook.theme,
+    cover = m["dex.NotebookList"].draw, entry = function(ui, view)
+      Notebook.draw(ui, view)
+      if view.locked() then return view.device.middle(ui, "CATCH IT TO SEE THEM", 114, 76, ui.INK) end
+      pages[view.tab](ui, view, view.page())
+    end }
+end
+
+function Skins.of(m, style) return (Skins[style] or Skins.device)(m) end
+
+return Skins

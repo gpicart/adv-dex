@@ -39,7 +39,7 @@ function Pages.INFO(ui, view, info)
 end
 
 -- A 12x12 drawing in the middle of a 16x16 tile.
-local function tile(ui, view, name, x, y)
+function Pages.tile(ui, view, name, x, y)
   local def = view.marks.SOURCES[name] or view.icons.WAYS[name]
   ui.frame(def.edge, def.tile, x, y, 16, 16)
   local left, right, top, bottom = 99, 0, 99, 0
@@ -64,7 +64,7 @@ end
 function Pages.WHERE(ui, view, rows)
   if #rows == 0 then return nothing(ui, view, "NOT IN THIS GAME") end
   eachRow(ui, view, rows, 24, function(row, y)
-    tile(ui, view, row.icon, 91, y + 4)
+    Pages.tile(ui, view, row.icon, 91, y + 4)
     ui.text(row.name, 112, y, row.guest and ui.ORANGE or ui.INK, true)
     if row.note then
       ui.text(row.note, 112, y + 11, view.theme.mid, true)

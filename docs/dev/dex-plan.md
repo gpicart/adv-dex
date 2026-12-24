@@ -109,9 +109,11 @@ Crystal's design on a 240x160 screen, one for the five games:
 | 9 | DexNav | Area and card (mock-up first) |
 | 10 | DexNav | Call and chain |
 | 11 | Pokedex | Mock-up and cost, then gpicart's pick; may take two pull requests |
-| 12 | Closing | README, CHANGELOG, compatibility with adv_moves and adv_challenge, release |
+| 12 | Pokedex | The other two models as key items (gpicart, 2026-12-24): the notebook, given by the leader of the fourth badge |
+| 13 | Pokedex | The dark model, given by the leader of the eighth badge |
+| 14 | Closing | README, CHANGELOG, compatibility with adv_moves and adv_challenge, release |
 
-Order: 1 first. Then 2, 3 and 4 in parallel. 5 and 6 after 4; 7 after 5, 8 after 6; 9 after 4 and 10 after 9 and 3; 11 after 4; 12 last.
+Order: 1 first. Then 2, 3 and 4 in parallel. 5 and 6 after 4; 7 after 5, 8 after 6; 9 after 4 and 10 after 9 and 3; 11 after 4, 12 and 13 after 11; 14 last.
 
 Functions stay under about 40 lines, one job each.
 

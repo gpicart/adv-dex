@@ -51,7 +51,7 @@ end
 local function eachCell(view, fn)
   local roster = view.roster
   for i = 1, 32 do
-    local at = roster.top * 8 + i
+    local at = roster.top * roster.columns + i
     local species = roster.list[at]
     if species then
       fn(species, X + (i - 1) % 8 * CELL, Y + math.floor((i - 1) / 8) * CELL, at == roster.at)
@@ -113,6 +113,15 @@ function Cover.draw(ui, view)
   plate(ui, view)
   ui.text("SELECT ORIGINAL", 163, 133, view.theme.light, true, SHADE)
   ui.text("START FILTER", 163, 145, view.roster:filtered() and { 248, 216, 88 } or ui.WHITE, true, SHADE)
+end
+
+-- Something to tell over the list, until A.
+function Cover.drawNews(ui, view, text)
+  local theme = view.theme
+  ui.box(theme.dark, 26, 58, 188, 42, 4)
+  ui.box(theme.page, 28, 60, 184, 38, 3)
+  view.device.middle(ui, text, 120, 64, ui.INK)
+  view.device.middle(ui, "{A_BUTTON} OK", 120, 80, theme.mid)
 end
 
 local PANEL_X, PANEL_Y, PANEL_W, ROW_H = 48, 32, 144, 17

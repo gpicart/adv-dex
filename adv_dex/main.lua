@@ -21,7 +21,8 @@
 --     or SELECT, a call to battle one of them, and the chain of the same
 --     species (src/nav/);
 --   * DEX STYLE: the new Pokedex, its list on the cover and an entry with
---     where to find each Pokemon and how it evolves (src/dex/).
+--     where to find each Pokemon and how it evolves (src/dex/); its other
+--     models are key items the gym leaders give (src/dex/Models.lua).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -29,12 +30,14 @@
 local MODULES = {
   "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
   "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
-  "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
+  "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "ScriptRows", "Tickets", "Beasts", "ItemArt",
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
   "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
   "nav.Select",
-  "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages", "dex.StatsPage",
-  "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe", "dex.Pokedex", "dex.Game", "dex.Native",
+  "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
+  "dex.StatsPage", "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe",
+  "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Skins", "dex.Models",
+  "dex.Pokedex", "dex.Game", "dex.Native",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -77,7 +80,9 @@ local function installOptions(app)
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
     if type(rows) ~= "table" then return rows end
-    return m.OptionsPage.append(rows, m.Settings, mod.save)
+    return m.OptionsPage.append(rows, m.Settings, mod.save, function(key, value)
+      return key ~= "dexStyle" or not app.models or m["dex.Models"].owns(app.models, value)
+    end)
   end)
 end
 
@@ -118,7 +123,7 @@ end
 -- src/Tickets.lua and src/Beasts.lua say what each entry is).
 local function legendsEnv(app, parts)
   local Space, Flags, Profile = parts.Space, parts.Flags, parts.Profile
-  local env = { Objects = parts.Objects, save = app.mod.save }
+  local env = { Objects = parts.Objects, save = app.mod.save, ScriptRows = app.m.ScriptRows }
   local PREFIX = { emerald = "EM_", ruby = "RU_", sapphire = "SA_", firered = "FR_", leafgreen = "FR_" }
   local function idOf(name) return parts.Pokemon.speciesFromName(name) end
   function env.bundle() return Space.bundle end
@@ -164,6 +169,7 @@ local function installLegends(app)
     m.Tickets.install(env, events, region)
   end
   m.Beasts.install(env, events, parts.Roamer)
+  app.legendsEnv = env
   function app.legends()
     local region = parts.Profile.active().family == "rse" and Hoenn or Kanto
     return m.Legends.spots(region.SPOTS, env.state()), env.mapId
@@ -344,6 +350,33 @@ local function installPokeNav(app)
   app.m["nav.PokeNav"].installRuby(parts, on, app.dexNav.open)
 end
 
+-- The Pokedex's other models: their items, their pictures and the professor
+-- who gives them.  After installLegends, whose env it shares.
+local function installModels(app)
+  local parts = engineParts({
+    Bag = "core.game3.bag",
+    HoennBag = "ui.game3.rse.bag_chrome",
+    Items = "core.game3.items_data",
+    KantoBag = "ui.game3.bag_chrome",
+  })
+  if not (parts and app.legendsEnv) then return end
+  local Models, numbers = app.m["dex.Models"], {}
+  local refused = Models.register(app.mod.content, function(value)
+    if value then app.m.Settings.set(app.mod.save, "dexStyle", value) end
+    return app.option("dexStyle")
+  end)
+  for _, id in ipairs(refused) do print("[adv_dex] item refused: " .. id) end
+  for _, row in ipairs(Models.ROWS) do numbers[row.number] = row.item end
+  app.m.ItemArt.install(parts, numbers)
+  local env = setmetatable({}, { __index = app.legendsEnv })
+  function env.has(number)
+    local session = env.session()
+    return session ~= nil and session.bag ~= nil and parts.Bag.has(session.bag, number, 1)
+  end
+  Models.install(app.m.ScriptRows, env, app.mod.events)
+  app.models = env
+end
+
 -- What the new Pokedex takes from the other steps (src/dex/Game.lua).
 local function pokedexOwn(app, parts)
   local nav = app.dexNav.env
@@ -355,6 +388,7 @@ local function pokedexOwn(app, parts)
     guests = function(header) return app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil end,
     wildTable = function(id) return wildTable(parts, id) end,
     placeName = function(id, def) return placeName(parts, id, def) end,
+    news = function() return app.models and app.m["dex.Models"].news(app.models) end,
     national = function()
       local session = parts.Runtime.getSession()
       return app.option("wild") == "national" or parts.PokedexData.isNationalUnlocked(session, session.dex)
@@ -419,6 +453,7 @@ return function(mod)
   installDexNav(app)
   installSelect(app)
   installPokeNav(app)
+  installModels(app)
   installPokedex(app)
   mod.exports = mod.exports or {}
   exportAll(mod.exports, app)

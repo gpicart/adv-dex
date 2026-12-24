@@ -13,7 +13,7 @@ local function reader(m, env, view)
   local Facts, read = m["dex.Facts"], {}
   function read.INFO(species)
     local info = Facts.info(env, species)
-    info.lines = Facts.wrap(info.text, 144, function(text) return env.ui.width(text, true) end)
+    info.lines = Facts.wrap(info.text, view.skin.textWidth, function(text) return env.ui.width(text, true) end)
     return info
   end
   function read.WHERE(species) return env.where(species) end
@@ -27,10 +27,11 @@ local function reader(m, env, view)
   end
 end
 
-function Entry.view(m, env, numberOf)
+function Entry.view(m, env, numberOf, skin)
   local view = {
+    skin = skin, notebook = m["dex.Notebook"], tile = m["dex.Pages"].tile, sceneOf = env.scene,
     device = m["dex.Device"], icons = m["nav.Icons"], marks = m["dex.Marks"], tabs = Entry.TABS, tab = "INFO",
-    top = 0, theme = m["dex.Device"].theme(env.game().id), state = env.state,
+    top = 0, theme = skin.theme(env.game().id), state = env.state,
     percent = m["nav.DexNav"].percent, levels = m["nav.DexNav"].levels,
   }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
@@ -44,18 +45,6 @@ function Entry.view(m, env, numberOf)
   return view
 end
 
-local function draw(m, env, view)
-  view.device.draw(env.ui, view)
-  if view.locked() then
-    view.device.middle(env.ui, "CATCH IT TO SEE THEM", 162, 76, env.ui.INK)
-  elseif view.tab == "STATS" then
-    m["dex.StatsPage"].draw(env.ui, view, view.page())
-  else
-    m["dex.Pages"][view.tab](env.ui, view, view.page())
-  end
-  love.graphics.setColor(1, 1, 1, 1)
-end
-
 local function turn(view, step)
   local at = 1
   for i, name in ipairs(view.tabs) do if name == view.tab then at = i end end
@@ -64,8 +53,8 @@ end
 
 -- The next page of a long tab, the first after the last; false when it all
 -- fits.
-local function nextPage(m, view)
-  local fit = m["dex.Pages"].ROWS[view.tab]
+local function nextPage(view)
+  local fit = view.skin.rows[view.tab]
   local count = fit and not view.locked() and #view.page() or 0
   if count <= (fit or 0) then return false end
   view.top = view.top + fit
@@ -76,9 +65,9 @@ end
 -- The entry as a screen: { draw, handleInput }.
 --   list = { species = { ... }, at, number(species), back(at), original(at) }:
 --   the Pokemon to go through, the first one shown, their numbers, and what B
---   and SELECT leave to.
-function Entry.screen(m, env, list)
-  local view = Entry.view(m, env, list.number)
+--   and SELECT leave to; `skin`, its model's look (Skins.lua).
+function Entry.screen(m, env, list, skin)
+  local view = Entry.view(m, env, list.number, skin)
   local screen = { view = view, at = list.at }
   view.show(list.species[screen.at])
   env.cry(view.species)
@@ -96,7 +85,7 @@ function Entry.screen(m, env, list)
     list[way](screen.at)
   end
   local function confirm()
-    if nextPage(m, view) then env.sound("SE_SELECT") else env.cry(view.species) end
+    if nextPage(view) then env.sound("SE_SELECT") else env.cry(view.species) end
   end
   local function sideways(step)
     turn(view, step)
@@ -107,7 +96,10 @@ function Entry.screen(m, env, list)
     { "left", sideways, -1 }, { "right", sideways, 1 }, { "up", go, -1 }, { "down", go, 1 },
   }
 
-  function screen.draw() draw(m, env, view) end
+  function screen.draw()
+    skin.entry(env.ui, view)
+    love.graphics.setColor(1, 1, 1, 1)
+  end
   function screen.handleInput(input)
     for _, button in ipairs(BUTTONS) do
       if input:wasPressed(button[1]) then return button[2](button[3]) end
