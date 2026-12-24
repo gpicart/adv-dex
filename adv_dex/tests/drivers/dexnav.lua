@@ -18,11 +18,11 @@ local ROLLS = 20000
 local MAPS = KANTO and {
   route = { "ROUTE_5", "ROUTE 5", "GRASS" }, long = "CERULEAN_CAVE_1F",
   cave = { "ROCK_TUNNEL_1F", "ROCK TUNNEL", "CAVE" }, building = { "POKEMON_TOWER_3F", nil, "INSIDE" },
-  none = "PALLET_TOWN_PLAYERS_HOUSE_1F",
+  none = "PALLET_TOWN_PLAYERS_HOUSE_1F", house = "ROUTE_2_HOUSE",
 } or {
   route = { "ROUTE119", "ROUTE 119", "GRASS" }, long = "SAFARI_ZONE_NORTHWEST",
   cave = { "GRANITE_CAVE_1F", "GRANITE CAVE", "CAVE" }, building = { "MT_PYRE_1F", nil, "INSIDE" },
-  none = "LITTLEROOT_TOWN_BRENDANS_HOUSE_1F",
+  none = "LITTLEROOT_TOWN_BRENDANS_HOUSE_1F", house = "ROUTE119_WEATHER_INSTITUTE_1F",
 }
 
 return function(game)
@@ -211,6 +211,9 @@ return function(game)
     check(screen().view.all == 0 and not screen().card, "and the pad does nothing there")
     shot("none")
     check(leave(), "and it closes")
+    if not check(goTo(MAPS.house) and openNav(), "opens in a route's building") then return end
+    check(screen().view.all == 0, "which has none of the route's")
+    leave()
   end
 
   local function run()

@@ -84,7 +84,7 @@ return function(game)
       if row.id == "group.battle" then battleAt = i end
     end
     if not check(at ~= nil and at == (battleAt or 0) + 1, "ADVANCE DEX row right after BATTLE OPTIONS") then return end
-    check(top.rows[at].value({ game = game }) == "6 OPTIONS", "row shows 6 OPTIONS")
+    check(top.rows[at].value({ game = game }) == "7 OPTIONS", "row shows 7 OPTIONS")
     for _ = 1, 40 do
       if top.index == at then break end
       press(top.index < at and "down" or "up")
@@ -94,14 +94,16 @@ return function(game)
     press("a")
     wait(6)
     local p = page()
-    if not check(p ~= top and #p.rows == 6, "A opens a page of six rows") then return end
+    if not check(p ~= top and #p.rows == 7, "A opens a page of seven rows") then return end
     local function shown()
       local out = {}
       for _, row in ipairs(p.rows) do out[#out + 1] = row.label .. "=" .. row.value({ game = game }) end
       return table.concat(out, ",")
     end
-    local fresh = "WILD=REGION,TRADE EVOS=ON,SHINY ODDS=1/512,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=ON"
-    local changed = "WILD=NATIONAL,TRADE EVOS=ON,SHINY ODDS=1/256,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=OFF"
+    local fresh = "WILD=REGION,TRADE EVOS=ON,SHINY ODDS=1/512,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=ON,"
+      .. "DEX STYLE=DEVICE"
+    local changed = "WILD=NATIONAL,TRADE EVOS=ON,SHINY ODDS=1/256,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=OFF,"
+      .. "DEX STYLE=DEVICE"
     check(shown() == (PHASE == "2" and changed or fresh), "values shown: " .. shown())
     shot("phase" .. PHASE .. "-2-page")
     if PHASE == "2" then return end

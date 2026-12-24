@@ -19,7 +19,9 @@
 --     Kanto's three beasts, one after the other (src/Beasts.lua);
 --   * DEXNAV: the map's wild Pokemon, from the START menu, Hoenn's PokeNav
 --     or SELECT, a call to battle one of them, and the chain of the same
---     species (src/nav/).
+--     species (src/nav/);
+--   * DEX STYLE: the new Pokedex, its list on the cover and an entry with
+--     where to find each Pokemon and how it evolves (src/dex/).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -31,6 +33,8 @@ local MODULES = {
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
   "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
   "nav.Select",
+  "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages", "dex.StatsPage",
+  "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe", "dex.Pokedex", "dex.Game", "dex.Native",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -208,6 +212,15 @@ local function placeName(parts, map, def)
   return parts.Sections.getPlaceName(map, section)
 end
 
+-- The encounter table of map `id`, nil without one of its own: the engine
+-- answers a route's house with the route's.
+local function wildTable(parts, id)
+  local header = parts.Encounters.tableFor(id)
+  if not (header and header.mapNum) then return header end
+  local group, num = parts.Catalog.groupNumFor(id)
+  return group == header.mapGroup and num == header.mapNum and header or nil
+end
+
 -- What the DexNav asks the engine for (src/nav/DexNav.lua).
 local function dexNavEnv(app, parts)
   local m, env = app.m, { Pokemon = parts.Pokemon }
@@ -216,7 +229,7 @@ local function dexNavEnv(app, parts)
     return id == "ruby" or id == "sapphire"
   end)
   function env.ways()
-    local header, def = parts.Encounters.tableFor(parts.Map.current), parts.Map.currentDef()
+    local header, def = wildTable(parts, parts.Map.current), parts.Map.currentDef()
     local guests = app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil
     local land = m["nav.Ways"].landOf(def and tonumber(def.mapType))
     return m["nav.Ways"].of(header, guests, m.Guests.AREAS, m.Wild.GUEST_ODDS, land)
@@ -267,6 +280,7 @@ local function installDexNav(app)
     Audio = "core.game3.audio",
     Bag = "core.game3.bag",
     Bridge = "core.game3.battle_bridge",
+    Catalog = "import.gba.map_catalog",
     Dex = "core.game3.dex",
     Encounters = "core.game3.encounters",
     FieldMoves = "core.game3.field_moves",
@@ -328,6 +342,54 @@ local function installPokeNav(app)
   app.m["nav.PokeNav"].installRuby(parts, on, app.dexNav.open)
 end
 
+-- What the new Pokedex takes from the other steps (src/dex/Game.lua).
+local function pokedexOwn(app, parts)
+  local nav = app.dexNav.env
+  return {
+    m = app.m, option = app.option, ui = nav.ui, state = nav.state, sound = nav.sound, open = nav.open,
+    close = nav.close, legends = function() return (app.legends()) end,
+    mapId = function(name) return select(2, app.legends())(name) end,
+    maps = function() return parts.Runtime._game.data.maps end,
+    guests = function(header) return app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil end,
+    wildTable = function(id) return wildTable(parts, id) end,
+    placeName = function(id, def) return placeName(parts, id, def) end,
+    national = function()
+      local session = parts.Runtime.getSession()
+      return app.option("wild") == "national" or parts.PokedexData.isNationalUnlocked(session, session.dex)
+    end,
+  }
+end
+
+-- The new Pokedex.  After installDexNav and installLegends, which it asks.
+local function installPokedex(app)
+  local parts = engineParts({
+    Audio = "core.game3.audio",
+    Breeding = "core.game3.breeding",
+    Catalog = "import.gba.map_catalog",
+    Dex = "core.game3.dex",
+    Encounters = "core.game3.encounters",
+    HoennDex = "ui.game3.rse.pokedex",
+    Items = "core.game3.items_data",
+    KantoDex = "ui.game3.pokedex",
+    Mapsec = "ui.game3.rse.mapsec",
+    PokedexData = "core.game3.pokedex_data",
+    Pokemon = "core.game3.pokemon",
+    Profile = "core.game3.profile",
+    Runtime = "core.game3.runtime",
+    Sections = "import.gba.map_sections_extract",
+    Space = "core.game3.scripting.space",
+  })
+  if not (parts and app.dexNav and app.legends) then return end
+  local env = app.m["dex.Game"].new(parts, pokedexOwn(app, parts))
+  local function on() return app.option("dexStyle") ~= "game" end
+  local function open(onClose) app.m["dex.Pokedex"].open(app.m, env, onClose) end
+  local ways = { rse = app.m["dex.Native"].installHoenn(parts, on, open),
+    frlg = app.m["dex.Native"].installKanto(parts, on, open) }
+  function env.original() ways[env.game().family].original() end
+  function env.originalEntry(...) ways[env.game().family].entry(...) end
+  app.pokedex = env
+end
+
 local function exportAll(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -336,6 +398,8 @@ local function exportAll(exports, app)
   exports.guests = function() return app.atlas and app.atlas.maps() or {} end
   -- The legendaries' spots of the running game (src/legends/).
   exports.legends = function() return app.legends and (app.legends()) or {} end
+  -- How to get a species in this save, as the WHERE tab says it.
+  exports.where = function(species) return app.pokedex and app.pokedex.where(species) or {} end
   exports.options = function() return Settings.all(mod.save) end
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
 end
@@ -353,6 +417,7 @@ return function(mod)
   installDexNav(app)
   installSelect(app)
   installPokeNav(app)
+  installPokedex(app)
   mod.exports = mod.exports or {}
   exportAll(mod.exports, app)
 end
