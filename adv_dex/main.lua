@@ -16,7 +16,8 @@
 --   * the evolution items at the department store (src/EvoShop.lua);
 --   * the legendaries (src/legends/): on the map (src/Legends.lua,
 --     src/LegendArt.lua), the event islands' tickets (src/Tickets.lua), and
---     Kanto's three beasts, one after the other (src/Beasts.lua).
+--     Kanto's three beasts, one after the other (src/Beasts.lua);
+--   * DEXNAV: the map's wild Pokemon, from the START menu (src/nav/).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -25,6 +26,7 @@ local MODULES = {
   "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
   "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
+  "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -195,6 +197,60 @@ local function installNationalDex(app)
   if parts then app.m.NationalDex.install(parts, function() return app.option("wild") == "national" end) end
 end
 
+-- A map's name as the game writes it, without the floor.
+local function placeName(parts, map, def)
+  local section = def and def.regionMapSectionId
+  if parts.Profile.active().family == "rse" then return parts.Mapsec.name(section) end
+  return parts.Sections.getPlaceName(map, section)
+end
+
+-- What the DexNav asks the engine for (src/nav/DexNav.lua).
+local function dexNavEnv(app, parts)
+  local m, env = app.m, { Pokemon = parts.Pokemon }
+  env.ui = m["nav.Paint"].new(parts.Font, parts.Pokemon, function()
+    local id = parts.Profile.active().id
+    return id == "ruby" or id == "sapphire"
+  end)
+  function env.ways()
+    local header, def = parts.Encounters.tableFor(parts.Map.current), parts.Map.currentDef()
+    local guests = app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil
+    local land = m["nav.Ways"].landOf(def and tonumber(def.mapType))
+    return m["nav.Ways"].of(header, guests, m.Guests.AREAS, m.Wild.GUEST_ODDS, land)
+  end
+  function env.title() return placeName(parts, parts.Map.current, parts.Map.currentDef()) end
+  function env.state(species)
+    local dex = parts.Runtime.getSession().dex
+    return parts.Dex.isCaught(dex, species) and "caught" or parts.Dex.isSeen(dex, species) and "seen" or "unseen"
+  end
+  function env.sound() parts.Audio.playSe(parts.Sounds.resolve("SE_SELECT")) end
+  function env.open(layer, screen)
+    parts.Stack.push(layer, screen, { hideBelow = true, fullscreen = true })
+  end
+  env.close = parts.Stack.pop
+  return env
+end
+
+-- The DexNav and its row in the START menu.
+local function installDexNav(app)
+  local parts = engineParts({
+    Audio = "core.game3.audio",
+    Dex = "core.game3.dex",
+    Encounters = "core.game3.encounters",
+    Font = "ui.game3.frlg_font",
+    Map = "core.game3.map",
+    Mapsec = "ui.game3.rse.mapsec",
+    Pokemon = "core.game3.pokemon",
+    Profile = "core.game3.profile",
+    Runtime = "core.game3.runtime",
+    Sections = "import.gba.map_sections_extract",
+    Sounds = "core.game3.se_ids",
+    Stack = "ui.game3.stack",
+  })
+  if not parts then return end
+  app.m["nav.DexNav"].install(app.m, dexNavEnv(app, parts), app.mod.hooks,
+    function() return app.option("dexnav") == "on" end)
+end
+
 local function exportAll(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -216,6 +272,7 @@ return function(mod)
   installLegends(app)
   installWild(app)
   installNationalDex(app)
+  installDexNav(app)
   mod.exports = mod.exports or {}
   exportAll(mod.exports, app)
 end

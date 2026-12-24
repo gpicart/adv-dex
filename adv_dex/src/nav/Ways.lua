@@ -3,9 +3,9 @@
 -- encounter table of the map and WILD's guests on it (src/Wild.lua).
 local Ways = {}
 
--- By the areas' keys (Guests.AREAS), in the order the screen shows them.
+-- By the areas' keys (Guests.AREAS), and the land's other two looks.
 Ways.LABELS = {
-  land = "GRASS", water = "SURF", rocks = "ROCK SMASH",
+  land = "GRASS", cave = "CAVE", floor = "INSIDE", water = "SURF", rocks = "ROCK SMASH",
   old = "OLD ROD", good = "GOOD ROD", super = "SUPER ROD",
 }
 
@@ -25,7 +25,7 @@ local function addSlots(found, slots, area, weight, guest)
   end
 end
 
--- The likeliest first; the National number breaks a tie.
+-- The likeliest first; the lower number breaks a tie.
 local function byShare(a, b)
   if math.abs(a.share - b.share) > 1e-6 then return a.share > b.share end
   return a.species < b.species
@@ -36,8 +36,9 @@ end
 --   header     the game's table for the map, nil for none;
 --   guests     its guests' slots by field, nil for none;
 --   areas      Guests.AREAS;
---   guestOdds  one encounter in this many is a guest.
-function Ways.of(header, guests, areas, guestOdds)
+--   guestOdds  one encounter in this many is a guest;
+--   land       what the map's land is: "land", "cave" or "floor".
+function Ways.of(header, guests, areas, guestOdds, land)
   local out = {}
   for _, area in ipairs(areas) do
     local native = header and header[area.field] and header[area.field].slots
@@ -46,10 +47,16 @@ function Ways.of(header, guests, areas, guestOdds)
       addSlots(found, native, area, mine and 1 - 1 / guestOdds or 1, false)
       if mine then addSlots(found, mine, area, 1 / guestOdds, true) end
       table.sort(found.list, byShare)
-      out[#out + 1] = { key = area.key, label = Ways.LABELS[area.key], rows = found.list }
+      local key = area.key == "land" and land or area.key
+      out[#out + 1] = { key = key, label = Ways.LABELS[key], rows = found.list }
     end
   end
   return out
+end
+
+-- A map's land by its type (pret MAP_TYPE_*): caves are 4, buildings 8.
+function Ways.landOf(mapType)
+  return mapType == 4 and "cave" or mapType == 8 and "floor" or "land"
 end
 
 -- Every way of meeting `species` there, as { way, row } pairs.

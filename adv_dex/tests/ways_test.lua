@@ -3,6 +3,8 @@
 package.path = "./?.lua;" .. package.path
 local Ways = require("adv_dex.src.nav.Ways")
 local Guests = require("adv_dex.src.Guests")
+local Cursor = require("adv_dex.src.nav.Cursor")
+local Icons = require("adv_dex.src.nav.Icons")
 local t = require("adv_dex.tests.kit").new()
 local check = t.check
 
@@ -43,5 +45,42 @@ check(#Ways.meeting(ways, 118) == 3 and Ways.meeting(ways, 118)[1].way.key == "o
 local own, all = Ways.count(ways, function(species) return species == 129 end)
 check(own == 1 and all == 5, "a species counts once")
 check(#Ways.of(nil, nil, Guests.AREAS, 4) == 0, "a map with no wild Pokemon")
+check(Ways.of(header, nil, Guests.AREAS, 4, Ways.landOf(4))[1].label == "CAVE"
+  and Ways.landOf(8) == "floor" and Ways.landOf(3) == "land", "what the land is, by the map's type")
+
+for _, area in ipairs(Guests.AREAS) do
+  check(Icons.WAYS[area.key] and Ways.LABELS[area.key], area.key .. " has a tile and a label")
+end
+
+-- The cursor: 10 Pokemon on the grass (8 and 2), 3 in the water.
+local function way(count)
+  local rows = {}
+  for i = 1, count do rows[i] = { species = i } end
+  return { rows = rows }
+end
+local grassWay, water = way(10), way(3)
+local cursor = Cursor.new({ grassWay, water })
+check(#cursor.lines == 3 and cursor.lines[1].first and not cursor.lines[2].first and cursor.lines[3].first,
+  "eight a line, a new line for each way")
+cursor:sideways(-1)
+check(cursor.line == 3 and cursor.col == 3, "left of the first is the last")
+cursor:sideways(1)
+for _ = 1, 8 do cursor:sideways(1) end
+check(cursor.line == 2 and cursor.col == 1, "right goes on to the next line")
+cursor:vertical(-1)
+cursor.col = 8
+cursor:vertical(1)
+check(cursor.col == 2 and select(2, cursor:at()).species == 10, "a shorter line takes its last one")
+cursor = Cursor.new({ way(40), water })
+cursor:vertical(-1)
+check(cursor.line == 6 and cursor.top == 2 and cursor:at() == water, "the lines on screen follow it")
+local above, below = cursor:more()
+check(above and not below, "there is more above only")
+cursor:vertical(1)
+check(cursor.top == 0, "and back to the top")
+cursor = Cursor.new({})
+cursor:sideways(1)
+cursor:vertical(1)
+check(cursor:at() == nil, "an empty map has nothing under the cursor")
 
 t.finish()
