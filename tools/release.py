@@ -1,6 +1,9 @@
 """Builds the Release's files for tools/release.sh, from an exported tree.
 
-usage: release.py <tree> <out> <commit time> <write the index listing: 0/1>
+usage: release.py <tree> <out> <commit time> <plain|listing|dev>
+  plain    the released mods
+  listing  the same, with their mod index entries
+  dev      the development-only mods alone
 """
 import hashlib
 import json
@@ -12,8 +15,10 @@ import zipfile
 # The mod index's categories (gen1recomp-mod-index schema/mod.schema.json).
 INDEX_CATEGORIES = {"GAMEPLAY", "CONTENT", "BALANCE", "ART", "AUDIO", "UI", "QOL", "TRANSLATION",
                     "TOTAL_CONVERSION", "LIBRARY", "TOOL", "OTHER"}
-# From the repository's root into the mod's folder.
+# From the repository's root into the mod's folder, unless it has its own.
 SHARED = ("LICENSE.md", "README.md", "CHANGELOG.md")
+# The mods that are never in a Release.
+DEV_ONLY = ("adv_debug",)
 # What the listing takes from the manifest, so the two cannot disagree.
 FROM_MANIFEST = ("version", "api", "game_version", "profile", "permissions", "games")
 
@@ -28,11 +33,11 @@ def read_bytes(path):
         return fh.read()
 
 
-def find_mods(tree):
-    """{id: manifest} of every top-level folder with a manifest.json."""
+def find_mods(tree, dev):
+    """{id: manifest} of the released mods, or with `dev` of the DEV_ONLY ones."""
     mods = {}
     for name in sorted(os.listdir(tree)):
-        if os.path.isfile(os.path.join(tree, name, "manifest.json")):
+        if (name in DEV_ONLY) == dev and os.path.isfile(os.path.join(tree, name, "manifest.json")):
             mods[name] = read_json(tree, name, "manifest.json")
             if mods[name].get("id") != name:
                 sys.exit(f"error: {name}/manifest.json names id {mods[name].get('id')}")
@@ -43,7 +48,8 @@ def find_mods(tree):
 
 def zip_entries(tree, mod_id):
     """Sorted (name in the zip, file or None for a folder), without tests/."""
-    entries = [(f"{mod_id}/{name}", os.path.join(tree, name)) for name in SHARED]
+    entries = [(f"{mod_id}/{name}", os.path.join(tree, name)) for name in SHARED
+               if not os.path.exists(os.path.join(tree, mod_id, name))]
     for folder, dirs, files in os.walk(os.path.join(tree, mod_id)):
         rel = os.path.relpath(folder, tree).replace(os.sep, "/")
         if rel == mod_id and "tests" in dirs:
@@ -98,16 +104,16 @@ def write_listing(tree, out, mod_id, manifest):
 
 
 def main():
-    tree, out, stamp, listing = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1"
+    tree, out, stamp, mode = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
     when = time.gmtime(max(stamp, 315532800))[:6]  # zip dates start in 1980
     sums = []
-    for mod_id, manifest in find_mods(tree).items():
+    for mod_id, manifest in find_mods(tree, mode == "dev").items():
         name = f"{mod_id}-{manifest['version']}.zip"
         path = os.path.join(out, name)
         write_zip(path, zip_entries(tree, mod_id), when)
         sums.append(f"{hashlib.sha256(read_bytes(path)).hexdigest()}  {name}\n")
         print(f"  {path}")
-        if listing:
+        if mode == "listing":
             write_listing(tree, out, mod_id, manifest)
     with open(os.path.join(out, "sha256sums.txt"), "w", encoding="utf-8", newline="\n") as fh:
         fh.writelines(sums)

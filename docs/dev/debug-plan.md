@@ -2,7 +2,7 @@
 
 A debug menu for the five Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen), to test Advance Moves, Advance Challenge and Advance Dex by hand without playing thirty hours for each check: warp, edit the party and the bag, put the save at a point of the League, fight anyone, and try what each mod adds.
 
-Status: waiting for approval.
+Status: approved by gpicart 2026-12-24. Coded: PR 1.
 
 ## Decisions taken in the brainstorm
 

@@ -1,0 +1,17 @@
+# Advance Debug
+
+A debug menu to test Advance Moves, Advance Challenge and Advance Dex by hand, in Ruby, Sapphire, Emerald, FireRed and LeafGreen. It is a development tool: it is in no Release and not in the mod index. The plan is [docs/dev/debug-plan.md](../docs/dev/debug-plan.md).
+
+It opens with the DEBUG row at the end of START. The buttons are on each page's last line; tabs change with SELECT (in Ruby, Sapphire and Emerald with L and R too: in FireRed and LeafGreen those open the game's HELP).
+
+- **Warp to map**: every map of the game, by place. It lands where Fly does, or beside a door, or on the widest ground; a map that is all water is landed on surfing.
+- **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
+- **Heal party**: HP, PP and status.
+
+## The save
+
+The menu changes the game being played. The first change of a session copies the saved game beside itself as `save_<game>.lua.pre-debug` and never overwrites a copy that is already there. To go back, close the game and rename the copy over the save. Use a save you do not mind losing anyway.
+
+## Build
+
+    tools/release.sh --dev     # dist-dev/adv_debug-<version>.zip, from HEAD
