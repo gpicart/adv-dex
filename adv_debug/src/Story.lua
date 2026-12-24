@@ -3,12 +3,12 @@
 -- story: people stay where their own flags put them.
 local MODULE = ...
 local function sibling(name) return require((MODULE:gsub("Story$", name))) end
-local List, Places = sibling("List"), sibling("Places")
+local List, Names = sibling("List"), sibling("Names")
 local Marks, DexMarks, Beaten = sibling("Marks"), sibling("DexMarks"), sibling("Beaten")
 
 local Story = {}
 
-Story.ORDER = 40
+Story.ORDER = 43
 Story.HINT = "Sets marks only: the story's people do not move"
 Story.CHANGE = "A: change   B: back"
 
@@ -41,7 +41,7 @@ local function badgeRows(env)
   local rows = { { label = "All of them", value = count .. " of " .. Marks.BADGES,
     action = function() setBadges(env, count < Marks.BADGES) end } }
   for i = 1, Marks.BADGES do
-    rows[i + 1] = toggle(env, Places.title(marks:badgeName(i)) .. " Badge",
+    rows[i + 1] = toggle(env, Names.title(marks:badgeName(i)) .. " Badge",
       function() return marks:badge(i) end, function(on) marks:setBadge(i, on) end)
   end
   return rows
@@ -95,7 +95,7 @@ end
 local function beatenRows(env)
   local rows, beaten = { resetRow(env) }, env.beaten
   for _, trainer in ipairs(beaten:here()) do
-    rows[#rows + 1] = toggle(env, Places.title(trainer.name),
+    rows[#rows + 1] = toggle(env, Names.title(trainer.name),
       function() return beaten:has(trainer.id) end, function(on) beaten:set(trainer.id, on) end)
   end
   return rows

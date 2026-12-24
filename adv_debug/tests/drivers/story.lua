@@ -8,7 +8,6 @@
 -- evolutions in Hoenn.  Screenshots go to SHOT_DIR.  Prints PASS/FAIL lines
 -- and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
-local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 local HOENN = VERSION == "emerald" or VERSION == "ruby" or VERSION == "sapphire"
 local TICKETS = { emerald = 4, ruby = 1, sapphire = 1, firered = 2, leafgreen = 2 }
 local EEVEE, ESPEON, UMBREON = 133, 196, 197
@@ -19,51 +18,21 @@ local Map = require("src.core.game3.map")
 local Warp = require("src.core.game3.warp")
 
 return function(game)
-  local fails, checks = 0, 0
+  local D = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_debug/tests/drivers/lib.lua")(game)
+  local check, press, shot, untilTrue, value = D.check, D.press, D.shot, D.untilTrue, D.value
   local debug, menu, marks
-  local function check(cond, msg)
-    checks = checks + 1
-    if not cond then fails = fails + 1 end
-    print((cond and "PASS " or "FAIL ") .. VERSION .. ": " .. msg)
-    return cond
-  end
-  local function press(key) U.tap(game, key); U.wait(4) end
-  local function shot(name)
-    U.wait(3)
-    U.shot(game, SHOTS .. "/" .. VERSION .. "-" .. name .. ".png")
-    U.wait(2)
-  end
-  local function untilTrue(fn, limit)
-    for _ = 1, limit or 1500 do
-      if fn() then return true end
-      U.wait(1)
-    end
-    return false
-  end
-
-  local function enter(action)
-    assert(untilTrue(function() return game.phase == "boot" and game.boot end), "boot not reached")
-    debug = assert(game.mods.exports.adv_debug, "adv_debug is not loaded")
-    menu, marks = debug.menu, debug.story.marks
-    game:_handleBootAction(action)
-    assert(untilTrue(function() return Runtime.getSession() and game.phase == "field" end), "field not reached")
-    U.wait(120)
+  local function enter(continue)
+    debug = D.boot(continue)
+    menu, marks = D.menu, debug.story.marks
   end
 
   local function row(label)
     for i, r in ipairs(menu:top().rows) do if r.label == label then return r, i end end
   end
   local function choose(label)
-    local page = menu:top()
-    for _ = 1, #page.rows do
-      if page.rows[page.index].label == label then break end
-      press("down")
-    end
-    if not check(page.rows[page.index].label == label, "the pad reaches " .. label) then return end
-    press("a")
+    D.choose(label)
     check(menu:top().noteColour ~= "red", label .. " does not fail " .. tostring(menu:top().note))
   end
-  local function value(label) return (row(label) or {}).value end
 
   local function badges()
     choose("Badges")
@@ -164,7 +133,7 @@ return function(game)
     check(game:saveGame() ~= false, "saves")
     game.softResetRequested = true
     assert(untilTrue(function() return game.phase ~= "field" end), "no soft reset")
-    enter({ action = "continue" })
+    enter(true)
     checkMarks("loaded")
   end
 
@@ -199,15 +168,12 @@ return function(game)
     end
   end
 
-  local ok, err = xpcall(function()
-    enter({ action = "new_game", name = "MAY", gender = 1 })
+  D.run(function()
+    enter()
     prefix = Map.current:match("^%u+_")
     go(prefix .. (HOENN and "ROUTE102" or "ROUTE_3"), 10, 10)
     story()
     saveAndContinue()
     if HOENN then hoenn() else ferry() end
-  end, function(e) return _G.debug.traceback(tostring(e), 2) end)
-  if not ok then check(false, tostring(err)) end
-  print(("%s: %d/%d checks passed"):format(VERSION, checks - fails, checks))
-  love.event.quit(fails == 0 and 0 or 1)
+  end)
 end
