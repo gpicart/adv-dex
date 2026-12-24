@@ -39,6 +39,7 @@ local MODULES = {
   "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Dark", "dex.DarkPages", "dex.DarkList",
   "dex.Skins", "dex.Models",
   "dex.Pokedex", "dex.Game", "dex.Native",
+  "Tests",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -65,10 +66,11 @@ local function engineParts(paths)
   return parts
 end
 
--- What the steps below share: `mod`, the modules `m` and `option(key)`.
+-- What the steps below share: `mod`, the modules `m`, `option(key)` and
+-- `force`, what a test asks for (src/Tests.lua).
 local function newApp(mod)
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
-  local app = { mod = mod, m = m }
+  local app = { mod = mod, m = m, force = {} }
   function app.option(key) return m.Settings.get(mod.save, key) end
   return app
 end
@@ -117,14 +119,14 @@ local function installShiny(app)
     Roamer = "core.game3.roamer",
     Runtime = "core.game3.runtime",
   })
-  if parts then app.m.Shiny.install(parts, function() return app.option("shinyOdds") end) end
+  if parts then app.m.Shiny.install(parts, function() return app.option("shinyOdds") end, app.force) end
 end
 
 -- What the legendaries' steps ask the engine for (src/Legends.lua,
 -- src/Tickets.lua and src/Beasts.lua say what each entry is).
 local function legendsEnv(app, parts)
   local Space, Flags, Profile = parts.Space, parts.Flags, parts.Profile
-  local env = { Objects = parts.Objects, save = app.mod.save, ScriptRows = app.m.ScriptRows }
+  local env = { Objects = parts.Objects, save = app.mod.save, ScriptRows = app.m.ScriptRows, called = {} }
   local PREFIX = { emerald = "EM_", ruby = "RU_", sapphire = "SA_", firered = "FR_", leafgreen = "FR_" }
   local function idOf(name) return parts.Pokemon.speciesFromName(name) end
   function env.bundle() return Space.bundle end
@@ -171,10 +173,8 @@ local function installLegends(app)
   end
   m.Beasts.install(env, events, parts.Roamer)
   app.legendsEnv = env
-  function app.legends()
-    local region = parts.Profile.active().family == "rse" and Hoenn or Kanto
-    return m.Legends.spots(region.SPOTS, env.state()), env.mapId
-  end
+  function app.spots() return (parts.Profile.active().family == "rse" and Hoenn or Kanto).SPOTS end
+  function app.legends() return m.Legends.spots(app.spots(), env.state()), env.mapId end
 end
 
 -- The guests in the wild, and them and the legendaries in the Pokedex.
@@ -195,7 +195,7 @@ local function installWild(app)
   if not parts then return end
   local function mode() return app.option("wild") end
   local function enabled() return mode() ~= "game" end
-  app.atlas = app.m.Wild.install(app.m, parts, mode)
+  app.atlas = app.m.Wild.install(app.m, parts, mode, app.force)
   app.m.DexAreas.installHoenn(parts, app.atlas, enabled, app.legends)
   app.m.DexAreas.installKanto(parts, app.atlas, enabled, app.legends)
 end
@@ -362,10 +362,11 @@ local function installModels(app)
   })
   if not (parts and app.legendsEnv) then return end
   local Models, numbers = app.m["dex.Models"], {}
-  local refused = Models.register(app.mod.content, function(value)
+  local function look(value)
     if value then app.m.Settings.set(app.mod.save, "dexStyle", value) end
     return app.option("dexStyle")
-  end)
+  end
+  local refused = Models.register(app.mod.content, look)
   for _, id in ipairs(refused) do print("[adv_dex] item refused: " .. id) end
   for _, row in ipairs(Models.ROWS) do numbers[row.number] = row.item end
   app.m.ItemArt.install(parts, numbers)
@@ -374,8 +375,9 @@ local function installModels(app)
     local session = env.session()
     return session ~= nil and session.bag ~= nil and parts.Bag.has(session.bag, number, 1)
   end
+  function env.put(number, on) parts.Bag.set(env.session().bag, number, on and 1 or 0) end
   Models.install(app.m.ScriptRows, env, app.mod.events)
-  app.models = env
+  app.models, app.look = env, look
 end
 
 -- What the new Pokedex takes from the other steps (src/dex/Game.lua).
@@ -437,6 +439,8 @@ local function exportAll(exports, app)
   exports.legends = function() return app.legends and (app.legends()) or {} end
   -- How to get a species in this save, as the WHERE tab says it.
   exports.where = function(species) return app.pokedex and app.pokedex.where(species) or {} end
+  -- For the debug menu and tests, nothing a player needs.
+  exports.tests = app.m.Tests.new(app)
   exports.options = function() return Settings.all(mod.save) end
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
 end

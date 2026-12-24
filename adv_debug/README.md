@@ -7,6 +7,15 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
 - **Warp to map**: every map of the game, by place. It lands where Fly does, or beside a door, or on the widest ground; a map that is all water is landed on surfing.
 - **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
 - **Heal party**: HP, PP and status.
+- **Advance Dex** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**:
+  - *Guests on every encounter*, instead of 1 in 4. Where a map's only guests are starters or fossils, some encounters are still its own. Off again when the game starts.
+  - *Next wild one shiny*: once, whatever SHINY ODDS says.
+  - *DexNav's chain*: its number for any species of this map; 0 ends it.
+  - *Go to a legendary*: it is there even with no badges, or caught before. The list is the one of WILD's value: NATIONAL has them all.
+  - *Bring every legendary back*: the ones Advance Dex adds and the event islands', caught or fainted, from the next map on. They still wait for their badges or the League. The game's other legendaries and the ones that roam are left alone.
+  - *Pokedex models*: has it or not. Without it, the gym leader or the professor gives it again.
+  - *Caught, from the first*: exactly that many caught, in the region's order; the rest are not. Those seen stay seen.
+  - *Evolution items*: one of each that the bag lacks.
 
 ## The save
 

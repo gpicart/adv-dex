@@ -73,6 +73,15 @@ function Models.owns(env, style)
   return not row or env.save:get("model." .. style) == true or env.has(row.number)
 end
 
+-- For a test (src/Tests.lua): the save has a style, or never had it.
+--   env.put(number, on)   in the bag, or out of it;   style   as in `use`.
+function Models.set(env, style, on, look)
+  local row = assert(byStyle[style], "no model " .. tostring(style))
+  env.save:set("model." .. style, on or nil)
+  env.put(row.number, on)
+  if not on and look() == style then look("device") end
+end
+
 -- Those that so many badges give and the save has not.
 function Models.due(env, badges)
   local out = {}

@@ -111,6 +111,14 @@ check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_dex:models:pr
   and scripts["adv_dex:models:professor.notebook"][3].target == "adv_dex:models:professor.dark",
   "a save with the eight: the professor has both, one after the other")
 
+-- What a test asks for.
+function env.put(number, on) bag[number] = on or nil end
+style("notebook")
+Models.set(env, "notebook", true, style)
+check(Models.owns(env, "notebook") and bag[900], "a test has the notebook")
+Models.set(env, "notebook", false, style)
+check(not Models.owns(env, "notebook") and not bag[900] and current == "device", "and never had it: the device's look")
+
 -- DEX STYLE goes past the ones not won.
 local store = Kit.bucket()
 local function allowed(_, value) return value == "device" or value == "game" end
