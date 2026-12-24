@@ -47,7 +47,7 @@ adv_challenge is getting a REGIONAL/NATIONAL row for trainers' teams. That is wh
 - An evolution by trade with an item: the item is used from the bag like a stone, and is spent. A real trade still works.
 - FireRed and LeafGreen have no clock and no Pokeblocks, so Eevee never becomes Espeon or Umbreon there, nor Feebas Milotic. TRADE EVOS gives them a way of their own: Sun Stone and Moon Stone for Eevee, level 37 for Feebas (gpicart confirms in the PR).
 - FireRed and LeafGreen stop evolutions into species over 151 until the National Dex. NATIONAL lifts that.
-- Items a game does not have (Deep Sea Tooth in Kanto, Up-Grade in Hoenn...) are sold at the region's department store.
+- Every evolution item and stone is sold at the region's department store, by the vitamins' clerk (src/EvoShop.lua).
 - Where: a wrap of `Evolution.targetSpecies`, and of `ItemsData.fieldUseKind` for the bag (src/TradeEvos.lua); `Evolution.nationalAllows` for the gate.
 
 ## Wild Pokemon

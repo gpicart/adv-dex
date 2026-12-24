@@ -71,42 +71,56 @@ local function complete(fields)
   return fields
 end
 
--- Every map's lines, by name: the region's guests, what only some of its
--- games get, and the choices.
-local function linesByMap(region, gameId)
+-- The line sets WILD plays with: the region's guests, what only some of its
+-- games get, the choices, and on NATIONAL the other regions' species.
+local function lineSets(m, gameId, national)
+  local name = (gameId == "firered" or gameId == "leafgreen") and "Kanto" or "Hoenn"
+  local region, wide = m["guests." .. name], national and m["national." .. name] or {}
+  local extra = region.EXTRA and region.EXTRA.only[gameId] and region.EXTRA.MAPS
+  return {
+    { kind = "guests", maps = region.MAPS },
+    { kind = "guests", maps = extra or {} },
+    { kind = "guests", maps = wide.MAPS or {} },
+    { kind = "choices", maps = region.CHOICES },
+    { kind = "choices", maps = wide.CHOICES or {} },
+  }
+end
+
+-- Every map's lines, by name; two sets on one area are one longer line.
+local function linesByMap(sets)
   local out = {}
-  local function add(maps, kind)
-    for name, lines in pairs(maps or {}) do
+  for _, set in ipairs(sets) do
+    for name, lines in pairs(set.maps) do
       out[name] = out[name] or { guests = {}, choices = {} }
-      for key, line in pairs(lines) do out[name][kind][key] = line end
+      local mine = out[name][set.kind]
+      for key, line in pairs(lines) do mine[key] = mine[key] and mine[key] .. ", " .. line or line end
     end
   end
-  add(region.MAPS, "guests")
-  if region.EXTRA and region.EXTRA.only[gameId] then add(region.EXTRA.MAPS, "guests") end
-  add(region.CHOICES, "choices")
   return out
 end
 
--- The guests of the running game, by map number ("group:num").  Built once
--- per game.
-local function newAtlas(m, engine)
-  local atlas, builtFor, maps = {}, nil, nil
-  local function build()
-    local id = engine.Profile.active().id
-    local region = (id == "firered" or id == "leafgreen") and m["guests.Kanto"] or m["guests.Hoenn"]
-    engine.Encounters.ensureLoaded()
-    local tables = engine.Encounters._tables
-    if builtFor == tables then return maps end
-    builtFor, maps = tables, {}
-    for name, lines in pairs(linesByMap(region, id)) do
-      local header = findMap(tables, name)
-      local fields = header and buildMap(m, engine, header, lines)
-      if fields then maps[idOf(header)] = complete(fields) end
-    end
-    return maps
+local function buildMaps(m, engine, national)
+  local tables, maps = engine.Encounters._tables, {}
+  for name, lines in pairs(linesByMap(lineSets(m, engine.Profile.active().id, national))) do
+    local header = findMap(tables, name)
+    local fields = header and buildMap(m, engine, header, lines)
+    if fields then maps[idOf(header)] = complete(fields) end
   end
-  function atlas.maps() return build() end
-  function atlas.of(header) return header and header.mapGroup and build()[idOf(header)] end
+  return maps
+end
+
+-- The guests of the running game, by map number ("group:num").  Built once
+-- per game and WILD value.
+local function newAtlas(m, engine, mode)
+  local atlas, builtFor, built = {}, nil, nil
+  function atlas.maps()
+    engine.Encounters.ensureLoaded()
+    if builtFor ~= engine.Encounters._tables then builtFor, built = engine.Encounters._tables, {} end
+    local national = mode() == "national"
+    built[national] = built[national] or buildMaps(m, engine, national)
+    return built[national]
+  end
+  function atlas.of(header) return header and header.mapGroup and atlas.maps()[idOf(header)] end
   return atlas
 end
 
@@ -120,12 +134,12 @@ local function withGuests(header, fields, roll, ...)
   return unpack(result, 2, table.maxn(result))
 end
 
-local function wrapRolls(engine, atlas, enabled)
+local function wrapRolls(engine, atlas, mode)
   local Encounters = engine.Encounters
   for _, name in ipairs(ROLLS) do
     local roll = Encounters[name]
     Encounters[name] = function(mapId, ...)
-      if enabled() and engine.Rng.Random() % Wild.GUEST_ODDS == 0 then
+      if mode() ~= "game" and engine.Rng.Random() % Wild.GUEST_ODDS == 0 then
         local header = Encounters.tableFor(mapId)
         local fields = atlas.of(header)
         if fields then return withGuests(header, fields, roll, mapId, ...) end
@@ -135,11 +149,12 @@ local function wrapRolls(engine, atlas, enabled)
   end
 end
 
--- `mod`'s modules `m` (Guests and the guests' tables) and the engine's
--- Encounters, Pokemon, Profile and Rng.  Answers the atlas, for the Pokedex.
-function Wild.install(m, engine, enabled)
-  local atlas = newAtlas(m, engine)
-  wrapRolls(engine, atlas, enabled)
+-- `mod`'s modules `m` (Guests and the guests' tables), the engine's
+-- Encounters, Pokemon, Profile and Rng, and `mode()`, WILD's value.  Answers
+-- the atlas, for the Pokedex.
+function Wild.install(m, engine, mode)
+  local atlas = newAtlas(m, engine, mode)
+  wrapRolls(engine, atlas, mode)
   return atlas
 end
 

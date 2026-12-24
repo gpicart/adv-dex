@@ -6,7 +6,7 @@
 -- Rolls thousands of encounters through the engine (steps, Sweet Scent and
 -- rods) and counts the guests, checks the Pokedex's AREA page, and lists the
 -- species of the regional Pokedex that one save still cannot get.
--- Writes guests-<version>.tsv (every map's guests and their real odds) and a
+-- Writes guests-<wild>-<version>.tsv (every map's guests and their real odds) and a
 -- screenshot to SHOT_DIR.  Prints PASS/FAIL lines and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
@@ -26,7 +26,8 @@ local GIVEN = KANTO and "BULBASAUR HITMONLEE PORYGON EEVEE RAIKOU FARFETCHD LICK
   or "TREECKO FEEBAS"
 -- Waiting for the legendaries' pull requests.
 local LATER = {}
-for name in ("MEW GROUDON KYOGRE RAYQUAZA LATIAS LATIOS JIRACHI DEOXYS"):gmatch("%S+") do LATER[name] = true end
+for name in ("ARTICUNO ZAPDOS MOLTRES MEWTWO MEW RAIKOU ENTEI SUICUNE LUGIA HO_OH CELEBI "
+  .. "GROUDON KYOGRE RAYQUAZA LATIAS LATIOS JIRACHI DEOXYS"):gmatch("%S+") do LATER[name] = true end
 
 return function(game)
   local fails, checks = 0, 0
@@ -158,7 +159,7 @@ return function(game)
   end
 
   -- The guests' table, each with its real odds among all the encounters.
-  local function report()
+  local function report(wild)
     local out = {}
     local byId = {}
     for name, h in pairs(Encounters._tables) do
@@ -187,7 +188,7 @@ return function(game)
       end
     end
     table.sort(out)
-    local file = assert(io.open(SHOTS .. "/guests-" .. VERSION .. ".tsv", "w"))
+    local file = assert(io.open(("%s/guests-%s-%s.tsv"):format(SHOTS, wild, VERSION), "w"))
     file:write(table.concat(out, "\n"), "\n")
     file:close()
   end
@@ -237,19 +238,28 @@ return function(game)
     return found
   end
 
-  local function coverage()
-    local Dex = require("src.core.game3.dex")
-    local found, missing, later, national = closure(sources()), {}, {}, 0
+  local function inDex(sp, wild)
+    if wild == "national" then return true end
+    if KANTO then return sp <= 151 end
+    return require("src.core.game3.dex").inRegional(sp, VERSION)
+  end
+
+  -- What one save cannot get of the Pokedex WILD aims at.
+  local function coverage(wild)
+    exports.setOption("wild", wild)
+    report(wild)
+    local found, missing, later, all = closure(sources()), {}, {}, 0
     for sp = 1, 411 do
-      local name = Pokemon.keyName(sp)
-      if name and found[sp] then national = national + 1 end
-      local regional = KANTO and sp <= 151 or not KANTO and Dex.inRegional(sp, VERSION)
-      if name and regional and not found[sp] then table.insert(LATER[name] and later or missing, name) end
+      -- 252 to 276 are the ROM's empty slots.
+      local name = (sp < 252 or sp > 276) and Pokemon.keyName(sp)
+      if name and found[sp] then all = all + 1 end
+      if name and not found[sp] and inDex(sp, wild) then table.insert(LATER[name] and later or missing, name) end
     end
-    print(("REPORT %s: %d species in one save; left for the legendaries: %s"):format(VERSION, national,
+    print(("REPORT %s, %s: %d species in one save; left for the legendaries: %s"):format(VERSION, wild, all,
       table.concat(later, " ")))
     check(#missing == 0,
-      "regional Pokedex complete but for them: " .. (missing[1] and table.concat(missing, " ") or "yes"))
+      wild .. ": complete but for them: " .. (missing[1] and table.concat(missing, " ") or "yes"))
+    exports.setOption("wild", "region")
   end
 
   local ok, err = xpcall(function()
@@ -267,8 +277,9 @@ return function(game)
     rolls()
     steps()
     areaPage()
-    report()
-    coverage()
+    coverage("region")
+    -- Kanto's NATIONAL table is still to come.
+    if not KANTO then coverage("national") end
     shot()
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
