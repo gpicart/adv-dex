@@ -47,6 +47,15 @@ function Shiny.hits(odds, random)
   return n ~= nil and random() % n == 0
 end
 
+-- The same with `extra` more rolls, each at the game's odds and at SHINY
+-- ODDS': the DexNav's chain gives them (src/nav/Chain.lua).
+function Shiny.hitsWith(odds, random, extra)
+  for _ = 1, extra or 0 do
+    if random() < 8 or Shiny.hits(odds, random) then return true end
+  end
+  return Shiny.hits(odds, random)
+end
+
 -- What the four places below share.
 local function newMaker(engine, odds)
   local Pokemon, Rng = engine.Pokemon, engine.Rng
@@ -57,9 +66,10 @@ local function newMaker(engine, odds)
     return xor(id % WORD, Pokemon.playerSecretId(session) % WORD)
   end
 
-  -- A shiny stand-in for `personality`, nil when the roll misses.
-  function maker.roll(session, species, personality)
-    if not (session and Shiny.hits(odds(), Rng.Random)) then return nil end
+  -- A shiny stand-in for `personality`, nil when the roll misses (and the
+  -- `extra` ones with it).
+  function maker.roll(session, species, personality, extra)
+    if not (session and Shiny.hitsWith(odds(), Rng.Random, extra)) then return nil end
     local p = (tonumber(personality) or Rng.Random32()) % (WORD * WORD)
     local nature, gender = Pokemon.natureId(p), Pokemon.gender(species, p)
     local look = Pokemon.picSpecies(species, p)
@@ -84,7 +94,8 @@ local function wrapWild(Bridge, maker)
   function Bridge.startWild(mod, game, encounter, opts)
     if rollsInBattle(encounter, opts) then
       local species = encounter.species or encounter.id
-      encounter.personality = maker.roll(maker.session(), species, encounter.personality) or encounter.personality
+      local shiny = maker.roll(maker.session(), species, encounter.personality, encounter.shinyRolls)
+      encounter.personality = shiny or encounter.personality
     end
     return startWild(mod, game, encounter, opts)
   end

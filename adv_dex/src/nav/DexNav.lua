@@ -1,6 +1,6 @@
 -- The DexNav: its row in the START menu, after the Pokedex, and its two
 -- screens, the map's Pokemon (AreaView.lua) and the card of one of them
--- (CardView.lua).
+-- (CardView.lua), from where A calls it (Call.lua).
 local DexNav = {}
 
 DexNav.LAYER = "adv_dexnav"
@@ -18,6 +18,7 @@ function DexNav.view(m, env)
   local ways, Pokemon = env.ways(), env.Pokemon
   local view = { title = env.title(), icons = m["nav.Icons"], cursor = m["nav.Cursor"].new(ways),
     ways = ways, state = env.state, percent = DexNav.percent, levels = DexNav.levels, types = Pokemon.types }
+  view.calls, view.chain, view.marks = env.calls, env.chain, m["nav.Chain"].MARKS
   view.own, view.all = m["nav.Ways"].count(ways, function(sp) return env.state(sp) == "caught" end)
   function view.name(species) return env.state(species) == "unseen" and "?????" or Pokemon.name(species) end
   function view.meeting(species) return m["nav.Ways"].meeting(ways, species) end
@@ -37,6 +38,21 @@ local function move(screen, input, onCard)
   end
 end
 
+-- Why the Pokemon on the card cannot be called, in words; nil when it can.
+local function readRefusal(m, env, view)
+  local Call, way = m["nav.Call"], view.cursor:at()
+  view.refusal = env.calls() and Call.REFUSALS[Call.refusal(way.key, env.around())] or nil
+end
+
+-- A on the card: the battle, when calls are on and nothing stands in the way.
+local function call(m, env, view)
+  if not env.calls() then return end
+  if view.refusal then return env.sound("SE_FAILURE") end
+  local _, row = view.cursor:at()
+  env.sound("SE_SELECT")
+  env.fight(DexNav.LAYER, m["nav.Call"].encounter(row, env.random))
+end
+
 -- The screen as a layer of the engine's menus.
 function DexNav.screen(m, env)
   local screen = { view = DexNav.view(m, env), card = false }
@@ -45,16 +61,25 @@ function DexNav.screen(m, env)
     view.draw(env.ui, screen.view)
     love.graphics.setColor(1, 1, 1, 1)
   end
+  local function openCard()
+    screen.card = true
+    readRefusal(m, env, screen.view)
+  end
+  local function back()
+    if screen.card then screen.card = false else env.close(DexNav.LAYER) end
+  end
   function screen.handleInput(input)
+    if input:wasPressed("a") and screen.card then return call(m, env, screen.view) end
     if input:wasPressed("b") then
-      if screen.card then screen.card = false else env.close(DexNav.LAYER) end
-      return env.sound()
+      back()
+    elseif input:wasPressed("a") and screen.view.all > 0 then
+      openCard()
+    elseif move(screen, input, screen.card) then
+      if screen.card then openCard() end
+    else
+      return
     end
-    if input:wasPressed("a") and not screen.card and screen.view.all > 0 then
-      screen.card = true
-      return env.sound()
-    end
-    if move(screen, input, screen.card) then env.sound() end
+    env.sound("SE_SELECT")
   end
   return screen
 end

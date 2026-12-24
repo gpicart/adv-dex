@@ -1,0 +1,103 @@
+-- The DexNav's chain (DEXNAV CHAIN): beating or catching the same species
+-- again and again on one map makes the next one of it better.
+--
+--   * any wild battle counts, not only the DexNav's calls: a win or a catch
+--     adds one, and with another species a new chain starts at one;
+--   * running away, losing or leaving the map ends it;
+--   * from 5, one of the next one's IVs is 31; from 10, two; from 20, three,
+--     and it knows one of its egg moves; every 10 give one more shiny roll,
+--     up to seven more (src/Shiny.lua rolls them).
+--
+-- The chain is { species, count, map } in the mod's save bucket.  Roaming
+-- Pokemon and the Battle Frontier's are left alone.
+local Chain = {}
+
+Chain.MAX_COUNT, Chain.MAX_ROLLS, Chain.PERFECT = 999, 7, 31
+Chain.IVS = { "hp", "atk", "def", "spe", "spa", "spd" }
+-- The card's marks, and the count that lights each.
+Chain.MARKS = { { "1 IV", 5 }, { "2 IV", 10 }, { "3 IV", 20 }, { "EGG", 20 } }
+
+local KEY = "chain"
+local COUNTS = { win = true, catch = true }
+
+-- What a count gives: { perfect, eggMove, rolls }.
+function Chain.bonus(count)
+  local perfect = count >= 20 and 3 or count >= 10 and 2 or count >= 5 and 1 or 0
+  return { perfect = perfect, eggMove = count >= 20, rolls = math.min(Chain.MAX_ROLLS, math.floor(count / 10)) }
+end
+
+-- The chain after a battle with `species` on `map`, nil when it ends.
+function Chain.after(chain, species, result, map)
+  if not COUNTS[result] then return nil end
+  local count = chain and chain.species == species and chain.map == map and chain.count or 0
+  return { species = species, count = math.min(Chain.MAX_COUNT, count + 1), map = map }
+end
+
+-- Six IVs with `perfect` of them at 31.  `random(n)` is 0 to n-1.
+function Chain.ivs(perfect, random)
+  local out, left = {}, {}
+  for i, name in ipairs(Chain.IVS) do out[name], left[i] = random(Chain.PERFECT + 1), name end
+  for _ = 1, perfect do out[table.remove(left, random(#left) + 1)] = Chain.PERFECT end
+  return out
+end
+
+-- `moves` with one of `eggMoves` it does not know, in the fourth place or
+-- the first free one; nil when there is none.
+function Chain.withEggMove(moves, eggMoves, random)
+  local known, new, out = {}, {}, {}
+  for i, move in ipairs(moves) do known[move], out[i] = true, move end
+  for _, move in ipairs(eggMoves or {}) do if not known[move] then new[#new + 1] = move end end
+  if #new == 0 then return nil end
+  out[math.min(#out + 1, 4)] = new[random(#new) + 1]
+  return out
+end
+
+-- Puts the bonus on a wild `encounter` about to start.
+local function bless(env, encounter, species, count)
+  local bonus = Chain.bonus(count)
+  encounter.shinyRolls = bonus.rolls
+  if bonus.perfect > 0 and not encounter.ivs then encounter.ivs = Chain.ivs(bonus.perfect, env.random) end
+  if bonus.eggMove and not encounter.moves then
+    encounter.moves = Chain.withEggMove(env.moves(species, encounter.level), env.eggMoves(species), env.random)
+  end
+end
+
+local function counts(encounter, opts)
+  if type(encounter) ~= "table" or encounter.roamer then return false end
+  return not (opts and (opts.roamer or opts.frontier or opts.oldManTutorial or opts.tutorialKind))
+end
+
+-- `Bridge`, the engine's battle_bridge; `events`, the mod's; `save`, its
+-- bucket; `env` = { on(), map(), random(n), moves(species, level),
+-- eggMoves(species) }.  Answers { count(species) }, for the card.  Installed
+-- after Shiny.lua, so that the shiny rolls come after the bonus.
+function Chain.install(Bridge, events, save, env)
+  local fighting
+  local function count(species)
+    local chain = save:get(KEY)
+    return chain and chain.species == species and chain.map == env.map() and chain.count or 0
+  end
+
+  local startWild = Bridge.startWild
+  function Bridge.startWild(mod, game, encounter, opts)
+    fighting = nil
+    if not (env.on() and counts(encounter, opts)) then return startWild(mod, game, encounter, opts) end
+    local species = tonumber(encounter.species or encounter.id)
+    bless(env, encounter, species, count(species))
+    fighting = species
+    return startWild(mod, game, encounter, opts)
+  end
+
+  events:on("battle.ended", function(battle)
+    if not fighting then return end
+    save:set(KEY, Chain.after(save:get(KEY), fighting, battle.result, env.map()))
+    fighting = nil
+  end)
+  events:on("map.entered", function(entered)
+    local chain = save:get(KEY)
+    if chain and chain.map ~= entered.mapId then save:set(KEY, nil) end
+  end)
+  return { count = count }
+end
+
+return Chain

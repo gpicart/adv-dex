@@ -17,7 +17,8 @@
 --   * the legendaries (src/legends/): on the map (src/Legends.lua,
 --     src/LegendArt.lua), the event islands' tickets (src/Tickets.lua), and
 --     Kanto's three beasts, one after the other (src/Beasts.lua);
---   * DEXNAV: the map's wild Pokemon, from the START menu (src/nav/).
+--   * DEXNAV: the map's wild Pokemon, from the START menu, a call to
+--     battle one of them, and the chain of the same species (src/nav/).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -27,6 +28,7 @@ local MODULES = {
   "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
+  "nav.Call", "nav.Field", "nav.Chain",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -222,29 +224,63 @@ local function dexNavEnv(app, parts)
     local dex = parts.Runtime.getSession().dex
     return parts.Dex.isCaught(dex, species) and "caught" or parts.Dex.isSeen(dex, species) and "seen" or "unseen"
   end
-  function env.sound() parts.Audio.playSe(parts.Sounds.resolve("SE_SELECT")) end
+  function env.sound(name) parts.Audio.playSe(parts.Sounds.resolve(name)) end
   function env.open(layer, screen)
     parts.Stack.push(layer, screen, { hideBelow = true, fullscreen = true })
   end
   env.close = parts.Stack.pop
+  function env.random(n) return parts.Rng.Random() % n end
+  function env.calls() return app.option("dexnavCall") == "on" end
+  function env.around() return m["nav.Field"].around(parts, m["nav.Call"].RODS) end
+  function env.fight(layer, encounter) return m["nav.Field"].fight(parts, layer, encounter) end
+  function env.chain(species) return app.chain and app.option("dexnavChain") == "on" and app.chain.count(species) end
   return env
+end
+
+-- The chain of the same species.  After installShiny, whose rolls it feeds.
+local function installChain(app)
+  local parts = engineParts({
+    Breeding = "core.game3.breeding",
+    Bridge = "core.game3.battle_bridge",
+    Map = "core.game3.map",
+    Pokemon = "core.game3.pokemon",
+    Rng = "core.game3.rng",
+  })
+  if not parts then return end
+  local Pokemon, env = parts.Pokemon, {}
+  function env.on() return app.option("dexnavChain") == "on" end
+  function env.map() return parts.Map.current end
+  function env.random(n) return parts.Rng.Random() % n end
+  function env.moves(species, level) return (Pokemon.movesAtLevel(species, level)) or {} end
+  -- Only the first of a family has the list.
+  function env.eggMoves(species) return Pokemon.eggMoves(parts.Breeding.eggSpecies(species)) end
+  app.chain = app.m["nav.Chain"].install(parts.Bridge, app.mod.events, app.mod.save, env)
 end
 
 -- The DexNav and its row in the START menu.
 local function installDexNav(app)
   local parts = engineParts({
     Audio = "core.game3.audio",
+    Bag = "core.game3.bag",
+    Bridge = "core.game3.battle_bridge",
     Dex = "core.game3.dex",
     Encounters = "core.game3.encounters",
+    FieldMoves = "core.game3.field_moves",
     Font = "ui.game3.frlg_font",
+    ItemUse = "core.game3.item_use",
     Map = "core.game3.map",
     Mapsec = "ui.game3.rse.mapsec",
+    Objects = "core.game3.objects",
+    Player = "core.game3.player",
     Pokemon = "core.game3.pokemon",
     Profile = "core.game3.profile",
+    Rng = "core.game3.rng",
     Runtime = "core.game3.runtime",
     Sections = "import.gba.map_sections_extract",
     Sounds = "core.game3.se_ids",
+    Space = "core.game3.scripting.space",
     Stack = "ui.game3.stack",
+    StartMenu = "ui.game3.start_menu",
   })
   if not parts then return end
   app.m["nav.DexNav"].install(app.m, dexNavEnv(app, parts), app.mod.hooks,
@@ -272,6 +308,7 @@ return function(mod)
   installLegends(app)
   installWild(app)
   installNationalDex(app)
+  installChain(app)
   installDexNav(app)
   mod.exports = mod.exports or {}
   exportAll(mod.exports, app)
