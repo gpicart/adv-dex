@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- OPTIONS has an ADVANCE DEX page (WILD, TRADE EVOS, SHINY ODDS, DEXNAV, DEXNAV CALL, DEXNAV CHAIN), kept per save. DEXNAV CALL and DEXNAV CHAIN change nothing yet.
+- OPTIONS has an ADVANCE DEX page (WILD, TRADE EVOS, SHINY ODDS, DEXNAV, DEXNAV CALL, DEXNAV CHAIN), kept per save.
 - TRADE EVOS: Kadabra, Machoke, Graveler and Haunter evolve at level 37; the evolutions by trade with an item take that item from the bag like a stone. In FireRed and LeafGreen Eevee takes a Sun Stone (Espeon) or a Moon Stone (Umbreon), and Feebas evolves at 37.
 - SHINY ODDS: an extra shiny roll for every wild, scripted and roaming Pokemon, gift, starter, prize, fossil and Egg. 1 in 512 by default.
 - WILD on REGION: one encounter in four is a Pokemon that lives on that map in another version of the region. The starters, fossils and Hitmons you did not choose appear around the middle of the game, and the Pokedex's AREA page shows all of it.
@@ -11,3 +11,5 @@
 - Hoenn's legendaries: a sailor in Lilycove's harbour gives the event islands' tickets after the League, and the ones with no island stand on the map, the birds and beasts from the eighth badge and the rest after the League. Only a catch takes one away.
 - Kanto's legendaries: a sailor on Vermilion's pier gives the tickets to Navel Rock and Birth Island after the League, eleven more stand on the map (the Regis, Latias and Latios from the eighth badge), and Raikou, Entei and Suicune roam one after the other.
 - DEXNAV: a row in the START menu, after the Pokedex. It shows the map's wild Pokemon by the way of meeting them, with how often they appear and at what levels, which ones you have seen or caught, and which are guests of WILD; A opens a card with every way of meeting one there.
+- DEXNAV CALL: A on a DexNav card starts a battle with that Pokemon, when you are where it is met: on foot, surfing, at the water with the rod, or at a rock with Rock Smash.
+- DEXNAV CHAIN: beating or catching the same species on one map makes the next one better: one IV of 31 from 5, two from 10, three and an egg move from 20, and one more shiny roll every 10.

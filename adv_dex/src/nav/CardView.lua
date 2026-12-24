@@ -37,6 +37,18 @@ local function types(ui, pair)
   end
 end
 
+-- The chain's count and what it gives, lit once reached.
+local function chain(ui, view, row)
+  local count = view.chain(row.species)
+  if not count then return end
+  ui.text("CHAIN x" .. count, X, 79, count > 0 and ui.INK or ui.GREY, true)
+  for i, mark in ipairs(view.marks) do
+    local x, lit = 112 + i * 25, count >= mark[2]
+    ui.box(lit and ui.GREEN or ui.EDGE, x, 80, 23, 12, 2)
+    ui.text(mark[1], x + 12 - math.floor(ui.width(mark[1], true) / 2), 79, lit and ui.WHITE or ui.GREY, true)
+  end
+end
+
 local function who(ui, view, row)
   local state = view.state(row.species)
   ui.frame(ui.EDGE, ui.WHITE, 6, 24, 68, 68)
@@ -45,7 +57,8 @@ local function who(ui, view, row)
   if state ~= "unseen" then types(ui, view.types(row.species)) end
   ui.text(view.levels(row), X, 54, ui.INK, true)
   ui.text(STATES[state], X, 66, state == "caught" and ui.GREEN or ui.GREY, true)
-  if row.guest then ui.text("GUEST: ADDED BY WILD", X, 78, ui.ORANGE, true) end
+  if row.guest then ui.textTo(234, "GUEST: ADDED BY WILD", 54, ui.ORANGE) end
+  chain(ui, view, row)
 end
 
 -- The first of `list` to show, so that the way at hand is among them.
@@ -70,10 +83,17 @@ local function ways(ui, view, way, row)
   end
 end
 
-local function foot(ui)
+-- What A does, or why it cannot, in the middle of the foot.
+local function call(ui, refusal)
+  local text = refusal or "{A_BUTTON} CALL"
+  ui.text(text, 120 - math.floor(ui.width(text, true) / 2), 146, refusal and ui.ORANGE or ui.INK, true)
+end
+
+local function foot(ui, view)
   ui.box(ui.PANEL, 0, 146, 240, 14)
   ui.box(ui.EDGE, 0, 146, 240, 1)
   ui.text("{DPAD_LEFTRIGHT} NEXT", 6, 146, ui.GREY, true)
+  if view.calls() then call(ui, view.refusal) end
   ui.text("{B_BUTTON} BACK", 196, 146, ui.GREY, true)
 end
 
@@ -83,7 +103,7 @@ function CardView.draw(ui, view)
   head(ui, view, way)
   who(ui, view, row)
   ways(ui, view, way, row)
-  foot(ui)
+  foot(ui, view)
 end
 
 return CardView

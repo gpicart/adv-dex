@@ -105,7 +105,18 @@ With DEXNAV on, the START menu has a DEXNAV row once you have the Pokedex. It op
 - At the foot, the one under the cursor: its levels and how often it appears that way, guests counted in.
 - A opens its card, with every way of meeting it on that map. Left and right go to the next one.
 
-It lists what the map's tables give: not Feebas's own tiles, outbreaks, roaming Pokemon or the legendaries that stand on the map. DEXNAV CALL and DEXNAV CHAIN change nothing yet.
+It lists what the map's tables give: not Feebas's own tiles, outbreaks, roaming Pokemon or the legendaries that stand on the map.
+
+**DEXNAV CALL**: A on the card starts a battle with that Pokemon, at one of the levels shown, as often as you like. You have to be where it is met, and the card's foot says what is missing: on foot for the grass, caves and buildings, surfing for the water, facing the water with that rod in the bag, or facing a rock with Rock Smash and its badge.
+
+**DEXNAV CHAIN**: beat or catch the same species again and again on one map, called or not, and the next one is better. Running away, losing, another species or leaving the map ends the chain; the card shows it.
+
+| Chain | The next one has |
+| --- | --- |
+| 5 | one IV of 31 |
+| 10 | two IVs of 31 |
+| 20 | three IVs of 31 and one of its egg moves |
+| every 10 | one more shiny roll, at the game's odds and at SHINY ODDS', up to seven more |
 
 ## Trade evolutions
 
