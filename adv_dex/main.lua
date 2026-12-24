@@ -20,7 +20,7 @@
 
 local MODULES = {
   "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
-  "national.Hoenn", "Wild", "DexAreas", "NationalDex", "EvoShop",
+  "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.

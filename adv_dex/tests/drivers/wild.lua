@@ -27,6 +27,7 @@ local GIVEN = KANTO and "BULBASAUR HITMONLEE PORYGON EEVEE RAIKOU FARFETCHD LICK
 -- Waiting for the legendaries' pull requests.
 local LATER = {}
 for name in ("ARTICUNO ZAPDOS MOLTRES MEWTWO MEW RAIKOU ENTEI SUICUNE LUGIA HO_OH CELEBI "
+  .. "REGIROCK REGICE REGISTEEL "
   .. "GROUDON KYOGRE RAYQUAZA LATIAS LATIOS JIRACHI DEOXYS"):gmatch("%S+") do LATER[name] = true end
 
 return function(game)
@@ -134,6 +135,12 @@ return function(game)
     exports.setOption("wild", "game")
     local without = shown()
     exports.setOption("wild", "region")
+    if KANTO then
+      exports.setOption("wild", "national")
+      local far = #require("src.core.game3.pokedex_data").getWildAreasForSpecies(id("POOCHYENA"))
+      exports.setOption("wild", "region")
+      check(far == 1, "AREA of POOCHYENA on NATIONAL: " .. far .. " place")
+    end
     check(with > without, ("AREA of %s: %d places, %d without WILD"):format(sample.guest, with, without))
   end
 
@@ -193,10 +200,13 @@ return function(game)
     file:close()
   end
 
+  -- Altering Cave's other tables only come with an event of the time.
   local function eachSlot(node, found)
     if type(node) ~= "table" then return end
     if type(node.species) == "number" and node.minLevel then found[node.species] = true; return end
-    for _, child in pairs(node) do eachSlot(child, found) end
+    for key, child in pairs(node) do
+      if key ~= "variants" then eachSlot(child, found) end
+    end
   end
 
   -- Everything one save meets or is given, before evolving and breeding.
@@ -278,8 +288,7 @@ return function(game)
     steps()
     areaPage()
     coverage("region")
-    -- Kanto's NATIONAL table is still to come.
-    if not KANTO then coverage("national") end
+    coverage("national")
     shot()
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
