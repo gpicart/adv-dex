@@ -8,8 +8,13 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
 - **Party**: add a Pokemon, or change one: species, level, moves (the ones it learns, or every move there is), held item, nature, ability, gender, shiny, IVs, EVs (510 in all, as in the game), friendship, its place. A change leaves the rest as it was, and heals the Pokemon.
 - **Items**: every item, a tab a pocket, with how many the bag holds; every TM and HM in one row. What another mod adds is there too.
 - **Money** and **Coins**.
+- **Battle**: the bosses, every other trainer by class, or a wild Pokemon made to measure (species, level, moves, shiny). A fights and START shows the team without fighting, as the battle would build it now with the mods and options that are on; from there the team can be copied to the party, in place of what it had. A loss does not black out. The party, bag, money, Pokedex and flags come back after it, unless "After the battle" says to keep what changed; a Pokemon caught stays. The levels on the lists are the game's own.
 - **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
 - **Heal party**: HP, PP and status.
+
+## For the other pages
+
+`mod.find("adv_debug").exports.fight` starts battles with the same way back: `fight:trainer(id, opts)` for a trainer of the game, `fight:start(foe, opts)` for any foe the engine's `BattleBridge.start` takes (`opts.wild`, `opts.double`). `opts.onOver(result)` runs after the game is put back, so an option changed for one battle can be restored there.
 
 ## The save
 

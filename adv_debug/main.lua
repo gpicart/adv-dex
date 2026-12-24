@@ -4,32 +4,40 @@
 --
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
-local MODULES = { "Backup", "Catalog", "Heal", "Items", "Menu", "Party", "Switches", "Warp", "World" }
+local MODULES = { "Backup", "Battle", "Catalog", "Fight", "Heal", "Items", "Menu", "Party", "Switches", "Warp",
+  "World" }
 
 local ENGINE = {
   Audio = "core.game3.audio",
   Bag = "core.game3.bag",
+  BattleBridge = "core.game3.battle_bridge",
   Collision = "core.game3.collision",
+  Constants = "core.game3.constants",
   Encounters = "core.game3.encounters",
   Field = "core.game3.field",
+  Gen3Compat = "mods.Gen3Compat",
   ItemsData = "core.game3.items_data",
   Mail = "core.game3.mail",
   Map = "core.game3.map",
   Mapsec = "ui.game3.rse.mapsec",
+  ModRuntime = "mods.Runtime",
   MoveLearn = "core.game3.move_learn",
   Party = "core.game3.party",
   Player = "core.game3.player",
   Pokemon = "core.game3.pokemon",
   Profile = "core.game3.profile",
+  Rng = "core.game3.rng",
   Runtime = "core.game3.runtime",
   SaveData = "core.SaveData",
   Sections = "import.gba.map_sections_extract",
   Sounds = "core.game3.se_ids",
+  Space = "core.game3.scripting.space",
   Stack = "ui.game3.stack",
   StartMenu = "ui.game3.start_menu",
   SummaryData = "core.game3.summary_data",
   Tiles = "core.CollPermissions",
   TrainerSight = "core.game3.trainer_sight",
+  Trainers = "core.game3.scripting.trainers",
   Types = "core.game3.battle.types",
   Warp = "core.game3.warp",
 }
@@ -56,6 +64,14 @@ local function newTouch(mod, m, parts)
   end, function(text) mod.log:info("%s", text) end)
 end
 
+-- The Battle page; answers what the other pages fight with.
+local function installBattle(mod, m, ctx)
+  ctx.fight = m.Fight.new({ parts = ctx.parts, menu = ctx.menu,
+    log = function(text) mod.log:info("%s", text) end })
+  m.Battle.install(ctx)
+  return ctx.fight
+end
+
 return function(mod)
   local m = load(MODULES, mod.path:gsub("[/\\]", ".") .. ".src.")
   local parts = load(ENGINE, "src.")
@@ -65,10 +81,12 @@ return function(mod)
   m.Warp.install(menu, world)
   local party = m.Party.install(menu, parts, catalog)
   m.Items.install(menu, parts, catalog)
+  local fight = installBattle(mod, m, { menu = menu, parts = parts, catalog = catalog, world = world })
   local switches = m.Switches.install(menu, parts)
   m.Heal.install(menu, parts, world.touch)
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
   local exports = mod.exports
   exports.menu, exports.world, exports.switches, exports.party = menu, world, switches, party
+  exports.fight = fight
 end

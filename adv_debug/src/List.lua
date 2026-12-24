@@ -25,11 +25,13 @@ List.HINT = "A: open   B: back"
 
 -- opts: title; rows (a function(list) answering them, asked again after
 -- every action, so a value is always the one now); tabs (labels), tab,
--- onTab(i); hint; empty (the text of a page with no rows); index.
+-- onTab(i); hint; empty (the text of a page with no rows); index;
+-- onStart(list, row), what START does on the picked row.
 -- A row: { label, value, colour (a name of Look.COL), action(list, row) }.
 function List.new(opts)
   local self = setmetatable({
     title = opts.title, rowsOf = opts.rows, tabs = opts.tabs, tab = opts.tab or 1, onTab = opts.onTab,
+    onStart = opts.onStart,
     hint = opts.hint or List.HINT, empty = opts.empty or "Nothing here", index = opts.index or 1, scroll = 0,
   }, List)
   self:refresh()
@@ -78,9 +80,9 @@ local function stepTab(self, by)
   self:refresh()
 end
 
--- A row that fails says why on the footer, and the menu stays.
-local function run(self, row)
-  local ok, why = pcall(row.action, self, row)
+-- An action that fails says why on the footer, and the menu stays.
+local function run(self, row, action)
+  local ok, why = pcall(action, self, row)
   if not ok then self:say("Failed: " .. tostring(why), "red") end
   self:refresh()
 end
@@ -99,10 +101,10 @@ end
 -- did something.
 function List:keys(pressed)
   if pressed("b") then return "back" end
-  if pressed("a") then
-    local row = self.rows[self.index]
-    if not (row and row.action) then return false end
-    run(self, row)
+  local row = self.rows[self.index]
+  local action = row and (pressed("a") and row.action or pressed("start") and self.onStart)
+  if action then
+    run(self, row, action)
     return true
   end
   if self.tabs and #self.tabs > 1 then
