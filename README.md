@@ -36,11 +36,44 @@ With WILD on REGION, one save meets what every version of its region has: Ruby, 
 
 - Ruby and Sapphire's Safari Zone also has the Pokemon of the areas Emerald opened there.
 - The Pokedex's AREA page shows the guests' places too.
-- The legendaries of the other version are not in yet.
 
-NATIONAL adds the species of the other regions to the same quarter of the encounters, by habitat and level, from the first route on. One save reaches 371 of the 386 in Hoenn and 370 in Kanto, all but legendaries. The other regions' starters and fossils are rare, on maps of the second to the sixth badge, and in Kanto Johto's and Hoenn's species no longer wait for the Sevii Islands. The Pokedex is the National one from the start, and FireRed and LeafGreen no longer stop evolutions into species over 151. The game's own National Dex flag is not touched, so the story goes as always.
+NATIONAL adds the species of the other regions to the same quarter of the encounters, by habitat and level, from the first route on. One save reaches the 386 in Hoenn, and 370 in Kanto, where the legendaries are not in yet. The other regions' starters and fossils are rare, on maps of the second to the sixth badge, and in Kanto Johto's and Hoenn's species no longer wait for the Sevii Islands. The Pokedex is the National one from the start, and FireRed and LeafGreen no longer stop evolutions into species over 151. The game's own National Dex flag is not touched, so the story goes as always.
 
 GAME leaves the game's tables alone, and a change of the option counts from the next encounter. Other mods get every map's tables with the guests from `exports.guests()`: `["group:number"] = {land = slots, water = slots, rocks = slots, fishing = slots}`.
+
+## Legendaries
+
+In Ruby, Sapphire and Emerald, with WILD on REGION or NATIONAL. Only a catch takes one away: faint it, run or lose, and it is still there. The ones the game already has stay where they were.
+
+After the League a sailor in Lilycove's harbour hands over the ferry's event tickets, one each time you talk to him:
+
+| Ticket | Island | Who is there | Games | WILD |
+| --- | --- | --- | --- | --- |
+| Eon Ticket | Southern Island | The Latias or Latios you lack | All three | REGION, NATIONAL |
+| Aurora Ticket | Birth Island | Deoxys | Emerald | REGION, NATIONAL |
+| Mystic Ticket | Navel Rock | Lugia and Ho-Oh | Emerald | NATIONAL |
+| Old Sea Map | Faraway Island | Mew | Emerald | NATIONAL |
+
+The rest stand on the map:
+
+| Pokemon | Level | Where | Games | WILD | From |
+| --- | --- | --- | --- | --- | --- |
+| Jirachi | 30 | Mossdeep City, the hill by the Space Center | All three | REGION, NATIONAL | League |
+| Kyogre (Ruby), Groudon (Sapphire) | 45 | Seafloor Cavern, last room | Ruby, Sapphire | REGION, NATIONAL | League |
+| Deoxys | 30 | Meteor Falls B1F | Ruby, Sapphire | REGION, NATIONAL | League |
+| Articuno | 45 | Shoal Cave, ice room (low tide) | All three | NATIONAL | 8 badges |
+| Zapdos | 45 | New Mauville, by the generator | All three | NATIONAL | 8 badges |
+| Moltres | 45 | Fiery Path | All three | NATIONAL | 8 badges |
+| Raikou | 45 | Route 118 | All three | NATIONAL | 8 badges |
+| Entei | 45 | Mt. Chimney | All three | NATIONAL | 8 badges |
+| Suicune | 45 | Route 120, the ponds | All three | NATIONAL | 8 badges |
+| Mewtwo | 70 | Victory Road B2F | All three | NATIONAL | League |
+| Celebi | 30 | Petalburg Woods, the part behind Cut | All three | NATIONAL | League |
+| Mew | 30 | Route 119, tall grass | Ruby, Sapphire | NATIONAL | League |
+| Lugia | 70 | Shoal Cave, inner room (low tide) | Ruby, Sapphire | NATIONAL | League |
+| Ho-Oh | 70 | Mt. Pyre, the summit | Ruby, Sapphire | NATIONAL | League |
+
+The Pokedex's AREA page shows these spots. A change of WILD counts from the next map.
 
 ## Trade evolutions
 

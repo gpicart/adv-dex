@@ -13,7 +13,9 @@
 --     page (src/DexAreas.lua); on NATIONAL the other regions' too
 --     (src/national/), with the National Pokedex from the start
 --     (src/NationalDex.lua);
---   * the evolution items at the department store (src/EvoShop.lua).
+--   * the evolution items at the department store (src/EvoShop.lua);
+--   * the legendaries (src/legends/): on the map (src/Legends.lua,
+--     src/LegendArt.lua), and the event islands' tickets (src/Tickets.lua).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -21,6 +23,7 @@
 local MODULES = {
   "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
   "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
+  "legends.Hoenn", "LegendArt", "Legends", "Tickets",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -100,7 +103,53 @@ local function installShiny(app)
   if parts then app.m.Shiny.install(parts, function() return app.option("shinyOdds") end) end
 end
 
--- The guests in the wild and in the Pokedex.
+-- What the legendaries' steps ask the engine for (src/Legends.lua and
+-- src/Tickets.lua say what each entry is).
+local function legendsEnv(app, parts)
+  local Space, Flags, Profile = parts.Space, parts.Flags, parts.Profile
+  local env = { Objects = parts.Objects, save = app.mod.save }
+  local PREFIX = { emerald = "EM_", ruby = "RU_", sapphire = "SA_" }
+  local function idOf(name) return parts.Pokemon.speciesFromName(name) end
+  function env.bundle() return Space.bundle end
+  function env.mapId(name) return (PREFIX[Profile.active().id] or "") .. name end
+  env.species, env.graphicsId = idOf, app.m.LegendArt.graphicsId
+  function env.flagId(flag) return tonumber(flag) or Flags.active().IDS[flag] end
+  function env.getFlag(id) return Flags.getFlag(Space.getStore(), nil, id) end
+  function env.clearFlag(id) Flags.setFlag(Space.getStore(), nil, id, false) end
+  function env.caught(name) return parts.Dex.isCaught(parts.Runtime.getSession().dex, idOf(name)) end
+  function env.toText(ascii) return parts.TextIR.fromAscii(ascii) end
+  function env.state()
+    return { game = Profile.active().id, wild = app.option("wild"),
+      badges = Flags.countBadges(Space.getStore()), league = env.getFlag(env.flagId("FLAG_SYS_GAME_CLEAR")) }
+  end
+  return env
+end
+
+-- The legendaries on the map and the event islands' tickets.
+local function installLegends(app)
+  local parts = engineParts({
+    Dex = "core.game3.dex",
+    Flags = "core.game3.scripting.flags",
+    Objects = "core.game3.objects",
+    OwSprites = "core.game3.ow_sprites",
+    Pokemon = "core.game3.pokemon",
+    Profile = "core.game3.profile",
+    Runtime = "core.game3.runtime",
+    Space = "core.game3.scripting.space",
+    TextIR = "core.game3.scripting.text_ir",
+  })
+  if not parts then return end
+  local m, env, Hoenn = app.m, legendsEnv(app, parts), app.m["legends.Hoenn"]
+  m.LegendArt.install(parts, function() return love and love.timer and love.timer.getTime() or 0 end)
+  m.Legends.install(env, app.mod.events, Hoenn.SPOTS)
+  m.Tickets.install(env, app.mod.events, Hoenn)
+  function app.legends()
+    local ours = parts.Profile.active().family == "rse"
+    return ours and m.Legends.spots(Hoenn.SPOTS, env.state()) or {}, env.mapId
+  end
+end
+
+-- The guests in the wild, and them and the legendaries in the Pokedex.
 local function installWild(app)
   local parts = engineParts({
     Encounters = "core.game3.encounters",
@@ -111,12 +160,13 @@ local function installWild(app)
     Family = "import.gba.family",
     Sections = "import.gba.map_sections_extract",
     Area = "ui.game3.rse.pokedex_area",
+    Catalog = "import.gba.map_catalog",
   })
   if not parts then return end
   local function mode() return app.option("wild") end
   local function enabled() return mode() ~= "game" end
   app.atlas = app.m.Wild.install(app.m, parts, mode)
-  app.m.DexAreas.installHoenn(parts.Area, app.atlas, enabled)
+  app.m.DexAreas.installHoenn(parts, app.atlas, enabled, app.legends)
   app.m.DexAreas.installKanto(parts, app.atlas, enabled)
 end
 
@@ -140,6 +190,8 @@ local function exportAll(exports, app)
   exports.option = app.option
   -- WILD's guests by map number: { land = slots, fishing = slots ... }.
   exports.guests = function() return app.atlas and app.atlas.maps() or {} end
+  -- The legendaries' spots of the running game (src/legends/).
+  exports.legends = function() return app.legends and (app.legends()) or {} end
   exports.options = function() return Settings.all(mod.save) end
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
 end
@@ -150,6 +202,7 @@ return function(mod)
   installTradeEvos(app)
   installEvoShop(app)
   installShiny(app)
+  installLegends(app)
   installWild(app)
   installNationalDex(app)
   mod.exports = mod.exports or {}

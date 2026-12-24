@@ -1,0 +1,156 @@
+-- The legendaries on the map and the event islands' tickets, with the
+-- engine's modules stood in for: run from the repository's root with
+-- luajit adv_dex/tests/legends_test.lua.
+package.path = "./?.lua;" .. package.path
+local Legends = require("adv_dex.src.Legends")
+local LegendArt = require("adv_dex.src.LegendArt")
+local Tickets = require("adv_dex.src.Tickets")
+local Hoenn = require("adv_dex.src.legends.Hoenn")
+local Kit = require("adv_dex.tests.kit")
+local t = Kit.new()
+local check = t.check
+
+local state = { game = "emerald", wild = "region", badges = 0, league = false }
+local flags, caught = {}, {}
+local Objects = { runtimeByMap = {} }
+function Objects.addRuntimeObject(mapId, def, owner)
+  local row = { id = mapId .. def.scriptKey, owner = owner, scriptKey = def.scriptKey, x = def.x }
+  Objects.runtimeByMap[mapId] = Objects.runtimeByMap[mapId] or {}
+  table.insert(Objects.runtimeByMap[mapId], row)
+end
+function Objects.removeRuntimeObject(id)
+  for _, defs in pairs(Objects.runtimeByMap) do
+    for i = #defs, 1, -1 do if defs[i].id == id then table.remove(defs, i) end end
+  end
+end
+local bundle = { events = { EM_LILYCOVE_CITY_HARBOR = {} }, scripts = {}, text = {} }
+for _, spot in ipairs(Hoenn.SPOTS) do bundle.events["EM_" .. spot.map] = {} end
+local env = {
+  Objects = Objects, save = Kit.bucket(),
+  bundle = function() return bundle end,
+  state = function() return state end,
+  species = function(name) return #name end,
+  mapId = function(name) return "EM_" .. name end,
+  graphicsId = LegendArt.graphicsId,
+  toText = function(ascii) return ascii end,
+  flagId = function(flag) return flag end,
+  getFlag = function(flag) return flags[flag] == true end,
+  clearFlag = function(flag) flags[flag] = nil end,
+  caught = function(name) return caught[name] == true end,
+}
+local handlers = {}
+local events = {}
+function events.on(_, name, fn)
+  handlers[name] = handlers[name] or {}
+  table.insert(handlers[name], fn)
+end
+local function emit(name, event) for _, fn in ipairs(handlers[name] or {}) do fn(event or {}) end end
+local function standing(map) return #(Objects.runtimeByMap["EM_" .. map] or {}) end
+
+-- Who stands where, and when.
+local names, cells = {}, {}
+for _, spot in ipairs(Hoenn.SPOTS) do
+  check(not names[spot.name], spot.name .. " has one spot")
+  names[spot.name] = true
+  local cell = spot.map .. spot.x .. "," .. spot.y
+  check(not cells[cell] or spot.only ~= nil, spot.name .. " has its cell to itself")
+  cells[cell] = true
+end
+Legends.install(env, events, Hoenn.SPOTS)
+Tickets.install(env, events, Hoenn)
+emit("map.entered")
+check(standing("ROUTE118") == 0 and standing("MOSSDEEP_CITY") == 0, "a new game has none")
+state.badges = 8
+emit("map.entered")
+check(standing("ROUTE118") == 0, "REGION never has Raikou")
+state.wild = "national"
+emit("map.entered")
+emit("map.entered")
+check(standing("ROUTE118") == 1, "Raikou with eight badges, once")
+check(standing("VICTORY_ROAD_B2F") == 0 and standing("LILYCOVE_CITY_HARBOR") == 0, "Mewtwo and the sailor wait")
+state.league = true
+emit("map.entered")
+check(standing("VICTORY_ROAD_B2F") == 1 and standing("LILYCOVE_CITY_HARBOR") == 1, "after the League both are there")
+check(standing("ROUTE119") == 0, "Emerald's Mew has an island, not a spot")
+
+-- Only a catch takes one away.
+local function battle(name, result)
+  emit("script.started", { key = Legends.OWNER .. ":" .. name })
+  emit("battle.ended", { result = result })
+end
+battle("RAIKOU", "win")
+battle("RAIKOU", "run")
+check(standing("ROUTE118") == 1, "fainted or left, it stays")
+emit("script.started", { key = "another script" })
+emit("battle.ended", { result = "catch" })
+check(standing("ROUTE118") == 1, "another catch does not count")
+battle("RAIKOU", "catch")
+check(standing("ROUTE118") == 0, "caught, it goes")
+emit("map.entered")
+check(standing("ROUTE118") == 0, "and does not come back")
+
+-- The tickets, one each time.
+local function run()
+  local key, given = Tickets.OWNER .. ":start", nil
+  while key do
+    local vars, equal, following = {}, false, nil
+    for _, row in ipairs(bundle.scripts[key]) do
+      if row.op == "checkflag" then equal = flags[row.flag] == true end
+      if row.op == "setvar" then vars[row[1]] = row[2] end
+      if row.op == "callstd" and row.std == 0 then given, vars[0x800D] = vars[0x8000], 1 end
+      if row.op == "compare_var_to_value" then equal = vars[row.var] == row.value end
+      if row.op == "setflag" then flags[row.flag] = true end
+      if row.op == "goto" or (row.op == "goto_if" and equal) then following = row.target break end
+    end
+    key = following
+  end
+  return given
+end
+check(run() == 275 and run() == 371 and run() == 370 and run() == 376, "NATIONAL: the four tickets in order")
+check(run() == nil, "and no more")
+flags, state.wild = {}, "region"
+emit("map.entered")
+check(run() == 275 and run() == 371 and run() == nil, "REGION: only the region's two")
+for name, text in pairs(bundle.text) do
+  for line in (text .. "\\n"):gmatch("(.-)\\[nlp]") do check(#line <= 36, name .. ": a line fits: " .. line) end
+end
+
+-- The islands' own come back unless caught.
+flags.FLAG_DEFEATED_MEW = true
+emit("map.entered")
+check(not flags.FLAG_DEFEATED_MEW, "Emerald: a fainted Mew is back")
+state.game, flags[206] = "ruby", true
+emit("map.entered")
+check(not flags[206], "Ruby: Latias too")
+flags[206], caught.LATIAS = true, true
+emit("map.entered")
+check(flags[206], "Ruby: not once caught")
+
+-- GAME takes all of it away.
+state.game, state.wild = "emerald", "game"
+emit("map.entered")
+check(standing("VICTORY_ROAD_B2F") == 0 and standing("LILYCOVE_CITY_HARBOR") == 0, "GAME: none")
+
+-- Their look.
+local now, asked = 0, {}
+local OwSprites = {
+  get = function(id) asked[#asked + 1] = id return "game" end,
+  prefetch = function(id) asked[#asked + 1] = id end,
+  peekDraw = function() return "game" end,
+}
+local Space = {}
+function Space.resolveObjectGraphicsId(object) return object.graphicsId > 255 and 5 or object.graphicsId end
+local icon = { image = {}, w = 32, h = 32, frames = 2, quads = { [0] = "a", [1] = "b" } }
+LegendArt.install({ OwSprites = OwSprites, Space = Space, Pokemon = { icon = function() return icon end } },
+  function() return now end)
+local id = LegendArt.graphicsId(150)
+check(Space.resolveObjectGraphicsId({ graphicsId = id }) == id, "the engine keeps the number")
+check(Space.resolveObjectGraphicsId({ graphicsId = 300 }) == 5, "and still mends a wrong one")
+local sprite = OwSprites.get(id)
+check(sprite.image == icon.image and sprite.width == 32 and sprite.quads[0] == "a", "the icon's first frame")
+now = 0.25
+check(sprite.quads[0] == "b" and OwSprites.peekDraw(id) == sprite, "then the second")
+OwSprites.prefetch(id)
+check(#asked == 0 and OwSprites.get(7) == "game" and OwSprites.peekDraw(7) == "game", "the game's own are the game's")
+
+t.finish()

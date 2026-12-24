@@ -24,11 +24,19 @@ local SAMPLE = {
 -- report can read.
 local GIVEN = KANTO and "BULBASAUR HITMONLEE PORYGON EEVEE RAIKOU FARFETCHD LICKITUNG MR_MIME JYNX"
   or "TREECKO FEEBAS"
--- Waiting for the legendaries' pull requests.
+-- The roaming one and the event islands', whose scripts name them in ways the
+-- report cannot read; with NATIONAL the second list too.
+local ISLANDS = {
+  emerald = { "LATIAS LATIOS DEOXYS", "LUGIA HO_OH MEW" },
+  ruby = { "LATIAS LATIOS", "" },
+  sapphire = { "LATIAS LATIOS", "" },
+}
+-- Waiting for Kanto's legendaries.
 local LATER = {}
-for name in ("ARTICUNO ZAPDOS MOLTRES MEWTWO MEW RAIKOU ENTEI SUICUNE LUGIA HO_OH CELEBI "
-  .. "REGIROCK REGICE REGISTEEL "
-  .. "GROUDON KYOGRE RAYQUAZA LATIAS LATIOS JIRACHI DEOXYS"):gmatch("%S+") do LATER[name] = true end
+if KANTO then
+  for name in ("MEW ENTEI SUICUNE LUGIA HO_OH CELEBI REGIROCK REGICE REGISTEEL "
+    .. "GROUDON KYOGRE RAYQUAZA LATIAS LATIOS JIRACHI DEOXYS"):gmatch("%S+") do LATER[name] = true end
+end
 
 return function(game)
   local fails, checks = 0, 0
@@ -214,7 +222,10 @@ return function(game)
     local found = {}
     eachSlot(Encounters._tables, found)
     eachSlot(exports.guests(), found)
-    for name in GIVEN:gmatch("%S+") do found[id(name)] = true end
+    local islands, national = ISLANDS[VERSION] or { "", "" }, exports.option("wild") == "national"
+    local given = GIVEN .. " " .. islands[1] .. " " .. (national and islands[2] or "")
+    for name in given:gmatch("%S+") do found[id(name)] = true end
+    for _, spot in ipairs(exports.legends()) do found[id(spot.name)] = true end
     for _, rows in pairs(require("src.core.game3.scripting.space").ensureBundle().scripts) do
       for _, row in ipairs(type(rows) == "table" and rows or {}) do
         if type(row) == "table" and (row.op == "givemon" or row.op == "giveegg" or row.op == "setwildbattle") then
