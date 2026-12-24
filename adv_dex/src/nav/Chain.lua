@@ -53,12 +53,22 @@ function Chain.withEggMove(moves, eggMoves, random)
 end
 
 -- Puts the bonus on a wild `encounter` about to start.
-local function bless(env, encounter, species, count)
-  local bonus = Chain.bonus(count)
+local function bless(env, encounter, bonus)
   encounter.shinyRolls = bonus.rolls
   if bonus.perfect > 0 and not encounter.ivs then encounter.ivs = Chain.ivs(bonus.perfect, env.random) end
-  if bonus.eggMove and not encounter.moves then
-    encounter.moves = Chain.withEggMove(env.moves(species, encounter.level), env.eggMoves(species), env.random)
+end
+
+-- The egg move, by the species and level that will fight: adv_challenge's
+-- WILD SCALING raises both between `startWild` and `start`, and takes the
+-- moves off.
+local function wrapStart(Bridge, env, due)
+  local start = Bridge.start
+  function Bridge.start(mod, game, encounter, opts)
+    if due() and type(encounter) == "table" and not encounter.moves then
+      local species = tonumber(encounter.species or encounter.id)
+      encounter.moves = Chain.withEggMove(env.moves(species, encounter.level), env.eggMoves(species), env.random)
+    end
+    return start(mod, game, encounter, opts)
   end
 end
 
@@ -72,7 +82,7 @@ end
 -- eggMoves(species) }.  Answers { count(species) }, for the card.  Installed
 -- after Shiny.lua, so that the shiny rolls come after the bonus.
 function Chain.install(Bridge, events, save, env)
-  local fighting
+  local fighting, eggMove
   local function count(species)
     local chain = save:get(KEY)
     return chain and chain.species == species and chain.map == env.map() and chain.count or 0
@@ -83,10 +93,16 @@ function Chain.install(Bridge, events, save, env)
     fighting = nil
     if not (env.on() and counts(encounter, opts)) then return startWild(mod, game, encounter, opts) end
     local species = tonumber(encounter.species or encounter.id)
-    bless(env, encounter, species, count(species))
-    fighting = species
+    local bonus = Chain.bonus(count(species))
+    bless(env, encounter, bonus)
+    fighting, eggMove = species, bonus.eggMove
     return startWild(mod, game, encounter, opts)
   end
+  wrapStart(Bridge, env, function()
+    local due = eggMove
+    eggMove = false
+    return due
+  end)
 
   events:on("battle.ended", function(battle)
     if not fighting then return end
