@@ -5,14 +5,17 @@
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "Backup", "Battle", "Catalog", "Clock", "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "Party",
-  "Story", "Switches", "Warp", "World",
+  "AnimShow", "Backup", "Battle", "Catalog", "Clock", "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage",
+  "MovesPage", "Party", "Story", "Switches", "Warp", "World",
 }
 
 local ENGINE = {
   Audio = "core.game3.audio",
   Bag = "core.game3.bag",
+  Battle = "core.game3.battle",
+  BattleAnim = "core.game3.battle.anim",
   BattleBridge = "core.game3.battle_bridge",
+  BattleUi = "core.game3.battle.ui",
   Collision = "core.game3.collision",
   Constants = "core.game3.constants",
   Dex = "core.game3.dex",
@@ -22,8 +25,10 @@ local ENGINE = {
   Gen3Compat = "mods.Gen3Compat",
   ItemsData = "core.game3.items_data",
   Mail = "core.game3.mail",
+  ManagerState = "mods.ManagerState",
   Map = "core.game3.map",
   Mapsec = "ui.game3.rse.mapsec",
+  Message = "ui.game3.message",
   ModRuntime = "mods.Runtime",
   MoveLearn = "core.game3.move_learn",
   Party = "core.game3.party",
@@ -78,6 +83,19 @@ local function installBattle(mod, m, ctx)
   return ctx.fight
 end
 
+-- The pages of the mods that are installed.  `ctx`: menu, parts, catalog,
+-- world, fight and party.
+local function installModPages(mod, m, ctx)
+  local show = m.AnimShow.new(ctx.parts)
+  show:install()
+  local pages = {
+    m.MovesPage.new({ menu = ctx.menu, parts = ctx.parts, catalog = ctx.catalog, world = ctx.world,
+      fight = ctx.fight, show = show, mons = ctx.party.mons, nameOf = ctx.party.name }),
+    m.DexPage.new(ctx.menu, ctx.parts, ctx.world),
+  }
+  for _, page in ipairs(pages) do m.ModPage.install(ctx.menu, mod.find, ctx.world.touch, page) end
+end
+
 return function(mod)
   local m = load(MODULES, mod.path:gsub("[/\\]", ".") .. ".src.")
   local parts = load(ENGINE, "src.")
@@ -87,12 +105,13 @@ return function(mod)
   m.Warp.install(menu, world)
   local party = m.Party.install(menu, parts, catalog)
   m.Items.install(menu, parts, catalog)
-  local fight = installBattle(mod, m, { menu = menu, parts = parts, catalog = catalog, world = world })
+  local ctx = { menu = menu, parts = parts, catalog = catalog, world = world, party = party }
+  local fight = installBattle(mod, m, ctx)
   local switches = m.Switches.install(menu, parts)
   local story = m.Story.install(menu, parts, world.touch)
   m.Clock.install(menu, parts, world.touch)
   m.Heal.install(menu, parts, world.touch)
-  m.ModPage.install(menu, mod.find, world.touch, m.DexPage.new(menu, parts, world))
+  installModPages(mod, m, ctx)
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
   local exports = mod.exports

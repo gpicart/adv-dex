@@ -75,8 +75,9 @@ step "luacheck"
 luacheck . -q || fail "luacheck"
 
 step "every suite"
-scripts/test.sh | grep -v '^ok ' || true
-[ "${PIPESTATUS[0]}" = 0 ] || fail "scripts/test.sh"
+# Under pipefail the suites' failure shows; grep's own, with nothing left to
+# print, does not count.
+scripts/test.sh | { grep -v '^ok ' || true; } || fail "scripts/test.sh"
 
 step "the public tree"
 tools/public_check.sh || fail "tools/public_check.sh"
