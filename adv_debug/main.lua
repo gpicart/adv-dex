@@ -5,8 +5,8 @@
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "Backup", "Battle", "Catalog", "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "Party", "Switches",
-  "Warp", "World",
+  "Backup", "Battle", "Catalog", "Clock", "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "Party",
+  "Story", "Switches", "Warp", "World",
 }
 
 local ENGINE = {
@@ -28,9 +28,11 @@ local ENGINE = {
   MoveLearn = "core.game3.move_learn",
   Party = "core.game3.party",
   Player = "core.game3.player",
+  PokedexData = "core.game3.pokedex_data",
   Pokemon = "core.game3.pokemon",
   Profile = "core.game3.profile",
   Rng = "core.game3.rng",
+  Rtc = "core.game3.rtc",
   Runtime = "core.game3.runtime",
   SaveData = "core.SaveData",
   Sections = "import.gba.map_sections_extract",
@@ -87,11 +89,14 @@ return function(mod)
   m.Items.install(menu, parts, catalog)
   local fight = installBattle(mod, m, { menu = menu, parts = parts, catalog = catalog, world = world })
   local switches = m.Switches.install(menu, parts)
+  local story = m.Story.install(menu, parts, world.touch)
+  m.Clock.install(menu, parts, world.touch)
   m.Heal.install(menu, parts, world.touch)
   m.ModPage.install(menu, mod.find, world.touch, m.DexPage.new(menu, parts, world))
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
   local exports = mod.exports
   exports.menu, exports.world, exports.switches, exports.party = menu, world, switches, party
+  exports.story = story
   exports.fight = fight
 end
