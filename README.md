@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The whole Pokedex in one save, without trades, for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen): trade evolutions without a trade, wild Pokemon of the other versions or of every region, a DexNav, shiny odds, and a Pokedex that knows all of it.
 
-Work in progress: TRADE EVOS, SHINY ODDS and WILD's REGION work; the other options are there but change nothing yet. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRADE EVOS, SHINY ODDS and WILD work (NATIONAL's own species only in Hoenn yet); the other options are there but change nothing yet. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -36,7 +36,9 @@ With WILD on REGION, one save meets what every version of its region has: Ruby, 
 
 - Ruby and Sapphire's Safari Zone also has the Pokemon of the areas Emerald opened there.
 - The Pokedex's AREA page shows the guests' places too.
-- The legendaries of the other version are not in yet. NATIONAL does the same as REGION for now.
+- The legendaries of the other version are not in yet.
+
+NATIONAL adds the species of the other regions to the same quarter of the encounters, by habitat and level, from the first route on. In Hoenn one save reaches 371 of the 386, all but the legendaries. The other regions' starters and fossils are rare, on maps of the second to the sixth badge. The Pokedex is the National one from the start, and FireRed and LeafGreen no longer stop evolutions into species over 151. The game's own National Dex flag is not touched, so the story goes as always. Kanto's species are still to come: there NATIONAL meets what REGION does.
 
 GAME leaves the game's tables alone, and a change of the option counts from the next encounter. Other mods get every map's tables with the guests from `exports.guests()`: `["group:number"] = {land = slots, water = slots, rocks = slots, fishing = slots}`.
 
@@ -55,7 +57,9 @@ With TRADE EVOS on ON:
 | Eevee, only in FireRed and LeafGreen | Sun Stone (Espeon) or Moon Stone (Umbreon) |
 | Feebas, only in FireRed and LeafGreen | At level 37 |
 
-The item is spent. An evolution by level happens on a level up, so one already past 37 evolves on its next. An Everstone stops all of them, and a real trade still works. FireRed and LeafGreen keep their own rule: nothing evolves into a species over 151 before the National Dex.
+The item is spent. An evolution by level happens on a level up, so one already past 37 evolves on its next. An Everstone stops all of them, and a real trade still works. FireRed and LeafGreen keep their own rule: nothing evolves into a species over 151 before the National Dex, unless WILD is on NATIONAL.
+
+The clerk who sells the vitamins (Lilycove Department Store 3F, Celadon Department Store 5F) also sells the items: King's Rock, Metal Coat, Dragon Scale, Up-Grade, Deep Sea Tooth, Deep Sea Scale and the evolution stones, at the game's prices. The Moon Stone, which has none, costs what the others do.
 
 ## Shiny odds
 

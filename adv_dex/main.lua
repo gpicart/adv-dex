@@ -10,14 +10,17 @@
 --     (src/Shiny.lua);
 --   * WILD: the species the player's version lacks, as guests on its maps
 --     (src/Wild.lua, src/Guests.lua, src/guests/), and in the Pokedex's AREA
---     page (src/DexAreas.lua).
+--     page (src/DexAreas.lua); on NATIONAL the other regions' too
+--     (src/national/), with the National Pokedex from the start
+--     (src/NationalDex.lua);
+--   * the evolution items at the department store (src/EvoShop.lua).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
 
 local MODULES = {
   "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
-  "national.Hoenn", "Wild", "DexAreas",
+  "national.Hoenn", "Wild", "DexAreas", "NationalDex", "EvoShop",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -75,6 +78,14 @@ local function installTradeEvos(app)
   if parts then app.m.TradeEvos.install(parts, function() return app.option("tradeEvos") == "on" end) end
 end
 
+-- What they ask for, on sale at the department store.
+local function installEvoShop(app)
+  local parts = engineParts({ Marts = "core.game3.marts", Profile = "core.game3.profile" })
+  if not parts then return end
+  app.mod.content.items:patch("MOON_STONE", app.m.EvoShop.MOON_STONE)
+  app.m.EvoShop.install(parts, function() return app.option("tradeEvos") == "on" end)
+end
+
 -- The extra shiny roll.
 local function installShiny(app)
   local parts = engineParts({
@@ -109,6 +120,20 @@ local function installWild(app)
   app.m.DexAreas.installKanto(parts, app.atlas, enabled)
 end
 
+-- The National Pokedex from the start, with WILD on NATIONAL.
+local function installNationalDex(app)
+  local parts = engineParts({
+    Dex = "core.game3.dex",
+    PokedexData = "core.game3.pokedex_data",
+    Evolution = "core.game3.evolution",
+    HoennDex = "ui.game3.rse.pokedex",
+    KantoDex = "ui.game3.pokedex",
+    Summary = "ui.game3.summary_menu",
+    RubySummary = "ui.game3.rs.summary_menu",
+  })
+  if parts then app.m.NationalDex.install(parts, function() return app.option("wild") == "national" end) end
+end
+
 local function exportAll(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -123,8 +148,10 @@ return function(mod)
   local app = newApp(mod)
   installOptions(app)
   installTradeEvos(app)
+  installEvoShop(app)
   installShiny(app)
   installWild(app)
+  installNationalDex(app)
   mod.exports = mod.exports or {}
   exportAll(mod.exports, app)
 end
