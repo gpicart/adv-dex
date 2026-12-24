@@ -35,6 +35,8 @@ Settings.ROWS = {
   { key = "dexnav", label = "DEXNAV", default = "on", values = OFF_ON },
   { key = "dexnavCall", label = "DEXNAV CALL", default = "on", values = OFF_ON },
   { key = "dexnavChain", label = "DEXNAV CHAIN", default = "on", values = OFF_ON },
+  { key = "dexStyle", label = "DEX STYLE", default = "device",
+    values = { { "game", "GAME" }, { "device", "DEVICE" } } },
 }
 
 -- The save bucket's keys are prefixed, so later parts of the mod can keep

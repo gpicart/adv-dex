@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- OPTIONS has an ADVANCE DEX page (WILD, TRADE EVOS, SHINY ODDS, DEXNAV, DEXNAV CALL, DEXNAV CHAIN), kept per save.
+- OPTIONS has an ADVANCE DEX page (WILD, TRADE EVOS, SHINY ODDS, DEXNAV, DEXNAV CALL, DEXNAV CHAIN, DEX STYLE), kept per save.
 - TRADE EVOS: Kadabra, Machoke, Graveler and Haunter evolve at level 37; the evolutions by trade with an item take that item from the bag like a stone. In FireRed and LeafGreen Eevee takes a Sun Stone (Espeon) or a Moon Stone (Umbreon), and Feebas evolves at 37.
 - SHINY ODDS: an extra shiny roll for every wild, scripted and roaming Pokemon, gift, starter, prize, fossil and Egg. 1 in 512 by default.
 - WILD on REGION: one encounter in four is a Pokemon that lives on that map in another version of the region. The starters, fossils and Hitmons you did not choose appear around the middle of the game, and the Pokedex's AREA page shows all of it.
@@ -13,3 +13,4 @@
 - DEXNAV: a row in the START menu, after the Pokedex, which in Hoenn moves into the PokeNav once you have it. SELECT inside it assigns it to SELECT. It shows the map's wild Pokemon by the way of meeting them, with how often they appear and at what levels, which ones you have seen or caught, and which are guests of WILD; A opens a card with every way of meeting one there.
 - DEXNAV CALL: A on a DexNav card starts a battle with that Pokemon, when you are where it is met: on foot, surfing, at the water with the rod, or at a rock with Rock Smash.
 - DEXNAV CHAIN: beating or catching the same species on one map makes the next one better: one IV of 31 from 5, two from 10, three and an egg move from 20, and one more shiny roll every 10.
+- DEX STYLE on DEVICE: a new Pokedex entry with five tabs (INFO, WHERE, STATS, EVO, MOVES). WHERE says how to get each Pokemon in this save, wild or not. SELECT opens the game's own entry.

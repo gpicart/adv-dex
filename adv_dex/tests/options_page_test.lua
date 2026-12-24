@@ -41,9 +41,9 @@ for _, row in ipairs(view) do
   if row.id == OptionsPage.GROUP_ID then page = row end
   check(not row.id:find(OptionsPage.ROW_PREFIX, 1, true), "no loose row on the top page: " .. row.id)
 end
-check(page and page.value() == "6 OPTIONS", "ADVANCE DEX shows 6 OPTIONS")
+check(page and page.value() == "7 OPTIONS", "ADVANCE DEX shows 7 OPTIONS")
 if page then page.activate({}) end
-check(opened and opened.title == "ADVANCE DEX" and #opened.members == 6, "A opens the page of six rows")
+check(opened and opened.title == "ADVANCE DEX" and #opened.members == 7, "A opens the page of seven rows")
 
 -- A row of the page reads and steps the save bucket.
 local wild = opened and opened.members[1]

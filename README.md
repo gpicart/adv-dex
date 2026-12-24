@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The whole Pokedex in one save, without trades, for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen): trade evolutions without a trade, wild Pokemon of the other versions or of every region, a DexNav, shiny odds, and a Pokedex that knows all of it.
 
-Work in progress: TRADE EVOS, SHINY ODDS and WILD work; the other options are there but change nothing yet. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: the Pokedex has its new entry, its new list is on the way. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -18,8 +18,9 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV | OFF / ON | ON |
 | DEXNAV CALL | OFF / ON | ON |
 | DEXNAV CHAIN | OFF / ON | ON |
+| DEX STYLE | GAME / DEVICE | DEVICE |
 
-Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
+Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`, `dexStyle`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
 
 ## Wild Pokemon
 
@@ -96,6 +97,24 @@ After the League, with WILD on NATIONAL, a sailor on Vermilion's pier hands over
 Raikou, Entei and Suicune roam one after the other, on REGION and NATIONAL: the game lets loose the one that goes with your starter, and when you catch it the next comes out. One that fainted roams again.
 
 The Pokedex's AREA page shows the spots of the tables. A change of WILD counts from the next map.
+
+## Pokedex
+
+With DEX STYLE on DEVICE, A on a Pokemon of the Pokedex's list opens a new entry, in the colour of the game you play. GAME leaves the Pokedex as it is, and so does the entry of a new catch.
+
+| Tab | What it says |
+| --- | --- |
+| INFO | Category, height, weight, abilities and the game's text |
+| WHERE | How to get it in this save: each place with the way, the levels and how often it appears, and gifts, Eggs, legendaries, tickets, swaps, prizes and who it evolves from |
+| STATS | Base stats, catch rate, gender and egg groups |
+| EVO | The whole family and how each one evolves, TRADE EVOS counted in |
+| MOVES | What it learns by level, with type and power |
+
+- Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), B goes back to the list and SELECT opens the game's own entry, with its AREA, CRY and SIZE.
+- What WILD put in the game is in orange. A place with several floors is one row, with its best floor's share.
+- INFO, STATS and MOVES wait until you catch it; WHERE and EVO help from the moment you see it.
+
+Other mods get a species' rows from `exports.where(species)`.
 
 ## DexNav
 
