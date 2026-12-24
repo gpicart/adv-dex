@@ -5,28 +5,33 @@
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "Backup", "Catalog", "Clock", "Heal", "Items", "Menu", "Party", "Story", "Switches", "Warp", "World",
+  "Backup", "Battle", "Catalog", "Clock", "Fight", "Heal", "Items", "Menu", "Party", "Story", "Switches", "Warp",
+  "World",
 }
 
 local ENGINE = {
   Audio = "core.game3.audio",
   Bag = "core.game3.bag",
+  BattleBridge = "core.game3.battle_bridge",
   Collision = "core.game3.collision",
   Constants = "core.game3.constants",
   Dex = "core.game3.dex",
   Encounters = "core.game3.encounters",
   Field = "core.game3.field",
   Flags = "core.game3.scripting.flags",
+  Gen3Compat = "mods.Gen3Compat",
   ItemsData = "core.game3.items_data",
   Mail = "core.game3.mail",
   Map = "core.game3.map",
   Mapsec = "ui.game3.rse.mapsec",
+  ModRuntime = "mods.Runtime",
   MoveLearn = "core.game3.move_learn",
   Party = "core.game3.party",
   Player = "core.game3.player",
   PokedexData = "core.game3.pokedex_data",
   Pokemon = "core.game3.pokemon",
   Profile = "core.game3.profile",
+  Rng = "core.game3.rng",
   Rtc = "core.game3.rtc",
   Runtime = "core.game3.runtime",
   SaveData = "core.SaveData",
@@ -65,6 +70,14 @@ local function newTouch(mod, m, parts)
   end, function(text) mod.log:info("%s", text) end)
 end
 
+-- The Battle page; answers what the other pages fight with.
+local function installBattle(mod, m, ctx)
+  ctx.fight = m.Fight.new({ parts = ctx.parts, menu = ctx.menu,
+    log = function(text) mod.log:info("%s", text) end })
+  m.Battle.install(ctx)
+  return ctx.fight
+end
+
 return function(mod)
   local m = load(MODULES, mod.path:gsub("[/\\]", ".") .. ".src.")
   local parts = load(ENGINE, "src.")
@@ -74,6 +87,7 @@ return function(mod)
   m.Warp.install(menu, world)
   local party = m.Party.install(menu, parts, catalog)
   m.Items.install(menu, parts, catalog)
+  local fight = installBattle(mod, m, { menu = menu, parts = parts, catalog = catalog, world = world })
   local switches = m.Switches.install(menu, parts)
   local story = m.Story.install(menu, parts, world.touch)
   m.Clock.install(menu, parts, world.touch)
@@ -83,4 +97,5 @@ return function(mod)
   local exports = mod.exports
   exports.menu, exports.world, exports.switches, exports.party = menu, world, switches, party
   exports.story = story
+  exports.fight = fight
 end
