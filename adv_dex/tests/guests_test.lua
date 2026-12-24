@@ -68,7 +68,7 @@ local function land(species)
 end
 local route = { mapGroup = 3, mapNum = 23, land = land("ODDISH") }
 local town = { mapGroup = 3, mapNum = 99, land = land("RATTATA") }
-local roll, wild = 0, "region"
+local roll, wild, force = 0, "region", {}
 local function read(id)
   local header = ({ r5 = route, town = town })[id]
   return header.land.slots[1].species, header.land.rate
@@ -87,7 +87,7 @@ local atlas = Wild.install({ Guests = Guests, ["guests.Kanto"] = Kanto, ["guests
   Pokemon = { speciesFromName = function(name) return name end },
   Profile = { active = function() return { id = "firered" } end },
   Rng = { Random = function() return roll end },
-}, function() return wild end)
+}, function() return wild end, force)
 
 local own = route.land.slots
 local species, rate = Encounters.onStep("r5")
@@ -98,6 +98,9 @@ for _, slot in ipairs(atlas.maps()["3:23"].land) do
 end
 roll = 1
 check(Encounters.onStep("r5") == "ODDISH", "the other three encounters are the game's")
+force.guests = true
+check(Encounters.onStep("r5") == "BELLSPROUT", "every one is a guest when a test asks")
+force.guests = nil
 roll = 0
 check(Encounters.onStep("town") == "RATTATA", "a map without guests")
 check(not pcall(Encounters.rollRocks, "r5") and route.land.slots == own, "a roll that fails leaves the table as it was")

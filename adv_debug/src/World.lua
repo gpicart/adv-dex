@@ -56,8 +56,8 @@ function World.new(parts)
     local layout = parts.Map.ensureMidLayout(game(), id, def)
     return World.ground(def, layout, parts.Tiles), flySpot(parts, id), def.warps or {}
   end
-  function world.warp(id, x, y)
-    assert(parts.Warp.request(parts.Runtime._mod, game(), id, x, y, "down"))
+  function world.warp(id, x, y, facing)
+    assert(parts.Warp.request(parts.Runtime._mod, game(), id, x, y, facing or "down"))
   end
   return world
 end

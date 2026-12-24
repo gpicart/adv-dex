@@ -36,7 +36,8 @@ local engine = {
   Party = { giveMon = function(_, _, _, _, opts) given = opts; return true end },
   Breeding = { setInitialEggData = function() return { personality = 99 } end },
 }
-Shiny.install(engine, function() return odds end)
+local force = {}
+Shiny.install(engine, function() return odds end, force)
 local key = bit.bxor(ID, SECRET)
 local function shiny(p) return p ~= nil and Shiny.isShiny(p, key) end
 
@@ -82,6 +83,11 @@ odds = "game"
 check(battle({ species = 13, personality = 3 }) == 3, "GAME: nothing changes")
 engine.Party.giveMon(session, 1, 5)
 check(given == nil, "GAME: gifts as they were")
+force.shiny = true
+check(battle({ species = 243, personality = 3, roamer = true }) == 3 and force.shiny,
+  "a roamer does not spend the test's")
+check(shiny(battle({ species = 13, personality = 3 })), "a test's next one is shiny, on GAME too")
+check(battle({ species = 13, personality = 3 }) == 3, "and only that one")
 
 odds = "64"
 local hits, rolls = 0, 64000

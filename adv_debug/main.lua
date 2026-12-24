@@ -4,8 +4,10 @@
 --
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
-local MODULES = { "Backup", "Battle", "Catalog", "Fight", "Heal", "Items", "Menu", "Party", "Switches", "Warp",
-  "World" }
+local MODULES = {
+  "Backup", "Battle", "Catalog", "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "Party", "Switches",
+  "Warp", "World",
+}
 
 local ENGINE = {
   Audio = "core.game3.audio",
@@ -13,8 +15,10 @@ local ENGINE = {
   BattleBridge = "core.game3.battle_bridge",
   Collision = "core.game3.collision",
   Constants = "core.game3.constants",
+  Dex = "core.game3.dex",
   Encounters = "core.game3.encounters",
   Field = "core.game3.field",
+  Flags = "core.game3.scripting.flags",
   Gen3Compat = "mods.Gen3Compat",
   ItemsData = "core.game3.items_data",
   Mail = "core.game3.mail",
@@ -84,6 +88,7 @@ return function(mod)
   local fight = installBattle(mod, m, { menu = menu, parts = parts, catalog = catalog, world = world })
   local switches = m.Switches.install(menu, parts)
   m.Heal.install(menu, parts, world.touch)
+  m.ModPage.install(menu, mod.find, world.touch, m.DexPage.new(menu, parts, world))
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
   local exports = mod.exports

@@ -2,7 +2,8 @@
 -- open over it.
 --
 -- It is one layer of the engine's menus.  A part of the mod adds its row
--- with Menu:add{ order, label, value(), action(list) } and opens its own
+-- with Menu:add{ order, label, value(), action(list), shown() } (`shown`,
+-- when given, says whether the row is there) and opens its own
 -- pages with Menu:push(page).
 local MODULE = ...
 local List = require(MODULE:gsub("Menu$", "List"))
@@ -29,8 +30,10 @@ end
 
 local function rootRows(self)
   local rows = {}
-  for i, entry in ipairs(self.entries) do
-    rows[i] = { label = entry.label, value = entry.value and entry.value(), action = entry.action }
+  for _, entry in ipairs(self.entries) do
+    if not entry.shown or entry.shown() then
+      rows[#rows + 1] = { label = entry.label, value = entry.value and entry.value(), action = entry.action }
+    end
   end
   return rows
 end

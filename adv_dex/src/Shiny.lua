@@ -67,9 +67,9 @@ local function newMaker(engine, odds)
   end
 
   -- A shiny stand-in for `personality`, nil when the roll misses (and the
-  -- `extra` ones with it).
-  function maker.roll(session, species, personality, extra)
-    if not (session and Shiny.hitsWith(odds(), Rng.Random, extra)) then return nil end
+  -- `extra` ones with it).  `sure`: no roll, it is one.
+  function maker.roll(session, species, personality, extra, sure)
+    if not (session and (sure or Shiny.hitsWith(odds(), Rng.Random, extra))) then return nil end
     local p = (tonumber(personality) or Rng.Random32()) % (WORD * WORD)
     local nature, gender = Pokemon.natureId(p), Pokemon.gender(species, p)
     local look = Pokemon.picSpecies(species, p)
@@ -89,12 +89,15 @@ local function rollsInBattle(encounter, opts)
   return not (opts and (opts.roamer or opts.frontier or opts.oldManTutorial or opts.tutorialKind))
 end
 
-local function wrapWild(Bridge, maker)
+-- `force.shiny`: the next one is shiny, once (src/Tests.lua).
+local function wrapWild(Bridge, maker, force)
   local startWild = Bridge.startWild
   function Bridge.startWild(mod, game, encounter, opts)
     if rollsInBattle(encounter, opts) then
       local species = encounter.species or encounter.id
-      local shiny = maker.roll(maker.session(), species, encounter.personality, encounter.shinyRolls)
+      local shiny = maker.roll(maker.session(), species, encounter.personality, encounter.shinyRolls,
+        force.shiny)
+      force.shiny = nil
       encounter.personality = shiny or encounter.personality
     end
     return startWild(mod, game, encounter, opts)
@@ -142,10 +145,11 @@ local function wrapEggs(Breeding, maker)
 end
 
 -- `engine`: its modules Bridge (battle_bridge), Breeding, Party, Pokemon,
--- Rng, Roamer and Runtime.  `odds()`: SHINY ODDS' value.
-function Shiny.install(engine, odds)
+-- Rng, Roamer and Runtime.  `odds()`: SHINY ODDS' value.  `force`: what a
+-- test asks for (optional).
+function Shiny.install(engine, odds, force)
   local maker = newMaker(engine, odds)
-  wrapWild(engine.Bridge, maker)
+  wrapWild(engine.Bridge, maker, force or {})
   wrapRoamer(engine.Roamer, maker)
   wrapGifts(engine.Party, maker)
   wrapEggs(engine.Breeding, maker)
