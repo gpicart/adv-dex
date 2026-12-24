@@ -84,6 +84,7 @@ state.badges = 4
 enter()
 gift = scripts[scripts.birch[1].target]
 check(gift[3].target == "adv_dex:models:own" and scripts[gift[3].target] == own, "missed it: the professor has it")
+check(scripts[LEADER][1].op == "return", "the fifth leader does not give the fourth's")
 check(Models.news(env) == "PROF. BIRCH HAS A GIFT FOR YOU", "and the Pokedex tells")
 
 bag[900] = true

@@ -78,6 +78,16 @@ function Models.due(env, badges)
   return out
 end
 
+-- Those that badge number `count` itself wins: a leader says how many it
+-- makes, so what an earlier one won is left for the professor.
+function Models.earned(env, count)
+  local out = {}
+  for _, row in ipairs(Models.due(env, count)) do
+    if row.badges == count then out[#out + 1] = row end
+  end
+  return out
+end
+
 -- What the Pokedex tells when the professor has one, or nil.
 function Models.news(env)
   local state = env.state()
@@ -181,15 +191,16 @@ function Models.refresh(R, env)
   local talk = bundle and bundle.scripts and professorsTalk(env, bundle)
   if not talk or not bundle.scripts[talk] then return end
   prepare(env, bundle, talk)
-  local function put(name, badges, who)
-    local scripts, first = Models.build(R, Models.due(env, badges), who)
-    for id, rows in pairs(scripts) do bundle.scripts[id] = rows end
+  local function put(name, rows, who)
+    local scripts, first = Models.build(R, rows, who)
+    for id, script in pairs(scripts) do bundle.scripts[id] = script end
     bundle.scripts[name] = first == who.after and bundle.scripts[first] or R.jump(first)
   end
   local badges = env.state().badges
-  put(key("leader"), badges + 1, { name = "leader", start = {}, stop = { { op = "return" } }, after = key("return") })
-  put(talk, badges, { name = "professor", start = { { op = "lock" }, { op = "faceplayer" } }, stop = R.finish(),
-    after = key("own") })
+  put(key("leader"), Models.earned(env, badges + 1), { name = "leader", start = {}, stop = { { op = "return" } },
+    after = key("return") })
+  put(talk, Models.due(env, badges), { name = "professor", start = { { op = "lock" }, { op = "faceplayer" } },
+    stop = R.finish(), after = key("own") })
 end
 
 -- env = Legends' and { has(number) }
