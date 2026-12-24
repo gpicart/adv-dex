@@ -5,8 +5,8 @@
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "Backup", "Battle", "Catalog", "Clock", "Fight", "Heal", "Items", "Menu", "Party", "Story", "Switches", "Warp",
-  "World",
+  "Backup", "Battle", "Catalog", "Clock", "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "Party",
+  "Story", "Switches", "Warp", "World",
 }
 
 local ENGINE = {
@@ -92,6 +92,7 @@ return function(mod)
   local story = m.Story.install(menu, parts, world.touch)
   m.Clock.install(menu, parts, world.touch)
   m.Heal.install(menu, parts, world.touch)
+  m.ModPage.install(menu, mod.find, world.touch, m.DexPage.new(menu, parts, world))
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
   local exports = mod.exports

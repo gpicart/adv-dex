@@ -9,7 +9,7 @@ local VITAMINS = { 63, 64, 65, 66, 67, 70 }
 
 -- King's Rock, Metal Coat, Dragon Scale, Up-Grade, Deep Sea Tooth and Scale;
 -- then the Sun, Moon, Fire, Thunder, Water and Leaf Stones.
-local ITEMS = { 187, 199, 201, 218, 192, 193, 93, 94, 95, 96, 97, 98 }
+EvoShop.ITEMS = { 187, 199, 201, 218, 192, 193, 93, 94, 95, 96, 97, 98 }
 
 -- The game gives the Moon Stone no price (it would be free), so it takes the
 -- other stones'.
@@ -30,7 +30,7 @@ end
 function EvoShop.extend(items, kanto)
   local out, sold = {}, {}
   for i, id in ipairs(items) do out[i], sold[id] = id, true end
-  for _, id in ipairs(ITEMS) do
+  for _, id in ipairs(EvoShop.ITEMS) do
     if not sold[id] and not (kanto and SOLD_IN_KANTO[id]) then out[#out + 1] = id end
   end
   return out

@@ -2,9 +2,9 @@
 -- open over it.
 --
 -- It is one layer of the engine's menus.  A part of the mod adds its row
--- with Menu:add{ order, label, value(), action(list), shown() } and opens
--- its own pages with Menu:push(page).  A row whose shown() answers false is
--- left out.
+-- with Menu:add{ order, label, value(), action(list), shown() } (`shown`,
+-- when given, says whether the row is there) and opens its own
+-- pages with Menu:push(page).
 local MODULE = ...
 local List = require(MODULE:gsub("Menu$", "List"))
 local Look = require(MODULE:gsub("Menu$", "Look"))

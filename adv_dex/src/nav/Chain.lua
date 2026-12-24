@@ -79,7 +79,8 @@ end
 
 -- `Bridge`, the engine's battle_bridge; `events`, the mod's; `save`, its
 -- bucket; `env` = { on(), map(), random(n), moves(species, level),
--- eggMoves(species) }.  Answers { count(species) }, for the card.  Installed
+-- eggMoves(species) }.  Answers { count(species) }, for the card, and
+-- set(species, count), for a test (src/Tests.lua); 0 ends it.  Installed
 -- after Shiny.lua, so that the shiny rolls come after the bonus.
 function Chain.install(Bridge, events, save, env)
   local fighting, eggMove
@@ -113,7 +114,10 @@ function Chain.install(Bridge, events, save, env)
     local chain = save:get(KEY)
     if chain and chain.map ~= entered.mapId then save:set(KEY, nil) end
   end)
-  return { count = count }
+  local function set(species, n)
+    save:set(KEY, n > 0 and { species = species, count = math.min(Chain.MAX_COUNT, n), map = env.map() } or nil)
+  end
+  return { count = count, set = set }
 end
 
 return Chain

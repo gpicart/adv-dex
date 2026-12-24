@@ -44,6 +44,10 @@ function Legends.script(species, level)
   }
 end
 
+local function named(spots, name)
+  for _, spot in ipairs(spots) do if spot.name == name then return spot end end
+end
+
 local function standing(env, mapId, key)
   for _, def in ipairs(env.Objects.runtimeByMap[mapId] or {}) do
     if def.owner == Legends.OWNER and def.scriptKey == key then return def end
@@ -70,7 +74,7 @@ function Legends.refresh(env, spots)
     local mapId = env.mapId(spot.map)
     if bundle.events[mapId] then
       local there = standing(env, mapId, scriptKey(spot))
-      local due = Legends.present(spot, state) and not env.save:get(savedKey(spot))
+      local due = (Legends.present(spot, state) or env.called[spot.name]) and not env.save:get(savedKey(spot))
       if due and not there then place(env, bundle, mapId, spot) end
       if there and not due then env.Objects.removeRuntimeObject(there.id, Legends.OWNER) end
     end
@@ -87,8 +91,22 @@ function Legends.spots(spots, state)
   return out
 end
 
+-- For a test (src/Tests.lua): `name` stands on its spot from now on, caught
+-- before or not, whatever it waits for, until the game is closed.
+function Legends.call(env, spots, name)
+  local spot = assert(named(spots, name), "no spot for " .. tostring(name))
+  env.called[name] = true
+  env.save:set(savedKey(spot), nil)
+  return spot
+end
+
+-- For a test: as if none had been caught.
+function Legends.forget(env, spots)
+  for _, spot in ipairs(spots) do env.save:set(savedKey(spot), nil) end
+end
+
 -- env = { Objects, save, bundle(), state(), species(name), mapId(name),
---         graphicsId(species) }
+--         graphicsId(species), called (names a test has called) }
 function Legends.install(env, events, spots)
   local fighting
   local function refresh() Legends.refresh(env, spots) end

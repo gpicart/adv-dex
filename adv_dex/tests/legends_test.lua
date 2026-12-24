@@ -29,7 +29,7 @@ end
 local bundle = { events = { EM_LILYCOVE_CITY_HARBOR = {} }, scripts = {}, text = {} }
 for _, spot in ipairs(Hoenn.SPOTS) do bundle.events["EM_" .. spot.map] = {} end
 local env = {
-  Objects = Objects, save = Kit.bucket(), ScriptRows = ScriptRows,
+  Objects = Objects, save = Kit.bucket(), ScriptRows = ScriptRows, called = {},
   bundle = function() return bundle end,
   state = function() return state end,
   species = function(name) return #name end,
@@ -95,6 +95,23 @@ battle("RAIKOU", "catch")
 check(standing("ROUTE118") == 0, "caught, it goes")
 emit("map.entered")
 check(standing("ROUTE118") == 0, "and does not come back")
+
+-- What a test asks for.
+Legends.forget(env, Hoenn.SPOTS)
+emit("map.entered")
+check(standing("ROUTE118") == 1, "forgotten: Raikou is back")
+state.badges, state.league = 0, false
+emit("map.entered")
+check(standing("ROUTE118") == 0, "but waits for its badges")
+battle("RAIKOU", "catch")
+local called = Legends.call(env, Hoenn.SPOTS, "RAIKOU")
+emit("map.entered")
+check(called.map == "ROUTE118" and standing("ROUTE118") == 1, "called: there, caught before and with no badges")
+battle("RAIKOU", "catch")
+check(standing("ROUTE118") == 0, "and a catch takes it away as ever")
+check(not pcall(Legends.call, env, Hoenn.SPOTS, "PIDGEY"), "nobody without a spot")
+env.called, state.badges, state.league = {}, 8, true
+emit("map.entered")
 
 -- The tickets, one each time.
 local function run()

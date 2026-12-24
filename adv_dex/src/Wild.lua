@@ -134,12 +134,13 @@ local function withGuests(header, fields, roll, ...)
   return unpack(result, 2, table.maxn(result))
 end
 
-local function wrapRolls(engine, atlas, mode)
+-- `force.guests`: every encounter is with the guests' table (src/Tests.lua).
+local function wrapRolls(engine, atlas, mode, force)
   local Encounters = engine.Encounters
   for _, name in ipairs(ROLLS) do
     local roll = Encounters[name]
     Encounters[name] = function(mapId, ...)
-      if mode() ~= "game" and engine.Rng.Random() % Wild.GUEST_ODDS == 0 then
+      if mode() ~= "game" and (force.guests or engine.Rng.Random() % Wild.GUEST_ODDS == 0) then
         local header = Encounters.tableFor(mapId)
         local fields = atlas.of(header)
         if fields then return withGuests(header, fields, roll, mapId, ...) end
@@ -185,11 +186,11 @@ local function wrapBattle(engine, atlas, mode)
 end
 
 -- `mod`'s modules `m` (Guests and the guests' tables), the engine's Bridge,
--- Encounters, Map, Pokemon, Profile and Rng, and `mode()`, WILD's value.  Answers
--- the atlas, for the Pokedex.
-function Wild.install(m, engine, mode)
+-- Encounters, Map, Pokemon, Profile and Rng, `mode()`, WILD's value, and
+-- `force`, what a test asks for (optional).  Answers the atlas, for the Pokedex.
+function Wild.install(m, engine, mode, force)
   local atlas = newAtlas(m, engine, mode)
-  wrapRolls(engine, atlas, mode)
+  wrapRolls(engine, atlas, mode, force or {})
   wrapBattle(engine, atlas, mode)
   return atlas
 end

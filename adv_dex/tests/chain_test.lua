@@ -98,6 +98,10 @@ handlers["map.entered"]({ mapId = "A" })
 check(installed.count(7) == 22, "loading the save on its map keeps it")
 handlers["map.entered"]({ mapId = "B" })
 check(bucket.data.chain == nil, "another map ends it")
+installed.set(7, 5000)
+check(installed.count(7) == Chain.MAX_COUNT and bucket.data.chain.map == "A", "a test's number, up to the most")
+installed.set(7, 0)
+check(bucket.data.chain == nil, "0 ends it")
 on = false
 check(fight({ species = 7, level = 5 }, "win").shinyRolls == nil and installed.count(7) == 0, "off: nothing counts")
 
