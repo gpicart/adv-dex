@@ -1,11 +1,11 @@
 -- The Pokedex's models: their items, who gives them, the option's row and
 -- what the notebook decides (src/dex/Models.lua, Notebook.lua,
--- NotebookPages.lua, Skins.lua): run from the repository's root with
+-- Family.lua, Skins.lua): run from the repository's root with
 -- luajit adv_dex/tests/models_test.lua.
 package.path = "./?.lua;" .. package.path
 local Models = require("adv_dex.src.dex.Models")
 local Notebook = require("adv_dex.src.dex.Notebook")
-local Pages = require("adv_dex.src.dex.NotebookPages")
+local Family = require("adv_dex.src.dex.Family")
 local R = require("adv_dex.src.ScriptRows")
 local ItemArt = require("adv_dex.src.ItemArt")
 local Settings = require("adv_dex.src.Settings")
@@ -39,6 +39,11 @@ local result, said = effect.use({ item = { id = 900 } })
 check(result == "kept" and current == "notebook" and said[1]:find("NOTEBOOK"), "used: the notebook")
 effect.use({ item = { id = 900 } })
 check(current == "device", "again: the device")
+
+effect.use({ item = { id = 900 } })
+effect.use({ item = { id = 901 } })
+check(current == "dark", "the other one over it: the dark")
+effect.use({ item = { id = 901 } })
 
 -- Who gives it.  Two leaders: one's talk ends in the script of the badge, the
 -- other's in the one it jumps to.
@@ -95,13 +100,24 @@ enter()
 check(Models.owns(env, "notebook") and scripts.birch == own and scripts[LEADER][1].op == "return",
   "once had, not given twice, wherever it is")
 
+state.badges = 7
+enter()
+gift = scripts[scripts[LEADER][1].target]
+check(gift[1][1] == 901 and scripts.birch == own, "the eighth gives the dark one")
+env.save:set("model.notebook", false)
+state.badges = 8
+enter()
+check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_dex:models:professor.notebook"
+  and scripts["adv_dex:models:professor.notebook"][3].target == "adv_dex:models:professor.dark",
+  "a save with the eight: the professor has both, one after the other")
+
 -- DEX STYLE goes past the ones not won.
 local store = Kit.bucket()
-local function allowed(_, value) return value ~= "notebook" end
+local function allowed(_, value) return value == "device" or value == "game" end
 Settings.step(store, "dexStyle", 1, allowed)
-check(Settings.get(store, "dexStyle") == "game", "RIGHT from DEVICE: past NOTEBOOK to GAME")
+check(Settings.get(store, "dexStyle") == "game", "RIGHT from DEVICE: past both to GAME")
 Settings.step(store, "dexStyle", -1, allowed)
-check(Settings.get(store, "dexStyle") == "device", "LEFT: back past it")
+check(Settings.get(store, "dexStyle") == "device", "LEFT: back past them")
 Settings.step(store, "dexStyle", 1)
 check(Settings.get(store, "dexStyle") == "notebook", "won: NOTEBOOK")
 
@@ -109,7 +125,7 @@ check(Settings.get(store, "dexStyle") == "notebook", "won: NOTEBOOK")
 check(Notebook.sceneOf({}) == "land" and Notebook.sceneOf({ { icon = "gift" } }) == "land", "nowhere wild: land")
 check(Notebook.sceneOf({ { icon = "cave" }, { icon = "old" }, { icon = "good" } }) == "water",
   "where more of them live")
-check(Pages.shape({ { from = 1, to = 2 }, { from = 2, to = 3 } }) == "line", "one after the other")
-check(Pages.shape({ { from = 1, to = 2 }, { from = 1, to = 3 } }) == "fan", "two from the same one")
-check(Pages.shape({ { from = 1, to = 2 }, { from = 2, to = 3 }, { from = 2, to = 4 } }) == "tree", "both")
+check(Family.shape({ { from = 1, to = 2 }, { from = 2, to = 3 } }) == "line", "one after the other")
+check(Family.shape({ { from = 1, to = 2 }, { from = 1, to = 3 } }) == "fan", "two from the same one")
+check(Family.shape({ { from = 1, to = 2 }, { from = 2, to = 3 }, { from = 2, to = 4 } }) == "tree", "both")
 t.finish()

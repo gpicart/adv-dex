@@ -39,6 +39,38 @@ ItemArt.PICTURES = {
       "........................",
     },
   },
+  DARK_CASE = {
+    colors = {
+      o = { 16, 16, 33 }, n = { 49, 57, 99 }, l = { 99, 107, 165 }, d = { 33, 33, 66 }, h = { 255, 189, 115 },
+      r = { 222, 74, 57 }, w = { 255, 255, 255 }, k = { 57, 57, 74 },
+    },
+    rows = {
+      "........................",
+      "........................",
+      ".....oooooooooooooo.....",
+      "....ollllllllllllllo....",
+      "....olnnnnnnnnnhrrdo....",
+      "....olnnnnnnnnnhrrdo....",
+      "....olnnnnnnnnhrrrdo....",
+      "....olnnnooooohrrrdo....",
+      "....olnnorrrrrorrndo....",
+      "....olnorwrrrrrorndo....",
+      "....olnorrrrrrronndo....",
+      "....olnokkkokkkonndo....",
+      "....olnowwkkkwwonndo....",
+      "....olnowwwwwwwonndo....",
+      "....olnnowwwwwonnndo....",
+      "....olnnnooooonnnndo....",
+      "....olnnnhrrrnnnnndo....",
+      "....olnnnhrrrnnnnndo....",
+      "....olnnhrrrnnnnnndo....",
+      "....olnnhrrrnnnnnndo....",
+      "....oldddddddddddddo....",
+      ".....oooooooooooooo.....",
+      "........................",
+      "........................",
+    },
+  },
 }
 
 local function build(art)

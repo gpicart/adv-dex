@@ -85,11 +85,12 @@ function Paint.new(Font, Pokemon, plain)
     silhouette(false)
   end
 
-  function self.picture(species, x, y, unseen)
+  -- `light` under 1 darkens it.
+  function self.picture(species, x, y, unseen, light)
     local pic = Pokemon.frontPic(species, nil, false, 0x8000, "overworld")
     if not (pic and pic.image) then return end
     silhouette(unseen)
-    color(Paint.WHITE)
+    if light then love.graphics.setColor(light, light, light, 1) else color(Paint.WHITE) end
     local quad = pic.quad or love.graphics.newQuad(0, 0, 64, 64, pic.image:getDimensions())
     love.graphics.draw(pic.image, quad, x, y)
     silhouette(false)

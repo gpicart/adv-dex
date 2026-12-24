@@ -18,7 +18,7 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV | OFF / ON | ON |
 | DEXNAV CALL | OFF / ON | ON |
 | DEXNAV CHAIN | OFF / ON | ON |
-| DEX STYLE | GAME / DEVICE / NOTEBOOK (once won) | DEVICE |
+| DEX STYLE | GAME / DEVICE / NOTEBOOK / DARK (the last two once won) | DEVICE |
 
 Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`, `dexStyle`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
 
@@ -124,7 +124,7 @@ Other mods get a species' rows from `exports.where(species)`.
 
 ### Other models
 
-The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live; use it again to go back. Everything works the same, and DEX STYLE has it from then on. If your bag was full, or your save already had the badges, the professor has it in the lab, and the Pokedex says so when you open it.
+The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live; use it again to go back. The leader of your eighth badge gives you the **DARK CASE**: a dark Pokedex in the colours of each Pokemon's types, with its picture twice the size; there, A on INFO shows and hides the game's text. Everything else works the same, and DEX STYLE has each one from then on. If your bag was full, or your save already had the badges, the professor has them in the lab, and the Pokedex says so when you open it.
 
 ## DexNav
 

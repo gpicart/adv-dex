@@ -76,14 +76,15 @@ function Facts.stats(env, species)
     eggs = Facts.eggGroups(meta.eggGroup1, meta.eggGroup2) }
 end
 
--- The MOVES tab: { level, name, type, power } by level; no power, nil.
+-- The MOVES tab: { level, name, type, power, accuracy } by level; nil for
+-- one with no power, or that never misses.
 function Facts.moves(env, species)
   local out = {}
   for i, row in ipairs(env.Pokemon.learnset(species)) do
     local id = row.move or row[2]
     local move = env.Pokemon.battleMove(id)
     out[i] = { level = row.level or row[1], name = env.Pokemon.moveName(id), type = move.type,
-      power = move.power > 1 and move.power or nil }
+      power = move.power > 1 and move.power or nil, accuracy = move.accuracy > 0 and move.accuracy or nil }
   end
   return out
 end

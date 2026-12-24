@@ -11,7 +11,11 @@ Models.OWNER = "adv_dex:models"
 -- 710 and its TMs from 751.
 Models.ROWS = {
   { style = "notebook", item = "FIELD_NOTEBOOK", number = 900, name = "NOTEBOOK", badges = 4,
-    description = "A notebook for\nthe POKéDEX. Use\nit to swap looks." },
+    description = "A notebook for\nthe POKéDEX. Use\nit to swap looks.",
+    used = "The POKéDEX now looks like the\nNOTEBOOK!" },
+  { style = "dark", item = "DARK_CASE", number = 901, name = "DARK CASE", badges = 8,
+    description = "A dark case for\nthe POKéDEX. Use\nit to swap looks.",
+    used = "The POKéDEX is now in its\nDARK CASE!" },
 }
 
 Models.EFFECT = "ADV_DEX_MODEL"
@@ -45,7 +49,7 @@ function Models.use(style, number)
     return "kept", { "The POKéDEX has its own look again." }
   end
   style(row.style)
-  return "kept", { "The POKéDEX now looks like the\n" .. row.name .. "!" }
+  return "kept", { row.used }
 end
 
 -- The key items, in `content` (mod.content).  Returns the ids refused.
