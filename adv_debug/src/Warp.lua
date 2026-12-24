@@ -2,6 +2,7 @@
 -- way there (src/Landing.lua says where on the map).
 local MODULE = ...
 local List = require(MODULE:gsub("Warp$", "List"))
+local Names = require(MODULE:gsub("Warp$", "Names"))
 local Places = require(MODULE:gsub("Warp$", "Places"))
 local Landing = require(MODULE:gsub("Warp$", "Landing"))
 
@@ -63,7 +64,7 @@ end
 function Warp.install(menu, env)
   local state = { tab = 1 }
   menu:add({ order = Warp.ORDER, label = "Warp to map",
-    value = function() return Places.title(env.here()) end,
+    value = function() return Names.title(env.here()) end,
     action = function() open(menu, env, state) end })
 end
 

@@ -4,17 +4,22 @@
 --
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
-local MODULES = { "Backup", "Heal", "Menu", "Switches", "Warp", "World" }
+local MODULES = { "Backup", "Catalog", "Heal", "Items", "Menu", "Party", "Switches", "Warp", "World" }
 
 local ENGINE = {
   Audio = "core.game3.audio",
+  Bag = "core.game3.bag",
   Collision = "core.game3.collision",
   Encounters = "core.game3.encounters",
   Field = "core.game3.field",
+  ItemsData = "core.game3.items_data",
+  Mail = "core.game3.mail",
   Map = "core.game3.map",
   Mapsec = "ui.game3.rse.mapsec",
+  MoveLearn = "core.game3.move_learn",
   Party = "core.game3.party",
   Player = "core.game3.player",
+  Pokemon = "core.game3.pokemon",
   Profile = "core.game3.profile",
   Runtime = "core.game3.runtime",
   SaveData = "core.SaveData",
@@ -22,8 +27,10 @@ local ENGINE = {
   Sounds = "core.game3.se_ids",
   Stack = "ui.game3.stack",
   StartMenu = "ui.game3.start_menu",
+  SummaryData = "core.game3.summary_data",
   Tiles = "core.CollPermissions",
   TrainerSight = "core.game3.trainer_sight",
+  Types = "core.game3.battle.types",
   Warp = "core.game3.warp",
 }
 
@@ -33,12 +40,13 @@ local function load(names, prefix)
   return out
 end
 
-local function newMenu(m, parts)
+local function newMenu(m, parts, world)
   return m.Menu.new({
     open = function(layer, screen) parts.Stack.push(layer, screen, { hideBelow = true, fullscreen = true }) end,
     close = parts.Stack.pop,
     leave = function() parts.StartMenu.close(true) end,
     sound = function(name) parts.Audio.playSe(parts.Sounds.resolve(name)) end,
+    touch = world.touch, tabKey = world.tabKey,
   })
 end
 
@@ -51,12 +59,16 @@ end
 return function(mod)
   local m = load(MODULES, mod.path:gsub("[/\\]", ".") .. ".src.")
   local parts = load(ENGINE, "src.")
-  local menu, world = newMenu(m, parts), m.World.new(parts)
+  local world = m.World.new(parts)
   world.touch = newTouch(mod, m, parts)
+  local menu, catalog = newMenu(m, parts, world), m.Catalog.new(parts)
   m.Warp.install(menu, world)
+  local party = m.Party.install(menu, parts, catalog)
+  m.Items.install(menu, parts, catalog)
   local switches = m.Switches.install(menu, parts)
   m.Heal.install(menu, parts, world.touch)
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
-  mod.exports.menu, mod.exports.world, mod.exports.switches = menu, world, switches
+  local exports = mod.exports
+  exports.menu, exports.world, exports.switches, exports.party = menu, world, switches, party
 end
