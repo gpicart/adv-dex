@@ -15,7 +15,8 @@
 --     (src/NationalDex.lua);
 --   * the evolution items at the department store (src/EvoShop.lua);
 --   * the legendaries (src/legends/): on the map (src/Legends.lua,
---     src/LegendArt.lua), and the event islands' tickets (src/Tickets.lua).
+--     src/LegendArt.lua), the event islands' tickets (src/Tickets.lua), and
+--     Kanto's three beasts, one after the other (src/Beasts.lua).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
@@ -23,7 +24,7 @@
 local MODULES = {
   "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
   "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
-  "legends.Hoenn", "LegendArt", "Legends", "Tickets",
+  "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -103,15 +104,19 @@ local function installShiny(app)
   if parts then app.m.Shiny.install(parts, function() return app.option("shinyOdds") end) end
 end
 
--- What the legendaries' steps ask the engine for (src/Legends.lua and
--- src/Tickets.lua say what each entry is).
+-- What the legendaries' steps ask the engine for (src/Legends.lua,
+-- src/Tickets.lua and src/Beasts.lua say what each entry is).
 local function legendsEnv(app, parts)
   local Space, Flags, Profile = parts.Space, parts.Flags, parts.Profile
   local env = { Objects = parts.Objects, save = app.mod.save }
-  local PREFIX = { emerald = "EM_", ruby = "RU_", sapphire = "SA_" }
+  local PREFIX = { emerald = "EM_", ruby = "RU_", sapphire = "SA_", firered = "FR_", leafgreen = "FR_" }
   local function idOf(name) return parts.Pokemon.speciesFromName(name) end
   function env.bundle() return Space.bundle end
-  function env.mapId(name) return (PREFIX[Profile.active().id] or "") .. name end
+  -- One Island's maps have a prefix of their own.
+  function env.mapId(name)
+    return name:find("^SEVII_") and name or (PREFIX[Profile.active().id] or "") .. name
+  end
+  function env.session() return parts.Runtime.getSession() end
   env.species, env.graphicsId = idOf, app.m.LegendArt.graphicsId
   function env.flagId(flag) return tonumber(flag) or Flags.active().IDS[flag] end
   function env.getFlag(id) return Flags.getFlag(Space.getStore(), nil, id) end
@@ -119,13 +124,14 @@ local function legendsEnv(app, parts)
   function env.caught(name) return parts.Dex.isCaught(parts.Runtime.getSession().dex, idOf(name)) end
   function env.toText(ascii) return parts.TextIR.fromAscii(ascii) end
   function env.state()
-    return { game = Profile.active().id, wild = app.option("wild"),
+    return { game = Profile.active().id, family = Profile.active().family, wild = app.option("wild"),
       badges = Flags.countBadges(Space.getStore()), league = env.getFlag(env.flagId("FLAG_SYS_GAME_CLEAR")) }
   end
   return env
 end
 
--- The legendaries on the map and the event islands' tickets.
+-- The legendaries on the map, the event islands' tickets and the beasts.
+-- A region's maps are not in the other's games, so both can be installed.
 local function installLegends(app)
   local parts = engineParts({
     Dex = "core.game3.dex",
@@ -134,18 +140,23 @@ local function installLegends(app)
     OwSprites = "core.game3.ow_sprites",
     Pokemon = "core.game3.pokemon",
     Profile = "core.game3.profile",
+    Roamer = "core.game3.roamer",
     Runtime = "core.game3.runtime",
     Space = "core.game3.scripting.space",
     TextIR = "core.game3.scripting.text_ir",
   })
   if not parts then return end
-  local m, env, Hoenn = app.m, legendsEnv(app, parts), app.m["legends.Hoenn"]
+  local m, env, events = app.m, legendsEnv(app, parts), app.mod.events
+  local Hoenn, Kanto = m["legends.Hoenn"], m["legends.Kanto"]
   m.LegendArt.install(parts, function() return love and love.timer and love.timer.getTime() or 0 end)
-  m.Legends.install(env, app.mod.events, Hoenn.SPOTS)
-  m.Tickets.install(env, app.mod.events, Hoenn)
+  for _, region in ipairs({ Hoenn, Kanto }) do
+    m.Legends.install(env, events, region.SPOTS)
+    m.Tickets.install(env, events, region)
+  end
+  m.Beasts.install(env, events, parts.Roamer)
   function app.legends()
-    local ours = parts.Profile.active().family == "rse"
-    return ours and m.Legends.spots(Hoenn.SPOTS, env.state()) or {}, env.mapId
+    local region = parts.Profile.active().family == "rse" and Hoenn or Kanto
+    return m.Legends.spots(region.SPOTS, env.state()), env.mapId
   end
 end
 
@@ -167,7 +178,7 @@ local function installWild(app)
   local function enabled() return mode() ~= "game" end
   app.atlas = app.m.Wild.install(app.m, parts, mode)
   app.m.DexAreas.installHoenn(parts, app.atlas, enabled, app.legends)
-  app.m.DexAreas.installKanto(parts, app.atlas, enabled)
+  app.m.DexAreas.installKanto(parts, app.atlas, enabled, app.legends)
 end
 
 -- The National Pokedex from the start, with WILD on NATIONAL.

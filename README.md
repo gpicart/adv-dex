@@ -37,13 +37,15 @@ With WILD on REGION, one save meets what every version of its region has: Ruby, 
 - Ruby and Sapphire's Safari Zone also has the Pokemon of the areas Emerald opened there.
 - The Pokedex's AREA page shows the guests' places too.
 
-NATIONAL adds the species of the other regions to the same quarter of the encounters, by habitat and level, from the first route on. One save reaches the 386 in Hoenn, and 370 in Kanto, where the legendaries are not in yet. The other regions' starters and fossils are rare, on maps of the second to the sixth badge, and in Kanto Johto's and Hoenn's species no longer wait for the Sevii Islands. The Pokedex is the National one from the start, and FireRed and LeafGreen no longer stop evolutions into species over 151. The game's own National Dex flag is not touched, so the story goes as always.
+NATIONAL adds the species of the other regions to the same quarter of the encounters, by habitat and level, from the first route on. One save reaches the 386 in the five games, with the legendaries below. The other regions' starters and fossils are rare, on maps of the second to the sixth badge, and in Kanto Johto's and Hoenn's species no longer wait for the Sevii Islands. The Pokedex is the National one from the start, and FireRed and LeafGreen no longer stop evolutions into species over 151. The game's own National Dex flag is not touched, so the story goes as always.
 
 GAME leaves the game's tables alone, and a change of the option counts from the next encounter. Other mods get every map's tables with the guests from `exports.guests()`: `["group:number"] = {land = slots, water = slots, rocks = slots, fishing = slots}`.
 
 ## Legendaries
 
-In Ruby, Sapphire and Emerald, with WILD on REGION or NATIONAL. Only a catch takes one away: faint it, run or lose, and it is still there. The ones the game already has stay where they were.
+With WILD on REGION or NATIONAL. Only a catch takes one away: faint it, run or lose, and it is still there. The ones the game already has stay where they were.
+
+### Ruby, Sapphire and Emerald
 
 After the League a sailor in Lilycove's harbour hands over the ferry's event tickets, one each time you talk to him:
 
@@ -73,7 +75,27 @@ The rest stand on the map:
 | Lugia | 70 | Shoal Cave, inner room (low tide) | Ruby, Sapphire | NATIONAL | League |
 | Ho-Oh | 70 | Mt. Pyre, the summit | Ruby, Sapphire | NATIONAL | League |
 
-The Pokedex's AREA page shows these spots. A change of WILD counts from the next map.
+### FireRed and LeafGreen
+
+After the League, with WILD on NATIONAL, a sailor on Vermilion's pier hands over the Mystic Ticket (Navel Rock: Lugia and Ho-Oh) and the Aurora Ticket (Birth Island: Deoxys). The ferry also asks for the Rainbow Pass, as it does for the islands from Four on.
+
+| Pokemon | Level | Where | WILD | From |
+| --- | --- | --- | --- | --- |
+| Mew | 30 | Pokemon Mansion B1F | REGION, NATIONAL | League |
+| Regirock | 45 | Rock Tunnel B1F | NATIONAL | 8 badges |
+| Regice | 45 | Seafoam Islands B3F | NATIONAL | 8 badges |
+| Registeel | 45 | Power Plant | NATIONAL | 8 badges |
+| Latias | 45 | One Island, Treasure Beach | NATIONAL | 8 badges |
+| Latios | 45 | Two Island, Cape Brink | NATIONAL | 8 badges |
+| Celebi | 30 | Viridian Forest | NATIONAL | League |
+| Jirachi | 30 | Mt. Moon B2F | NATIONAL | League |
+| Groudon | 45 | Mt. Ember, the Ruby's room | NATIONAL | League |
+| Kyogre | 45 | Dotted Hole, the Sapphire's room | NATIONAL | League |
+| Rayquaza | 70 | Seven Island, Sevault Canyon | NATIONAL | League |
+
+Raikou, Entei and Suicune roam one after the other, on REGION and NATIONAL: the game lets loose the one that goes with your starter, and when you catch it the next comes out. One that fainted roams again.
+
+The Pokedex's AREA page shows the spots of the tables. A change of WILD counts from the next map.
 
 ## Trade evolutions
 

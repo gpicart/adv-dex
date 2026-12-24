@@ -6,6 +6,8 @@ local Legends = require("adv_dex.src.Legends")
 local LegendArt = require("adv_dex.src.LegendArt")
 local Tickets = require("adv_dex.src.Tickets")
 local Hoenn = require("adv_dex.src.legends.Hoenn")
+local Kanto = require("adv_dex.src.legends.Kanto")
+local Beasts = require("adv_dex.src.Beasts")
 local Kit = require("adv_dex.tests.kit")
 local t = Kit.new()
 local check = t.check
@@ -48,14 +50,18 @@ local function emit(name, event) for _, fn in ipairs(handlers[name] or {}) do fn
 local function standing(map) return #(Objects.runtimeByMap["EM_" .. map] or {}) end
 
 -- Who stands where, and when.
-local names, cells = {}, {}
-for _, spot in ipairs(Hoenn.SPOTS) do
-  check(not names[spot.name], spot.name .. " has one spot")
-  names[spot.name] = true
-  local cell = spot.map .. spot.x .. "," .. spot.y
-  check(not cells[cell] or spot.only ~= nil, spot.name .. " has its cell to itself")
-  cells[cell] = true
+local function eachHasItsOwn(region)
+  local names, cells = {}, {}
+  for _, spot in ipairs(region.SPOTS) do
+    check(not names[spot.name], spot.name .. " has one spot")
+    names[spot.name] = true
+    local cell = spot.map .. spot.x .. "," .. spot.y
+    check(not cells[cell] or spot.only ~= nil, spot.name .. " has its cell to itself")
+    cells[cell] = true
+  end
 end
+eachHasItsOwn(Hoenn)
+eachHasItsOwn(Kanto)
 Legends.install(env, events, Hoenn.SPOTS)
 Tickets.install(env, events, Hoenn)
 emit("map.entered")
@@ -115,6 +121,14 @@ for name, text in pairs(bundle.text) do
   for line in (text .. "\\n"):gmatch("(.-)\\[nlp]") do check(#line <= 36, name .. ": a line fits: " .. line) end
 end
 
+local _, kantoTexts = Tickets.build(Kanto.TICKETS.firered, env.flagId, Kanto.AFTER)
+for name, text in pairs(kantoTexts) do
+  for line in (text .. "\\n"):gmatch("(.-)\\[nlp]") do
+    check(#line <= 36, "Kanto, " .. name .. ": a line fits: " .. line)
+  end
+end
+check(kantoTexts[Tickets.OWNER .. ":ticket1"]:find("RAINBOW PASS", 1, true), "Kanto's ferry asks for the pass")
+
 -- The islands' own come back unless caught.
 flags.FLAG_DEFEATED_MEW = true
 emit("map.entered")
@@ -130,6 +144,37 @@ check(flags[206], "Ruby: not once caught")
 state.game, state.wild = "emerald", "game"
 emit("map.entered")
 check(standing("VICTORY_ROAD_B2F") == 0 and standing("LILYCOVE_CITY_HARBOR") == 0, "GAME: none")
+
+-- Kanto's beasts, one after the other.
+local BEASTS, had, begun = { ENTEI = 244, RAIKOU = 243, SUICUNE = 245 }, {}, {}
+local session, world = {}, { family = "frlg", wild = "region" }
+local Roamer = { init = function(s, starter)
+  begun[#begun + 1] = starter
+  s.roamer = { active = true, species = ({ [0] = 244, 243, 245 })[starter] }
+end }
+Beasts.install({
+  state = function() return world end, session = function() return session end,
+  species = function(name) return BEASTS[name] end, caught = function(name) return had[name] == true end,
+}, events, Roamer)
+local function roams()
+  emit("map.entered")
+  return session.roamer and session.roamer.active and session.roamer.species
+end
+check(not roams(), "none before the story lets the first one loose")
+session.roamer = { active = true, species = 243 }
+check(roams() == 243 and #begun == 0, "the first one is the game's")
+session.roamer.active = false
+check(roams() == 243, "fainted, it roams again")
+session.roamer.active, had.RAIKOU = false, true
+check(roams() == 244, "caught, the next")
+session.roamer.active, had.ENTEI = false, true
+check(roams() == 245, "and the last")
+session.roamer.active, had.SUICUNE = false, true
+check(not roams(), "the three caught: no more")
+had.SUICUNE, world.wild = nil, "game"
+check(not roams(), "GAME: only the game's")
+world.wild, world.family = "region", "rse"
+check(not roams(), "Hoenn's roamer is left alone")
 
 -- Their look.
 local now, asked = 0, {}

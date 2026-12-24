@@ -64,12 +64,12 @@ adv_challenge is getting a REGIONAL/NATIONAL row for trainers' teams. That is wh
 
 ## Legendaries
 
-After the League, except the birds and the beasts in Hoenn: with eight badges, at level 45, so they can join the team for it (gpicart, 2026-12-24).
+After the League, except the birds and the beasts in Hoenn and the Regis, Latias and Latios in Kanto: with eight badges, at level 45, so they can join the team for it (gpicart, 2026-12-24).
 
 - Someone in the harbour city hands over the event tickets, one by one. Emerald: Southern Island, Navel Rock, Birth Island, Faraway Island. FireRed/LeafGreen: Navel Rock, Birth Island. Ruby/Sapphire: Southern Island.
 - Those with no island in that game get a fixed spot on the map. Only a catch removes one; fainted or fled, it comes back.
 - The roaming ones not chosen: Hoenn's Latias or Latios is on Southern Island, by the Eon Ticket; Kanto's two beasts come out after the first one is caught.
-- Hoenn's spots are in src/legends/Hoenn.lua, the people and scripts in src/Legends.lua and src/Tickets.lua.
+- The spots are in src/legends/, the people and scripts in src/Legends.lua and src/Tickets.lua, Kanto's beasts in src/Beasts.lua.
 - The list of spots, with a picture of each, goes to gpicart before coding.
 
 ## Shiny

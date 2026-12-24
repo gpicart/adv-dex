@@ -1,14 +1,23 @@
 -- Driver: the legendaries and the event islands' tickets in the real game
 -- (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire tools/driver.sh adv_dex/tests/drivers/legends.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/legends.lua
 --
 -- Prints PASS/FAIL lines, writes a screenshot of each spot to SHOT_DIR and
 -- quits with the number of failures as the exit code.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
-local PREFIX = ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION]
-local EMERALD = VERSION == "emerald"
+local PREFIX = ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION] or "FR_"
+local EMERALD, KANTO = VERSION == "emerald", PREFIX == "FR_"
+-- `early`: one with the eight badges on NATIONAL; `late`: the map of one that
+-- waits for the League; `harbor`: the sailor's map and where to stand.
+local PLACES = KANTO and {
+  early = { name = "Latios", map = "TWO_ISLAND_CAPE_BRINK", x = 8, y = 15 }, late = "POKEMON_MANSION_B1F",
+  harbor = { map = "VERMILION_CITY", x = 22, y = 29 }, away = "PALLET_TOWN",
+} or {
+  early = { name = "Raikou", map = "ROUTE118", x = 52, y = 11 }, late = "MOSSDEEP_CITY",
+  harbor = { map = "LILYCOVE_CITY_HARBOR", x = 13, y = 12 }, away = "PETALBURG_CITY",
+}
 local OWNER, SAILOR = "adv_dex:legends", "adv_dex:tickets"
 
 return function(game)
@@ -48,37 +57,40 @@ return function(game)
   local function flag(name) return tonumber(name) or Flags.active(session).IDS[name] end
   local function getFlag(name) return Flags.getFlag(Space.getStore(), nil, flag(name)) end
   local function setFlag(name, on) Flags.setFlag(Space.getStore(), nil, flag(name), on ~= false) end
+  local function mapId(name) return name:find("^SEVII_") and name or PREFIX .. name end
   local function goTo(name, x, y, facing)
-    Warp.request(Runtime._mod, game, PREFIX .. name, x, y, facing, {})
-    local there = untilTrue(function() return Objects._mapId == PREFIX .. name and not Warp.isBusy() end)
+    Warp.request(Runtime._mod, game, mapId(name), x, y, facing, {})
+    local there = untilTrue(function() return Objects._mapId == mapId(name) and not Warp.isBusy() end)
     U.wait(300)
     require("src.core.game3.field_view").flashLevel = 0
     return there
   end
   -- Off the map and on again, for the changes that count on entering.
   local function reenter(name, x, y, facing)
-    goTo("LILYCOVE_CITY_MART" == name and "ROUTE118" or "PETALBURG_CITY", 10, 12, "down")
+    goTo(PLACES.away, 10, 12, "down")
     return goTo(name, x, y, facing)
   end
   local function ours(name, owner)
-    for _, def in ipairs(Objects.runtimeByMap[PREFIX .. name] or {}) do
+    for _, def in ipairs(Objects.runtimeByMap[mapId(name)] or {}) do
       if def.owner == owner then return def end
     end
   end
   local function talking() return Space.vm and Space.vm._scriptKey ~= nil end
 
   local function before()
-    check(#exports.legends() == (EMERALD and 1 or 3), "REGION: " .. #exports.legends() .. " spots")
-    goTo("ROUTE118", 52, 11, "up")
-    check(not ours("ROUTE118", OWNER), "no badges: no Raikou")
+    local early = PLACES.early
+    local function enter() return reenter(early.map, early.x, early.y, "up") end
+    check(#exports.legends() == ((EMERALD or KANTO) and 1 or 3), "REGION: " .. #exports.legends() .. " spots")
+    enter()
+    check(not ours(early.map, OWNER), "no badges: no " .. early.name)
     for i = 1, 8 do setFlag(("FLAG_BADGE%02d_GET"):format(i)) end
-    reenter("ROUTE118", 52, 11, "up")
-    check(not ours("ROUTE118", OWNER), "eight badges on REGION: no Raikou")
+    enter()
+    check(not ours(early.map, OWNER), "eight badges on REGION: no " .. early.name)
     exports.setOption("wild", "national")
-    reenter("ROUTE118", 52, 11, "up")
-    check(ours("ROUTE118", OWNER) ~= nil, "eight badges on NATIONAL: Raikou")
-    check(not ours("MOSSDEEP_CITY", OWNER), "before the League: no Jirachi")
-    check(not ours("LILYCOVE_CITY_HARBOR", SAILOR), "before the League: no sailor")
+    enter()
+    check(ours(early.map, OWNER) ~= nil, "eight badges on NATIONAL: " .. early.name)
+    check(not ours(PLACES.late, OWNER), "before the League: nobody in " .. PLACES.late)
+    check(not ours(PLACES.harbor.map, SAILOR), "before the League: no sailor")
     setFlag("FLAG_SYS_GAME_CLEAR")
   end
 
@@ -111,7 +123,8 @@ return function(game)
   local TICKETS = EMERALD and {
     { 275, "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND" }, { 371, "FLAG_ENABLE_SHIP_BIRTH_ISLAND" },
     { 370, "FLAG_ENABLE_SHIP_NAVEL_ROCK" }, { 376, "FLAG_ENABLE_SHIP_FARAWAY_ISLAND" },
-  } or { { 275, "FLAG_SYS_HAS_EON_TICKET" } }
+  } or KANTO and { { 370, "FLAG_ENABLE_SHIP_NAVEL_ROCK" }, { 371, "FLAG_ENABLE_SHIP_BIRTH_ISLAND" } }
+    or { { 275, "FLAG_SYS_HAS_EON_TICKET" } }
 
   local function talk()
     U.tap(game, "a")
@@ -125,8 +138,10 @@ return function(game)
   end
 
   local function tickets()
-    goTo("LILYCOVE_CITY_HARBOR", 13, 12, "up")
-    check(ours("LILYCOVE_CITY_HARBOR", SAILOR) ~= nil, "after the League: the sailor")
+    goTo(PLACES.harbor.map, PLACES.harbor.x, PLACES.harbor.y, "up")
+    check(ours(PLACES.harbor.map, SAILOR) ~= nil, "after the League: the sailor")
+    local Collision = require("src.core.game3.collision")
+    check(not Collision.isWater(PLACES.harbor.x, PLACES.harbor.y - 1), "on dry land")
     shot("sailor")
     for _, row in ipairs(TICKETS) do
       check(not Bag.has(session.bag, row[1], 1), "no ticket " .. row[1] .. " yet")
@@ -140,10 +155,45 @@ return function(game)
   end
 
   local function islands()
-    local gone = EMERALD and "FLAG_DEFEATED_LUGIA" or 206
+    local gone = EMERALD and "FLAG_DEFEATED_LUGIA" or KANTO and "FLAG_LUGIA_FLEW_AWAY" or 206
     setFlag(gone)
-    reenter("LILYCOVE_CITY_HARBOR", 13, 12, "up")
+    reenter(PLACES.harbor.map, PLACES.harbor.x, PLACES.harbor.y, "up")
     check(not getFlag(gone), "an island's Pokemon that was not caught is back")
+  end
+
+  -- Kanto's beasts roam one after the other.
+  local function beasts()
+    local Roamer, Dex = require("src.core.game3.roamer"), require("src.core.game3.dex")
+    local function roaming() return session.roamer and session.roamer.active and session.roamer.species end
+    local function enter() return reenter(PLACES.harbor.map, PLACES.harbor.x, PLACES.harbor.y, "up") end
+    local function fightIt(result)
+      Bridge.startWild(Runtime._mod, game, Roamer.instance(session), {})
+      check(untilTrue(function() return Battle.isActive() end), "a battle with the roaming one")
+      Bridge.finishPending(result)
+      untilTrue(function() return not Battle.isActive() end)
+      U.wait(60)
+    end
+    check(not roaming(), "none roams before the story's")
+    Roamer.init(session, 1)
+    for _, name in ipairs({ "RAIKOU", "ENTEI", "SUICUNE" }) do
+      local species = Pokemon.speciesFromName(name)
+      check(roaming() == species, name .. " roams")
+      fightIt("win")
+      enter()
+      check(roaming() == species, name .. " roams again after fainting")
+      fightIt("catch")
+      Dex.setCaught(session.dex, species)
+      enter()
+    end
+    check(not roaming(), "the three caught: none roams")
+  end
+
+  local function areaKanto()
+    local areas = require("src.core.game3.pokedex_data").getWildAreasForSpecies
+    for _, spot in ipairs(exports.legends()) do
+      local found = areas(Pokemon.speciesFromName(spot.name))
+      check(#found == 1, ("AREA: %s's place (%s)"):format(spot.name, table.concat(found, " ")))
+    end
   end
 
   local function area()
@@ -165,7 +215,7 @@ return function(game)
     before()
     tickets()
     islands()
-    area()
+    if KANTO then beasts() areaKanto() else area() end
     for _, spot in ipairs(exports.legends()) do visit(spot) end
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
