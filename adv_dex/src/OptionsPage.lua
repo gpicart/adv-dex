@@ -48,15 +48,15 @@ function OptionsPage.install(Rows, Settings)
 end
 
 -- The rows, appended to the list the hook is given.  `store` is the mod's
--- save bucket (mod.save).
-function OptionsPage.append(rows, Settings, store)
+-- save bucket (mod.save), `allowed` as in Settings.step.
+function OptionsPage.append(rows, Settings, store, allowed)
   for _, row in ipairs(Settings.ROWS) do
     local key = row.key
     rows[#rows + 1] = {
       id = OptionsPage.rowId(key),
       label = row.label,
       value = function() return Settings.label(store, key) end,
-      step = function(_, dir) return Settings.step(store, key, dir) end,
+      step = function(_, dir) return Settings.step(store, key, dir, allowed) end,
     }
   end
   return rows

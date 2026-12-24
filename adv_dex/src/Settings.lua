@@ -36,7 +36,7 @@ Settings.ROWS = {
   { key = "dexnavCall", label = "DEXNAV CALL", default = "on", values = OFF_ON },
   { key = "dexnavChain", label = "DEXNAV CHAIN", default = "on", values = OFF_ON },
   { key = "dexStyle", label = "DEX STYLE", default = "device",
-    values = { { "game", "GAME" }, { "device", "DEVICE" } } },
+    values = { { "game", "GAME" }, { "device", "DEVICE" }, { "notebook", "NOTEBOOK" } } },
 }
 
 -- The save bucket's keys are prefixed, so later parts of the mod can keep
@@ -77,12 +77,15 @@ function Settings.label(store, key)
 end
 
 -- LEFT (dir -1) and RIGHT (dir 1) on a row: the values go round.
-function Settings.step(store, key, dir)
+-- `allowed(key, value)`, when given, says which ones the save has.
+function Settings.step(store, key, dir, allowed)
   local row = byKey[key]
   local n = #row.values
   local i = indexOf(row, Settings.get(store, key))
-  local nextIndex = ((i - 1 + ((dir and dir < 0) and -1 or 1)) % n) + 1
-  Settings.set(store, key, row.values[nextIndex][1])
+  repeat
+    i = (i - 1 + ((dir and dir < 0) and -1 or 1)) % n + 1
+  until not allowed or allowed(key, row.values[i][1])
+  Settings.set(store, key, row.values[i][1])
   return true
 end
 

@@ -3,8 +3,6 @@
 local Roster = {}
 Roster.__index = Roster
 
-Roster.PER_LINE, Roster.LINES = 8, 4
-
 -- The filters' rows, in the panel's order.  Each one's values are told by
 -- `values(roster)`; the first is no filter.
 local SHOW = { "ALL", "SEEN", "CAUGHT", "MISSING" }
@@ -16,9 +14,10 @@ Roster.FILTERS = {
 }
 
 -- env = { dexes = { { name, species = { ... } } ... }, state(species),
---         types(species), name(species), typeNames = { { id, name } ... } }
+--         types(species), name(species), typeNames = { { id, name } ... },
+--         columns, rows: how many are on the screen }
 function Roster.new(env)
-  local self = setmetatable({ env = env, at = 1, top = 0 }, Roster)
+  local self = setmetatable({ env = env, at = 1, top = 0, columns = env.columns, rows = env.rows }, Roster)
   self.values = { dex = {}, show = SHOW, type = { "ANY" }, letter = LETTERS }
   for i, dex in ipairs(env.dexes) do self.values.dex[i] = dex.name end
   for i, def in ipairs(env.typeNames) do self.values.type[i + 1] = def[2] end
@@ -69,12 +68,12 @@ end
 -- The cursor on place `at`, its line on the screen.
 function Roster:go(at)
   self.at = math.max(1, math.min(at, #self.list))
-  local line = math.floor((self.at - 1) / Roster.PER_LINE)
-  self.top = math.max(line - Roster.LINES + 1, math.min(self.top, line))
-  self.top = math.max(0, math.min(self.top, self:lines() - Roster.LINES))
+  local line = math.floor((self.at - 1) / self.columns)
+  self.top = math.max(line - self.rows + 1, math.min(self.top, line))
+  self.top = math.max(0, math.min(self.top, self:lines() - self.rows))
 end
 
-function Roster:lines() return math.ceil(#self.list / Roster.PER_LINE) end
+function Roster:lines() return math.ceil(#self.list / self.columns) end
 
 function Roster:find(species)
   for i, id in ipairs(self.list) do
@@ -92,7 +91,7 @@ function Roster:move(step)
   local to = before + step
   if math.abs(step) > 1 then
     -- A last line shorter than the column still gets the cursor.
-    local line = math.floor((before - 1) / Roster.PER_LINE)
+    local line = math.floor((before - 1) / self.columns)
     if to < 1 or (to > #self.list and line == self:lines() - 1) then return false end
   end
   self:go(to)

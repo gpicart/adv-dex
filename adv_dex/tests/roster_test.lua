@@ -22,7 +22,7 @@ local function new(all)
       all and { name = "NATIONAL", species = range(1, 100) } or nil },
     state = state, types = function(species) return { 1, species <= 60 and 2 or 1 } end,
     name = function(species) return species < 55 and "ABRA" or "MEW" end,
-    typeNames = { { 1, "FIGHT" }, { 2, "FLYING" } },
+    typeNames = { { 1, "FIGHT" }, { 2, "FLYING" } }, columns = 8, rows = 4,
   })
 end
 

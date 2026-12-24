@@ -5,6 +5,7 @@ package.path = "./?.lua;" .. package.path
 local Legends = require("adv_dex.src.Legends")
 local LegendArt = require("adv_dex.src.LegendArt")
 local Tickets = require("adv_dex.src.Tickets")
+local ScriptRows = require("adv_dex.src.ScriptRows")
 local Hoenn = require("adv_dex.src.legends.Hoenn")
 local Kanto = require("adv_dex.src.legends.Kanto")
 local Beasts = require("adv_dex.src.Beasts")
@@ -28,7 +29,7 @@ end
 local bundle = { events = { EM_LILYCOVE_CITY_HARBOR = {} }, scripts = {}, text = {} }
 for _, spot in ipairs(Hoenn.SPOTS) do bundle.events["EM_" .. spot.map] = {} end
 local env = {
-  Objects = Objects, save = Kit.bucket(),
+  Objects = Objects, save = Kit.bucket(), ScriptRows = ScriptRows,
   bundle = function() return bundle end,
   state = function() return state end,
   species = function(name) return #name end,
@@ -121,7 +122,7 @@ for name, text in pairs(bundle.text) do
   for line in (text .. "\\n"):gmatch("(.-)\\[nlp]") do check(#line <= 36, name .. ": a line fits: " .. line) end
 end
 
-local _, kantoTexts = Tickets.build(Kanto.TICKETS.firered, env.flagId, Kanto.AFTER)
+local _, kantoTexts = Tickets.build(ScriptRows, Kanto.TICKETS.firered, env.flagId, Kanto.AFTER)
 for name, text in pairs(kantoTexts) do
   for line in (text .. "\\n"):gmatch("(.-)\\[nlp]") do
     check(#line <= 36, "Kanto, " .. name .. ": a line fits: " .. line)

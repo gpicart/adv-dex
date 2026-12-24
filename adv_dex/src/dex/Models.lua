@@ -1,0 +1,202 @@
+-- The new Pokedex's other models are won: the gym leader who makes it a
+-- number of badges gives a key item for each, and using it changes DEX STYLE.
+-- The professor keeps the ones that did not fit in the bag, or that a save
+-- from before the mod had the badges for.
+local Models = {}
+
+Models.OWNER = "adv_dex:models"
+
+-- The numbers are fixed and the same in the five games: a save holds an item
+-- by its number, so a row never changes its own.  adv_moves has 700 to
+-- 710 and its TMs from 751.
+Models.ROWS = {
+  { style = "notebook", item = "FIELD_NOTEBOOK", number = 900, name = "NOTEBOOK", badges = 4,
+    description = "A notebook for\nthe POKéDEX. Use\nit to swap looks." },
+}
+
+Models.EFFECT = "ADV_DEX_MODEL"
+
+local PROFESSORS = {
+  rse = { map = "LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB", localId = 2, name = "BIRCH" },
+  frlg = { map = "OAKS_LAB", localId = 4, name = "OAK" },
+}
+Models.PROFESSORS = PROFESSORS
+
+local TEXT = {
+  leader = "That makes %d BADGES! You've earned\\nthis, too.",
+  professor = "%d BADGES already! There is something\\nI have been keeping for you.",
+  after = "Use it from your BAG and the POKéDEX\\nwill take its look. Use it again to\\lgo back.",
+  leaderFull = "Oh, your BAG is full. PROF. %s\\nwill keep it for you.",
+  professorFull = "Your BAG is full.\\nCome back when there's room.",
+}
+
+local function key(name) return Models.OWNER .. ":" .. name end
+
+local byNumber, byStyle = {}, {}
+for _, row in ipairs(Models.ROWS) do byNumber[row.number], byStyle[row.style] = row, row end
+
+-- What using one does: its look, or back to the device from it.
+--   style(value)   DEX STYLE's value, set first when `value` is given
+function Models.use(style, number)
+  local row = byNumber[number]
+  if not row then return "failed" end
+  if style() == row.style then
+    style("device")
+    return "kept", { "The POKéDEX has its own look again." }
+  end
+  style(row.style)
+  return "kept", { "The POKéDEX now looks like the\n" .. row.name .. "!" }
+end
+
+-- The key items, in `content` (mod.content).  Returns the ids refused.
+function Models.register(content, style)
+  local refused = {}
+  content.item_effects:register(Models.EFFECT, {
+    field = true, battle = false, use = function(ctx) return Models.use(style, ctx.item.id) end,
+  })
+  for _, row in ipairs(Models.ROWS) do
+    local ok, reason = content.items:register(row.item, { name = row.name, index = row.number, price = 0,
+      pocket = "KEY_ITEMS", effect = Models.EFFECT, description = row.description })
+    if not ok then refused[#refused + 1] = row.item .. " (" .. tostring(reason) .. ")" end
+  end
+  return refused
+end
+
+-- Whether the save has a style: those with no item, always.
+--   env.has(number)   in the bag now;   env.save   the mod's bucket.
+function Models.owns(env, style)
+  local row = byStyle[style]
+  return not row or env.save:get("model." .. style) == true or env.has(row.number)
+end
+
+-- Those that so many badges give and the save has not.
+function Models.due(env, badges)
+  local out = {}
+  for _, row in ipairs(Models.ROWS) do
+    if badges >= row.badges and not Models.owns(env, row.style) then out[#out + 1] = row end
+  end
+  return out
+end
+
+-- What the Pokedex tells when the professor has one, or nil.
+function Models.news(env)
+  local state = env.state()
+  if #Models.due(env, state.badges) == 0 then return nil end
+  return "PROF. " .. PROFESSORS[state.family].name .. " HAS A GIFT FOR YOU"
+end
+
+-- The scripts by key that give `rows`, one at a time, and the first one's.
+--   who = { name, start, stop, after }: "leader" or "professor", the rows
+--   around the talk, and the script to go on to with nothing to give.
+function Models.build(R, rows, who)
+  local scripts, first, full = {}, who.after, key(who.name .. "Full")
+  scripts[full] = R.append(R.say(full), who.stop)
+  for i = #rows, 1, -1 do
+    local row, name = rows[i], key(who.name .. "." .. rows[i].style)
+    local script = R.append(R.ifHas(row.number, first), who.start)
+    R.append(script, R.say(name))
+    R.append(script, R.give(row.number, full))
+    R.append(script, R.say(key("after")))
+    scripts[name], first = R.append(script, who.stop), name
+  end
+  return scripts, first
+end
+
+local function writeTexts(env, bundle)
+  local texts = { after = TEXT.after, professorFull = TEXT.professorFull,
+    leaderFull = TEXT.leaderFull:format(PROFESSORS[env.state().family].name) }
+  for _, row in ipairs(Models.ROWS) do
+    for _, who in ipairs({ "leader", "professor" }) do texts[who .. "." .. row.style] = TEXT[who]:format(row.badges) end
+  end
+  for name, text in pairs(texts) do bundle.text[key(name)] = env.toText(text) end
+end
+
+-- Where a script ends, past the jumps it always makes.
+local function lastOf(scripts, name)
+  for _ = 1, 8 do
+    local onward
+    for _, row in ipairs(scripts[name]) do
+      if row.op == "goto" then onward = row.target end
+    end
+    if not (onward and scripts[onward]) then return name end
+    name = onward
+  end
+  return name
+end
+
+local function sets(rows, flags)
+  for _, row in ipairs(rows) do
+    if row.op == "setflag" and flags[row.flag] then return true end
+  end
+  return false
+end
+
+-- Every leader calls key("leader") as their talk ends, after the badge and
+-- the TM.  Answers how many do.
+function Models.hookLeaders(scripts, flags)
+  local ends, count = {}, 0
+  for name, rows in pairs(scripts) do
+    if sets(rows, flags) then ends[lastOf(scripts, name)] = true end
+  end
+  for name in pairs(ends) do
+    local rows, at = {}, nil
+    for i, row in ipairs(scripts[name]) do
+      rows[i] = row
+      if row.op == "release" then at = i end
+    end
+    if at then
+      table.insert(rows, at, { op = "call", key("leader"), target = key("leader") })
+      scripts[name], count = rows, count + 1
+    end
+  end
+  return count
+end
+
+local function professorsTalk(env, bundle)
+  local professor = PROFESSORS[env.state().family]
+  local map = bundle.events and bundle.events[env.mapId(professor.map)]
+  for _, object in ipairs(map and map.objects or {}) do
+    if object.localId == professor.localId then return object.scriptKey end
+  end
+end
+
+-- Once for each time the game reads its scripts.
+local function prepare(env, bundle, talk)
+  if bundle.scripts[key("own")] then return end
+  bundle.scripts[key("own")] = bundle.scripts[talk]
+  bundle.scripts[key("return")] = { { op = "return" } }
+  local flags = {}
+  for i = 1, 8 do flags[env.flagId(("FLAG_BADGE%02d_GET"):format(i)) or 0] = true end
+  Models.hookLeaders(bundle.scripts, flags)
+  writeTexts(env, bundle)
+end
+
+-- What the leaders and the professor have to give now.  A leader's badge is
+-- counted before it is won: nobody else's talk gets there.
+function Models.refresh(R, env)
+  for _, row in ipairs(Models.ROWS) do
+    if env.has(row.number) then env.save:set("model." .. row.style, true) end
+  end
+  local bundle = env.bundle()
+  local talk = bundle and bundle.scripts and professorsTalk(env, bundle)
+  if not talk or not bundle.scripts[talk] then return end
+  prepare(env, bundle, talk)
+  local function put(name, badges, who)
+    local scripts, first = Models.build(R, Models.due(env, badges), who)
+    for id, rows in pairs(scripts) do bundle.scripts[id] = rows end
+    bundle.scripts[name] = first == who.after and bundle.scripts[first] or R.jump(first)
+  end
+  local badges = env.state().badges
+  put(key("leader"), badges + 1, { name = "leader", start = {}, stop = { { op = "return" } }, after = key("return") })
+  put(talk, badges, { name = "professor", start = { { op = "lock" }, { op = "faceplayer" } }, stop = R.finish(),
+    after = key("own") })
+end
+
+-- env = Legends' and { has(number) }
+function Models.install(R, env, events)
+  local function refresh() Models.refresh(R, env) end
+  events:on("map.entered", refresh)
+  events:on("map.reloaded", refresh)
+end
+
+return Models

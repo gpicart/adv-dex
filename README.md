@@ -18,7 +18,7 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV | OFF / ON | ON |
 | DEXNAV CALL | OFF / ON | ON |
 | DEXNAV CHAIN | OFF / ON | ON |
-| DEX STYLE | GAME / DEVICE | DEVICE |
+| DEX STYLE | GAME / DEVICE / NOTEBOOK (once won) | DEVICE |
 
 Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`, `dexStyle`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
 
@@ -117,6 +117,10 @@ It opens closed, with its list on the cover: 32 miniatures at a time, the ones y
 | MOVES | What it learns by level, with type and power |
 
 - Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), B goes back to the cover and SELECT opens the game's own entry, with its AREA, CRY and SIZE.
+
+### Other models
+
+The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live; use it again to go back. Everything works the same, and DEX STYLE has it from then on. If your bag was full, or your save already had the badges, the professor has it in the lab, and the Pokedex says so when you open it.
 - What WILD put in the game is in orange. A place with several floors is one row, with its best floor's share.
 - INFO, STATS and MOVES wait until you catch it; WHERE and EVO help from the moment you see it.
 

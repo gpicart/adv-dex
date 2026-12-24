@@ -15,3 +15,4 @@
 - DEXNAV CHAIN: beating or catching the same species on one map makes the next one better: one IV of 31 from 5, two from 10, three and an egg move from 20, and one more shiny roll every 10.
 - DEX STYLE on DEVICE: a new Pokedex. It opens closed, with 32 miniatures on its cover and filters on START, and swipes to an entry with five tabs (INFO, WHERE, STATS, EVO, MOVES). WHERE says how to get each Pokemon in this save, wild or not. SELECT opens the game's own.
 - Beside Advance Challenge, its WILD SCALING also raises WILD's guests, and a chain's egg move is kept on a raised Pokemon.
+- NOTEBOOK: the gym leader of your fourth badge gives you a key item that turns the Pokedex into a field notebook, with photos of the Pokemon where they live. Using it again goes back. If your bag was full, or your save already had the badges, the professor keeps it for you in the lab.

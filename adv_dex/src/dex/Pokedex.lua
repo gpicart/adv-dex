@@ -1,19 +1,21 @@
--- The new Pokedex: the device closed, with the list on its cover, a swipe to
--- the entry of the one chosen (Entry.lua), and the filters on START.
+-- The new Pokedex: closed, with the list on its cover, a swipe to the entry
+-- of the one chosen (Entry.lua), and the filters on START.  How it looks is
+-- its model's (Skins.lua).
 local Pokedex = {}
 
 Pokedex.LAYER = "adv_dex_pokedex"
 
 -- Frames a direction is held before it repeats, and between repeats.
 local WAIT, AGAIN = 16, 4
-local STEPS = { left = -1, right = 1, up = -8, down = 8 }
+-- Across and down.
+local STEPS = { left = { -1, 0 }, right = { 1, 0 }, up = { 0, -1 }, down = { 0, 1 } }
 
--- A direction pressed now, or held long enough.
+-- A direction pressed now, or held long enough: its steps across and down.
 local function direction(screen, input)
   for button, step in pairs(STEPS) do
     if input:wasPressed(button) then
       screen.held = { button = button, frames = 0 }
-      return step
+      return step[1], step[2]
     end
   end
   local held = screen.held
@@ -22,12 +24,13 @@ local function direction(screen, input)
     return nil
   end
   held.frames = held.frames + 1
-  if held.frames >= WAIT and (held.frames - WAIT) % AGAIN == 0 then return STEPS[held.button] end
+  if held.frames >= WAIT and (held.frames - WAIT) % AGAIN == 0 then return unpack(STEPS[held.button]) end
 end
 
-local function coverView(m, env, roster)
+local function coverView(m, env, roster, skin)
   local view = { device = m["dex.Device"], icons = m["nav.Icons"], roster = roster, state = env.state,
-    theme = m["dex.Device"].theme(env.game().id), typesOf = env.Pokemon.types, filters = {} }
+    theme = skin.theme(env.game().id), typesOf = env.Pokemon.types, notebook = m["dex.Notebook"],
+    sceneOf = env.scene, filters = {} }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
   for _, filter in ipairs(m["dex.Roster"].FILTERS) do
     if filter.key ~= "dex" or #roster.values.dex > 1 then view.filters[#view.filters + 1] = filter end
@@ -35,13 +38,13 @@ local function coverView(m, env, roster)
   return view
 end
 
-local function newRoster(m, env)
+local function newRoster(m, env, skin)
   local names = {}
   for id = 0, 18 do
     if id ~= 9 and (id < 18 or env.hasFairy()) then names[#names + 1] = { id, m["dex.Device"].TYPES[id][1] } end
   end
   return m["dex.Roster"].new({ dexes = env.dexes(), state = env.state, types = env.Pokemon.types,
-    name = env.Pokemon.name, typeNames = names })
+    name = env.Pokemon.name, typeNames = names, columns = skin.columns, rows = skin.lines })
 end
 
 -- The filters' panel: UP and DOWN choose the row, LEFT and RIGHT its value.
@@ -52,25 +55,25 @@ local function filterInput(screen, env, input)
   elseif input:wasPressed("b") or input:wasPressed("a") or input:wasPressed("start") then
     screen.filter = nil
   else
-    local step = direction(screen, input)
-    if not step then return end
-    if math.abs(step) == 1 then
-      roster:turn(rows[screen.filter].key, step)
+    local across, down = direction(screen, input)
+    if not across then return end
+    if across ~= 0 then
+      roster:turn(rows[screen.filter].key, across)
     else
-      screen.filter = (screen.filter - 1 + step / 8) % #rows + 1
+      screen.filter = (screen.filter - 1 + down) % #rows + 1
     end
   end
   env.sound("SE_SELECT")
 end
 
-local function drawCover(m, env, screen)
-  m["dex.Cover"].draw(env.ui, screen.view)
+local function drawCover(env, screen)
+  screen.skin.cover(env.ui, screen.view)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
 local function swipe(m, env, screen, opening)
   local entry = screen.entry
-  screen.swipe = m["dex.Swipe"].new(function() drawCover(m, env, screen) end, entry.draw, opening)
+  screen.swipe = m["dex.Swipe"].new(function() drawCover(env, screen) end, entry.draw, opening)
   env.sound("SE_PIN")
 end
 
@@ -86,7 +89,7 @@ local function open(m, env, screen)
     swipe(m, env, screen, false)
   end
   function list.original(i) env.originalEntry(species[i], roster.pick.dex == 2) end
-  screen.entry = m["dex.Entry"].screen(m, env, list)
+  screen.entry = m["dex.Entry"].screen(m, env, list, screen.skin)
   swipe(m, env, screen, true)
 end
 
@@ -108,22 +111,25 @@ local function coverInput(m, env, screen, input)
   end
   local turn = input:wasPressed("l") and -1 or input:wasPressed("r") and 1
   if turn then return roster:turn("dex", turn) and env.sound("SE_SELECT") end
-  local step = direction(screen, input)
-  if step and roster:move(step) then env.sound("SE_SELECT") end
+  local across, down = direction(screen, input)
+  if across and roster:move(across + down * roster.columns) then env.sound("SE_SELECT") end
 end
 
 -- The whole of it as one layer of the engine's menus.
 function Pokedex.screen(m, env, onClose)
-  local roster = newRoster(m, env)
+  local skin = m["dex.Skins"].of(m, env.style())
+  local roster = newRoster(m, env, skin)
   local species, dex = env.recall()
   if dex and roster.values.dex[dex] then roster:turn("dex", dex - 1) end
   if species then roster:find(species) end
-  local screen = { roster = roster, view = coverView(m, env, roster), onClose = onClose }
+  local screen = { roster = roster, view = coverView(m, env, roster, skin), onClose = onClose, skin = skin,
+    news = env.news() }
 
   function screen.draw()
     if screen.swipe then return m["dex.Swipe"].draw(screen.swipe) end
     if screen.entry then return screen.entry.draw() end
-    drawCover(m, env, screen)
+    drawCover(env, screen)
+    if screen.news then m["dex.Cover"].drawNews(env.ui, screen.view, screen.news) end
     if screen.filter then m["dex.Cover"].drawFilters(env.ui, screen.view, screen.filter) end
     love.graphics.setColor(1, 1, 1, 1)
   end
@@ -136,6 +142,10 @@ function Pokedex.screen(m, env, onClose)
     if screen.swipe then return end
     if screen.entry then return screen.entry.handleInput(input) end
     if screen.filter then return filterInput(screen, env, input) end
+    if screen.news and input:wasPressed("a") then
+      screen.news = nil
+      return env.sound("SE_SELECT")
+    end
     coverInput(m, env, screen, input)
   end
   return screen
