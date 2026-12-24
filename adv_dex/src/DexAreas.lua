@@ -24,7 +24,23 @@ local function withFields(header, fields)
   return out
 end
 
-function DexAreas.installHoenn(Area, atlas, enabled)
+-- The maps where a legendary stands, as encounter tables with only it in.
+local function addLegends(tables, species, engine, legends)
+  local spots, mapId = legends()
+  for _, spot in ipairs(spots) do
+    if engine.Pokemon.speciesFromName(spot.name) == species then
+      local group, num = engine.Catalog.groupNumFor(mapId(spot.map))
+      if group then
+        tables[group .. ":" .. num] = { mapGroup = group, mapNum = num, land = { slots = { { species = species } } } }
+      end
+    end
+  end
+end
+
+-- `engine`: its modules Area, Catalog and Pokemon.  `legends()` answers the
+-- spots of the running game and what turns their map's name into its id.
+function DexAreas.installHoenn(engine, atlas, enabled, legends)
+  local Area = engine.Area
   local find = Area.findMapsWithMon
   function Area.findMapsWithMon(species, ctx)
     if not enabled() then return find(species, ctx) end
@@ -33,6 +49,7 @@ function DexAreas.installHoenn(Area, atlas, enabled)
       local fields = guests[key]
       tables[key] = fields and hasSpecies(fields, species) and withFields(header, fields) or header
     end
+    if legends then addLegends(tables, species, engine, legends) end
     return find(species, setmetatable({ encounters = tables }, { __index = ctx }))
   end
 end

@@ -64,11 +64,12 @@ adv_challenge is getting a REGIONAL/NATIONAL row for trainers' teams. That is wh
 
 ## Legendaries
 
-After the League:
+After the League, except the birds and the beasts in Hoenn: with eight badges, at level 45, so they can join the team for it (gpicart, 2026-12-24).
 
 - Someone in the harbour city hands over the event tickets, one by one. Emerald: Southern Island, Navel Rock, Birth Island, Faraway Island. FireRed/LeafGreen: Navel Rock, Birth Island. Ruby/Sapphire: Southern Island.
 - Those with no island in that game get a fixed spot on the map. Only a catch removes one; fainted or fled, it comes back.
-- The roaming ones not chosen (two of the three beasts, Latias or Latios) come out after the first one is caught.
+- The roaming ones not chosen: Hoenn's Latias or Latios is on Southern Island, by the Eon Ticket; Kanto's two beasts come out after the first one is caught.
+- Hoenn's spots are in src/legends/Hoenn.lua, the people and scripts in src/Legends.lua and src/Tickets.lua.
 - The list of spots, with a picture of each, goes to gpicart before coding.
 
 ## Shiny
@@ -123,7 +124,7 @@ Functions stay under about 40 lines, one job each.
 
 ## Not checked yet
 
-- That the event islands can be played from start to end in the engine. The scripts and flags are there; PRs 7 and 8 start by playing them.
+- That Kanto's event islands can be played from start to end in the engine; PR 8 starts by playing them. Hoenn's can (PR 7).
 - Beside `national_dex_gen3` (1025 species) and `gen3_dex` (the list as a grid), other authors' mods: PR 12 checks both, or declares the conflict.
 
 ## Out of this plan
