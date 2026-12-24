@@ -134,6 +134,8 @@ return function(game)
       Dex.setSeen(session.dex, id(name))
       Dex.setCaught(session.dex, id(name))
     end
+    -- The game's own Pokedex is the one looked at here (pokedex.lua, ours).
+    exports.setOption("dexStyle", "game")
     pokedex("national")
     pokedex("region")
     shop()
