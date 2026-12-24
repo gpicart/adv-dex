@@ -1,0 +1,18 @@
+{
+  "id": "adv_debug",
+  "name": "Advance Debug",
+  "version": "0.1.0",
+  "github": "gpicart/adv-dex",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "TOOLS",
+  "games": ["gen3"],
+  "priority": 50,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "A debug menu for testing mods by hand on the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): warp to any map, heal the party, switch off wild encounters, walls and trainers' sight. A development tool: it changes the save (a .pre-debug copy is kept). Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

@@ -8,20 +8,22 @@
 #                              manifest's values
 #
 #   tools/release.sh [--github] [<out dir>]     (default: dist/)
-#   tools/release.sh --dev [<out dir>]          nothing: this repository has
-#                                               no development-only mod
+#   tools/release.sh --dev [<out dir>]          the development-only mods'
+#                                               zips alone (adv_debug;
+#                                               default: dist-dev/)
 #
 # The files come from HEAD (git archive, core.autocrlf off), so a Windows
 # clone packs the same content.  Nothing is tagged, uploaded or published:
 # docs/dev/releasing.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-LISTING=0
+MODE=plain
+DEFAULT_OUT=dist
 case "${1:-}" in
-  --github) LISTING=1; shift ;;
-  --dev) mkdir -p "${2:-dist-dev}"; echo "no development-only mod"; exit 0 ;;
+  --github) MODE=listing; shift ;;
+  --dev) MODE=dev; DEFAULT_OUT=dist-dev; shift ;;
 esac
-OUT="${1:-dist}"
+OUT="${1:-$DEFAULT_OUT}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 if [ -n "$(git status --porcelain)" ]; then
@@ -31,5 +33,5 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 git -c core.autocrlf=false archive --format=tar HEAD | tar -x -C "$WORK"
 PYTHON="$(command -v python3 || command -v python)"
-"$PYTHON" -I tools/release.py "$WORK" "$OUT" "$(git log -1 --format=%ct HEAD)" "$LISTING"
+"$PYTHON" -I tools/release.py "$WORK" "$OUT" "$(git log -1 --format=%ct HEAD)" "$MODE"
 echo "from $(git rev-parse HEAD)"
