@@ -28,7 +28,7 @@ local MODULES = {
   "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
-  "nav.Call", "nav.Field", "nav.Chain",
+  "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
 }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
@@ -281,10 +281,28 @@ local function installDexNav(app)
     Space = "core.game3.scripting.space",
     Stack = "ui.game3.stack",
     StartMenu = "ui.game3.start_menu",
+    EmeraldNav = "ui.game3.rse.pokenav.init",
+    RubyNav = "ui.game3.rs.pokenav.init",
   })
   if not parts then return end
-  app.m["nav.DexNav"].install(app.m, dexNavEnv(app, parts), app.mod.hooks,
-    function() return app.option("dexnav") == "on" end)
+  local function on() return app.option("dexnav") == "on" end
+  app.openDexNav = app.m["nav.DexNav"].install(app.m, dexNavEnv(app, parts), app.mod.hooks, on)
+end
+
+-- The DexNav in Hoenn's PokeNav.  After installDexNav, which says how to
+-- open it.
+local function installPokeNav(app)
+  local parts = engineParts({
+    EmeraldGfx = "ui.game3.rse.pokenav.gfx",
+    Font = "ui.game3.frlg_font",
+    MainMenu = "ui.game3.rse.pokenav.main_menu",
+    RubyGfx = "ui.game3.rs.pokenav.gfx",
+    RubyNav = "ui.game3.rs.pokenav.init",
+  })
+  if not (parts and app.openDexNav) then return end
+  local function on() return app.option("dexnav") == "on" end
+  app.m["nav.PokeNav"].installEmerald(parts, on, app.openDexNav)
+  app.m["nav.PokeNav"].installRuby(parts, on, app.openDexNav)
 end
 
 local function exportAll(exports, app)
@@ -310,6 +328,7 @@ return function(mod)
   installNationalDex(app)
   installChain(app)
   installDexNav(app)
+  installPokeNav(app)
   mod.exports = mod.exports or {}
   exportAll(mod.exports, app)
 end

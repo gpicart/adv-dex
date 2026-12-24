@@ -37,10 +37,14 @@ function Field.around(parts, rods)
   return out
 end
 
--- Closes the DexNav's layer and the START menu, and starts the battle.
+-- Closes the DexNav's layer, the PokeNav if it was opened there and the START
+-- menu, and starts the battle.
 -- Answers false when the engine refuses it.
 function Field.fight(parts, layer, encounter)
   parts.Stack.pop(layer)
+  for _, nav in ipairs({ parts.EmeraldNav, parts.RubyNav }) do
+    if nav.isOpen() then nav.reset() end
+  end
   parts.StartMenu.close(true)
   local Runtime = parts.Runtime
   return (parts.Bridge.startWild(Runtime._mod, Runtime._game, encounter, {})) and true or false

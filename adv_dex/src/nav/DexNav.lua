@@ -96,6 +96,7 @@ function DexNav.withRow(items, open)
 end
 
 -- `m`, the mod's modules; `hooks`, the mod's; `enabled()`, DEXNAV's value.
+-- Answers what opens it.
 function DexNav.install(m, env, hooks, enabled)
   local function open() env.open(DexNav.LAYER, DexNav.screen(m, env)) end
   hooks:wrap("ui.start_menu.items", function(next, game, items)
@@ -103,6 +104,7 @@ function DexNav.install(m, env, hooks, enabled)
     if type(items) ~= "table" or not enabled() then return items end
     return DexNav.withRow(items, open)
   end)
+  return open
 end
 
 return DexNav
