@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 The whole Pokedex in one save, without trades, for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen): trade evolutions without a trade, wild Pokemon of the other versions or of every region, a DexNav, shiny odds, and a Pokedex that knows all of it.
 
-Work in progress: the options are there, but none of them changes the game yet. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRADE EVOS works; the other options are there but change nothing yet. The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -20,3 +20,20 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV CHAIN | OFF / ON | ON |
 
 Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
+
+## Trade evolutions
+
+With TRADE EVOS on ON:
+
+| Pokemon | How it evolves |
+| --- | --- |
+| Kadabra, Machoke, Graveler, Haunter | At level 37 |
+| Poliwhirl, Slowpoke | King's Rock, used from the bag like a stone |
+| Onix, Scyther | Metal Coat |
+| Seadra | Dragon Scale |
+| Porygon | Up-Grade |
+| Clamperl | Deep Sea Tooth (Huntail) or Deep Sea Scale (Gorebyss) |
+| Eevee, only in FireRed and LeafGreen | Sun Stone (Espeon) or Moon Stone (Umbreon) |
+| Feebas, only in FireRed and LeafGreen | At level 37 |
+
+The item is spent. An evolution by level happens on a level up, so one already past 37 evolves on its next. An Everstone stops all of them, and a real trade still works. FireRed and LeafGreen keep their own rule: nothing evolves into a species over 151 before the National Dex.

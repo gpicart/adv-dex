@@ -3,12 +3,14 @@
 --
 --   * the options on an ADVANCE DEX page of the game's OPTIONS screen
 --     (src/OptionsPage.lua), their values kept per save in the mod's save
---     bucket (src/Settings.lua).
+--     bucket (src/Settings.lua);
+--   * TRADE EVOS: trade evolutions by level or with the item, no trade
+--     (src/TradeEvos.lua).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
 
-local MODULES = { "Settings", "OptionsPage" }
+local MODULES = { "Settings", "OptionsPage", "TradeEvos" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -43,6 +45,18 @@ local function installOptions(app)
   end)
 end
 
+-- Trade evolutions without a trade.
+local function installTradeEvos(app)
+  local parts = {
+    Evolution = engine("core.game3.evolution"),
+    Items = engine("core.game3.items_data"),
+    Pokemon = engine("core.game3.pokemon"),
+    Profile = engine("core.game3.profile"),
+  }
+  if not (parts.Evolution and parts.Items and parts.Pokemon and parts.Profile) then return end
+  app.m.TradeEvos.install(parts, function() return app.option("tradeEvos") == "on" end)
+end
+
 local function exportOptions(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -54,6 +68,7 @@ end
 return function(mod)
   local app = newApp(mod)
   installOptions(app)
+  installTradeEvos(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
 end
