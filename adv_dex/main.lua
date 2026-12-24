@@ -5,12 +5,14 @@
 --     (src/OptionsPage.lua), their values kept per save in the mod's save
 --     bucket (src/Settings.lua);
 --   * TRADE EVOS: trade evolutions by level or with the item, no trade
---     (src/TradeEvos.lua).
+--     (src/TradeEvos.lua);
+--   * SHINY ODDS: an extra shiny roll wherever a Pokemon is made
+--     (src/Shiny.lua).
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
 
-local MODULES = { "Settings", "OptionsPage", "TradeEvos" }
+local MODULES = { "Settings", "OptionsPage", "TradeEvos", "Shiny" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -23,6 +25,17 @@ end
 local function engine(name)
   local ok, module = pcall(require, "src." .. name)
   return ok and module or nil
+end
+
+-- Several of them, `paths` by the name a step gives each; nil when one is
+-- missing.
+local function engineParts(paths)
+  local parts = {}
+  for name, path in pairs(paths) do
+    parts[name] = engine(path)
+    if not parts[name] then return nil end
+  end
+  return parts
 end
 
 -- What the steps below share: `mod`, the modules `m` and `option(key)`.
@@ -47,14 +60,27 @@ end
 
 -- Trade evolutions without a trade.
 local function installTradeEvos(app)
-  local parts = {
-    Evolution = engine("core.game3.evolution"),
-    Items = engine("core.game3.items_data"),
-    Pokemon = engine("core.game3.pokemon"),
-    Profile = engine("core.game3.profile"),
-  }
-  if not (parts.Evolution and parts.Items and parts.Pokemon and parts.Profile) then return end
-  app.m.TradeEvos.install(parts, function() return app.option("tradeEvos") == "on" end)
+  local parts = engineParts({
+    Evolution = "core.game3.evolution",
+    Items = "core.game3.items_data",
+    Pokemon = "core.game3.pokemon",
+    Profile = "core.game3.profile",
+  })
+  if parts then app.m.TradeEvos.install(parts, function() return app.option("tradeEvos") == "on" end) end
+end
+
+-- The extra shiny roll.
+local function installShiny(app)
+  local parts = engineParts({
+    Bridge = "core.game3.battle_bridge",
+    Breeding = "core.game3.breeding",
+    Party = "core.game3.party",
+    Pokemon = "core.game3.pokemon",
+    Rng = "core.game3.rng",
+    Roamer = "core.game3.roamer",
+    Runtime = "core.game3.runtime",
+  })
+  if parts then app.m.Shiny.install(parts, function() return app.option("shinyOdds") end) end
 end
 
 local function exportOptions(exports, app)
@@ -69,6 +95,7 @@ return function(mod)
   local app = newApp(mod)
   installOptions(app)
   installTradeEvos(app)
+  installShiny(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
 end
