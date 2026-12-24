@@ -79,9 +79,11 @@ local Encounters = {
   tableFor = function(id) return ({ r5 = route, town = town })[id] end,
   onStep = read, rollSweetScent = read, rollRocks = function() error("broken roll") end, rollFishing = read,
 }
+local seen
+local Bridge = { startWild = function(_, _, _, extra) seen = route.land.slots[1].species; return extra end }
 local atlas = Wild.install({ Guests = Guests, ["guests.Kanto"] = Kanto, ["guests.Hoenn"] = Hoenn,
   ["national.Kanto"] = { MAPS = { ROUTE5 = { land = "PIDGEOTTO 900 13-15" } } } }, {
-  Encounters = Encounters,
+  Bridge = Bridge, Encounters = Encounters, Map = { current = "r5" },
   Pokemon = { speciesFromName = function(name) return name end },
   Profile = { active = function() return { id = "firered" } end },
   Rng = { Random = function() return roll end },
@@ -99,6 +101,15 @@ check(Encounters.onStep("r5") == "ODDISH", "the other three encounters are the g
 roll = 0
 check(Encounters.onStep("town") == "RATTATA", "a map without guests")
 check(not pcall(Encounters.rollRocks, "r5") and route.land.slots == own, "a roll that fails leaves the table as it was")
+
+-- A battle: the guests are in the table while a guest's starts.
+local guest = atlas.maps()["3:23"].land[1]
+check(Bridge.startWild(nil, nil, { species = "BELLSPROUT", level = guest.minLevel }, "opts") == "opts"
+  and seen == "BELLSPROUT" and route.land.slots == own, "a guest's battle sees the guests, and the game's are back")
+Bridge.startWild(nil, nil, { species = "ODDISH", level = 5 })
+check(seen == "ODDISH", "the map's own sees its own")
+Bridge.startWild(nil, nil, { species = "BELLSPROUT", level = 99 })
+check(seen == "ODDISH", "and so does one that is not from here")
 wild = "national"
 check(Encounters.onStep("r5") == "PIDGEOTTO", "NATIONAL: its own guests beside the region's")
 wild = "game"

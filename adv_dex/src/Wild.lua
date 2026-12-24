@@ -149,12 +149,48 @@ local function wrapRolls(engine, atlas, mode)
   end
 end
 
--- `mod`'s modules `m` (Guests and the guests' tables), the engine's
--- Encounters, Pokemon, Profile and Rng, and `mode()`, WILD's value.  Answers
+local function holds(slots, species, level)
+  for _, slot in pairs(slots) do
+    if slot.species == species and level >= slot.minLevel and level <= slot.maxLevel then return true end
+  end
+  return false
+end
+
+-- Whether the encounter is one of the map's guests, not one of its own.
+function Wild.isGuest(header, fields, species, level)
+  local guest = false
+  for field, slots in pairs(fields) do
+    if holds(header[field].slots, species, level) then return false end
+    guest = guest or holds(slots, species, level)
+  end
+  return guest
+end
+
+-- A guest's battle starts with the guests in the map's table too, because
+-- adv_challenge's WILD SCALING, called inside, looks there for the levels of
+-- the place.
+local function wrapBattle(engine, atlas, mode)
+  local Bridge = engine.Bridge
+  local startWild = Bridge.startWild
+  function Bridge.startWild(mod, game, encounter, ...)
+    if mode() == "game" or type(encounter) ~= "table" then return startWild(mod, game, encounter, ...) end
+    local header = engine.Encounters.tableFor(engine.Map.current)
+    local fields = header and atlas.of(header)
+    local species, level = encounter.species or encounter.id, tonumber(encounter.level)
+    if fields and species and level and Wild.isGuest(header, fields, species, level) then
+      return withGuests(header, fields, startWild, mod, game, encounter, ...)
+    end
+    return startWild(mod, game, encounter, ...)
+  end
+end
+
+-- `mod`'s modules `m` (Guests and the guests' tables), the engine's Bridge,
+-- Encounters, Map, Pokemon, Profile and Rng, and `mode()`, WILD's value.  Answers
 -- the atlas, for the Pokedex.
 function Wild.install(m, engine, mode)
   local atlas = newAtlas(m, engine, mode)
   wrapRolls(engine, atlas, mode)
+  wrapBattle(engine, atlas, mode)
   return atlas
 end
 

@@ -173,7 +173,9 @@ end
 -- The guests in the wild, and them and the legendaries in the Pokedex.
 local function installWild(app)
   local parts = engineParts({
+    Bridge = "core.game3.battle_bridge",
     Encounters = "core.game3.encounters",
+    Map = "core.game3.map",
     Pokemon = "core.game3.pokemon",
     Profile = "core.game3.profile",
     Rng = "core.game3.rng",

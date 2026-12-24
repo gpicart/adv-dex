@@ -169,3 +169,10 @@ The clerk who sells the vitamins (Lilycove Department Store 3F, Celadon Departme
 SHINY ODDS is one more roll, on top of the game's 1 in 8192, made once when a Pokemon is created for you: every wild and scripted battle, roaming Pokemon (rolled when they start to roam), gifts, starters, prizes, fossils and Eggs. GAME turns it off.
 
 A Pokemon it makes shiny is shiny for good, also in the PC and without the mod. Its nature, gender, ability and Unown letter are the ones the game drew. Left alone: trades, the Battle Frontier, trainers' Pokemon, the first battle and the catching lessons.
+
+## With other mods
+
+- **Advance Challenge**: WILD SCALING raises WILD's guests like the map's own Pokemon, and a chain's egg move and IVs stay on the raised one. DexNav and WHERE show the levels before the raise.
+- **Advance Moves**: the entry's MOVES tab, the types and the filters use its learnsets, its moves and the Fairy type.
+
+Neither is needed.

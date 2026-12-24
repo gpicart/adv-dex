@@ -61,12 +61,18 @@ check(Shiny.hitsWith("512", function() return 512 end, 1), "and at SHINY ODDS'")
 
 -- The wrap, on a stand-in for the engine.
 local on, seen, handlers = true, nil, {}
-local Bridge = { startWild = function(_, _, encounter) seen = encounter; return true end }
+local Bridge = { start = function(_, _, encounter) seen = encounter; return true end }
+-- As adv_challenge's WILD SCALING does, when `raise` says so.
+local raise = false
+function Bridge.startWild(mod, game, encounter, opts)
+  if raise then encounter.species, encounter.level, encounter.moves = 8, 40, nil end
+  return Bridge.start(mod, game, encounter, opts)
+end
 local events = { on = function(_, name, fn) handlers[name] = fn end }
 local bucket = Kit.bucket()
 local installed = Chain.install(Bridge, events, bucket, {
   on = function() return on end, map = function() return "A" end, random = first,
-  moves = function() return { 1, 2, 3, 4 } end, eggMoves = function() return { 9 } end,
+  moves = function(species) return { species, 2, 3, 4 } end, eggMoves = function() return { 9 } end,
 })
 local function fight(encounter, result, opts)
   Bridge.startWild(nil, nil, encounter, opts)
@@ -77,14 +83,19 @@ for _ = 1, 20 do fight({ species = 7, level = 5 }, "win") end
 check(installed.count(7) == 20 and installed.count(8) == 0, "twenty in a row")
 local best = fight({ species = 7, level = 5 }, "catch")
 check(best.ivs and best.moves[4] == 9 and best.shinyRolls == 2, "the next one has it all")
-check(fight({ species = 7, roamer = true }, "win").ivs == nil and installed.count(7) == 21,
+raise = true
+best = fight({ species = 7, level = 5 }, "win")
+check(best.moves[1] == 8 and best.moves[4] == 9 and installed.count(7) == 22,
+  "raised and evolved on the way: its new moves, the egg move and the same chain")
+raise = false
+check(fight({ species = 7, roamer = true }, "win").ivs == nil and installed.count(7) == 22,
   "a roaming one is left alone")
 fight({ species = 7 }, "win", { frontier = true })
-check(installed.count(7) == 21, "the Battle Frontier's too")
+check(installed.count(7) == 22, "the Battle Frontier's too")
 handlers["battle.ended"]({ result = "lose" })
-check(installed.count(7) == 21, "a trainer's battle changes nothing")
+check(installed.count(7) == 22, "a trainer's battle changes nothing")
 handlers["map.entered"]({ mapId = "A" })
-check(installed.count(7) == 21, "loading the save on its map keeps it")
+check(installed.count(7) == 22, "loading the save on its map keeps it")
 handlers["map.entered"]({ mapId = "B" })
 check(bucket.data.chain == nil, "another map ends it")
 on = false
