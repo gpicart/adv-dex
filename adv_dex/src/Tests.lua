@@ -39,9 +39,8 @@ end
 -- `app` as main.lua makes it.  A part the running game does not have is left
 -- out, and its tests with it.
 function Tests.new(app)
-  -- force.guests: every encounter is with the guests' table;
-  -- force.shiny: the next wild Pokemon is shiny, once.
-  local tests = { force = app.force, evoItems = app.m.EvoShop.ITEMS }
+  -- wild.guests: every encounter is with the guests' table.
+  local tests = { wild = app.force }
   if app.legendsEnv then legendTests(app, tests) end
   if app.dexNav and app.chain then navTests(app, tests) end
   if app.models then modelTests(app, tests) end

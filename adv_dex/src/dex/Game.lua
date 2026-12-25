@@ -48,15 +48,17 @@ local function newFamily(parts, own, game)
   local env = { last = SPECIES, evolutions = Pokemon.evolutions, species = Pokemon.speciesFromName,
     eggOf = parts.Breeding.eggSpecies }
   function env.rules()
-    return { kanto = game().family ~= "rse", tradeEvos = own.option("tradeEvos") == "on",
-      level = own.m.TradeEvos.LEVEL, item = function(id) return parts.Items.info(id).name end }
+    local evos = own.evos()
+    return { kanto = game().family ~= "rse", tradeEvos = evos ~= nil and evos.option("tradeEvos") == "on",
+      level = evos and evos.LEVEL, item = function(id) return parts.Items.info(id).name end }
   end
   return own.m["dex.Family"].new(env)
 end
 
--- `own`: m, option(key), maps(), wildTable(id), guests(header), legends(),
--- mapId(name), placeName(id, def), mark(id) (HourTables.marker), byHour() (whether the hour counts), ui,
--- national(), news(), and state(species), sound(name), open and close as the DexNav has them.
+-- `own`: m, option(key), evos() (Advance Evolutions' exports, or nil), maps(), wildTable(id),
+-- guests(header), legends(), mapId(name), placeName(id, def), mark(id) (HourTables.marker),
+-- byHour() (whether the hour counts), ui, national(), news(), and state(species),
+-- sound(name), open and close as the DexNav has them.
 function Game.new(parts, own)
   local env = { Pokemon = parts.Pokemon, ui = own.ui, state = own.state, sound = own.sound, open = own.open,
     close = own.close }

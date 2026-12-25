@@ -24,7 +24,7 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
   - *The same boss again*: the last one from here, under the same choices.
   - *What the AI thought*: every choice of the last trainer battle, with the score of each move, the Pokemon of both sides and the rules of Advance Challenge that spoke. The highest score is chosen, by lot when several tie. A double battle does not tell its scores.
   - *Level cap now*, and *Raise the party to it*: whoever is under it goes up; nobody goes down.
-- **Advance Dex** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**:
+- **Advance Dex** (when it, Advance Shiny or Advance Evolutions is installed), in two tabs, with what the installed ones have. **Options**: the mods' own, changed in place. **Tests**:
   - *Guests on every encounter*, instead of 1 in 4. Where a map's only guests are starters or fossils, some encounters are still its own. Off again when the game starts.
   - *Next wild one shiny*: once, whatever SHINY ODDS says.
   - *DexNav's chain*: its number for any species of this map; 0 ends it.

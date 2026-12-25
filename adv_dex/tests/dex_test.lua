@@ -7,7 +7,7 @@ local Where = require("adv_dex.src.dex.Where")
 local Facts = require("adv_dex.src.dex.Facts")
 local Marks = require("adv_dex.src.dex.Marks")
 local Icons = require("adv_dex.src.nav.Icons")
-local Kit = require("adv_dex.tests.kit")
+local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
 

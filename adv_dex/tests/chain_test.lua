@@ -1,11 +1,9 @@
--- The DexNav's call and chain (src/nav/Call.lua, Chain.lua), and the shiny
--- rolls the chain adds: run from the repository's root with
--- luajit adv_dex/tests/chain_test.lua.
+-- The DexNav's call and chain (src/nav/Call.lua, Chain.lua): run
+-- from the repository's root with luajit adv_dex/tests/chain_test.lua.
 package.path = "./?.lua;" .. package.path
 local Call = require("adv_dex.src.nav.Call")
 local Chain = require("adv_dex.src.nav.Chain")
-local Shiny = require("adv_dex.src.Shiny")
-local Kit = require("adv_dex.tests.kit")
+local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
 
@@ -52,12 +50,6 @@ check(table.concat(Chain.withEggMove({ 1, 2, 3, 4 }, { 2, 9 }, first), " ") == "
   "an egg move takes the fourth place")
 check(table.concat(Chain.withEggMove({ 1 }, { 9 }, first), " ") == "1 9", "or the first free one")
 check(Chain.withEggMove({ 1 }, { 1 }, first) == nil and Chain.withEggMove({ 1 }, nil, first) == nil, "none to learn")
-
-local function never() return 9999 end
-check(not Shiny.hitsWith("game", never, 7) and Shiny.hitsWith("game", first, 1)
-  and not Shiny.hitsWith("game", first, 0),
-  "extra rolls at the game's odds")
-check(Shiny.hitsWith("512", function() return 512 end, 1), "and at SHINY ODDS'")
 
 -- The wrap, on a stand-in for the engine.
 local on, seen, handlers = true, nil, {}

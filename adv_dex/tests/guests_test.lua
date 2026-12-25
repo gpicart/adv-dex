@@ -8,7 +8,7 @@ local Hoenn = require("adv_dex.src.guests.Hoenn")
 local Kanto = require("adv_dex.src.guests.Kanto")
 local NationalKanto = require("adv_dex.src.national.Kanto")
 local NationalHoenn = require("adv_dex.src.national.Hoenn")
-local t = require("adv_dex.tests.kit").new()
+local t = require("shared.tests.kit").new()
 local check = t.check
 
 local AREA = {}

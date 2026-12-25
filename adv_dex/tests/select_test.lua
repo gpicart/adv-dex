@@ -3,7 +3,7 @@
 package.path = "./?.lua;" .. package.path
 local DexNav = require("adv_dex.src.nav.DexNav")
 local Select = require("adv_dex.src.nav.Select")
-local Kit = require("adv_dex.tests.kit")
+local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
 

@@ -1,9 +1,11 @@
--- Advance Dex's page: what its tests change.  They go through the mod's own
--- `exports.tests` (adv_dex/src/Tests.lua).
+-- The page of the Advance Dex pack: what its tests change.  They go through
+-- the mods' own `exports.tests`, joined by src/DexMods.lua; a mod that is not
+-- installed takes its rows with it.
 local MODULE = ...
 local List = require(MODULE:gsub("DexPage$", "List"))
 local Number = require(MODULE:gsub("DexPage$", "Number"))
 local Names = require(MODULE:gsub("DexPage$", "Names"))
+local DexMods = require(MODULE:gsub("DexPage$", "DexMods"))
 
 local DexPage = {}
 
@@ -168,25 +170,31 @@ end
 
 -- ---------------------------------------------------------------- the tab
 
-function DexPage.rows(env, exports)
+-- Advance Dex's own, `rows` after the ones it is given.
+local function addDexRows(rows, env, exports)
   local tests = exports.tests
-  if not tests then return {} end
-  return {
-    forceRow(tests.force, "guests", "Guests on every encounter"),
-    forceRow(tests.force, "shiny", "Next wild one shiny"),
+  for _, row in ipairs({
     chainRow(env, exports),
     { label = "Go to a legendary", value = #exports.legends(), action = function() openLegends(env, exports) end },
     { label = "Bring every legendary back", action = function(list) bringBack(env, tests, list) end },
     { label = "Pokedex models", action = function() openModels(env, tests) end },
     caughtRow(env),
-    itemsRow(env, tests),
-  }
+  }) do rows[#rows + 1] = row end
+end
+
+function DexPage.rows(env, exports)
+  local tests, rows = exports.tests or {}, {}
+  if tests.wild then rows[#rows + 1] = forceRow(tests.wild, "guests", "Guests on every encounter") end
+  if tests.shiny then rows[#rows + 1] = forceRow(tests.shiny, "shiny", "Next wild one shiny") end
+  if tests.wild then addDexRows(rows, env, exports) end
+  if tests.evoItems then rows[#rows + 1] = itemsRow(env, tests) end
+  return rows
 end
 
 -- The page for src/ModPage.lua.  `world` as src/World.lua makes it.
 function DexPage.new(menu, parts, world)
   local env = { menu = menu, parts = parts, world = world, touch = function() world.touch() end }
-  return { id = "adv_dex", order = DexPage.ORDER, label = "Advance Dex",
+  return { exports = DexMods.exports, order = DexPage.ORDER, label = "Advance Dex",
     tests = function(exports) return DexPage.rows(env, exports) end }
 end
 

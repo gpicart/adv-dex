@@ -5,7 +5,7 @@
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengePage", "Clock", "DexPage", "Fight", "Heal",
+  "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengePage", "Clock", "DexMods", "DexPage", "Fight", "Heal",
   "Items", "Menu", "ModPage", "MovesPage", "Party", "Story", "Switches", "Warp", "World",
 }
 

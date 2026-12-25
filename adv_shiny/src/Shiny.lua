@@ -48,7 +48,7 @@ function Shiny.hits(odds, random)
 end
 
 -- The same with `extra` more rolls, each at the game's odds and at SHINY
--- ODDS': the DexNav's chain gives them (src/nav/Chain.lua).
+-- ODDS': the DexNav's chain gives them (adv_dex/src/nav/Chain.lua).
 function Shiny.hitsWith(odds, random, extra)
   for _ = 1, extra or 0 do
     if random() < 8 or Shiny.hits(odds, random) then return true end
@@ -89,7 +89,7 @@ local function rollsInBattle(encounter, opts)
   return not (opts and (opts.roamer or opts.frontier or opts.oldManTutorial or opts.tutorialKind))
 end
 
--- `force.shiny`: the next one is shiny, once (src/Tests.lua).
+-- `force.shiny`: the next one is shiny, once (`exports.tests`).
 local function wrapWild(Bridge, maker, force)
   local startWild = Bridge.startWild
   function Bridge.startWild(mod, game, encounter, opts)

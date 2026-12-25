@@ -1,13 +1,9 @@
 -- Advance Dex: the whole Pokedex in one save, without trades, for the Gen 3
 -- games (docs/dev/dex-plan.md).
 --
---   * the options on an ADVANCE DEX page of the game's OPTIONS screen
---     (src/OptionsPage.lua), their values kept per save in the mod's save
---     bucket (src/Settings.lua);
---   * TRADE EVOS: trade evolutions by level or with the item, no trade
---     (src/TradeEvos.lua);
---   * SHINY ODDS: an extra shiny roll wherever a Pokemon is made
---     (src/Shiny.lua);
+--   * the options (src/Options.lua) on the ADVANCE DEX page of the game's
+--     OPTIONS screen (src/shared/OptionsPage.lua), their values kept per save
+--     in the mod's save bucket (src/shared/Settings.lua);
 --   * WILD: the species the player's version lacks, as guests on its maps
 --     (src/Wild.lua, src/Guests.lua, src/guests/), and in the Pokedex's AREA
 --     page (src/DexAreas.lua); on NATIONAL the other regions' too
@@ -15,7 +11,6 @@
 --     (src/NationalDex.lua);
 --   * TIME OF DAY: which of them come out by day and by night (src/Hours.lua,
 --     src/HourTables.lua), by Advance Day's clock or Hoenn's;
---   * the evolution items at the department store (src/EvoShop.lua);
 --   * the legendaries (src/legends/): on the map (src/Legends.lua,
 --     src/LegendArt.lua), the event islands' tickets (src/Tickets.lua), and
 --     Kanto's three beasts, one after the other (src/Beasts.lua);
@@ -26,12 +21,15 @@
 --     where to find each Pokemon and how it evolves (src/dex/); its other
 --     models are key items the gym leaders give (src/dex/Models.lua).
 --
+-- It is being split into five mods (docs/dev/split-plan.md): Advance Shiny and
+-- Advance Evolutions are already on their own, and this one asks for them.
+--
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
 
 local MODULES = {
-  "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
-  "national.Hoenn", "national.Kanto", "Wild", "Hours", "HourTables", "DexAreas", "NationalDex", "EvoShop",
+  "shared.Engine", "shared.Settings", "shared.OptionsPage", "Options", "Guests", "guests.Hoenn", "guests.Kanto",
+  "national.Hoenn", "national.Kanto", "Wild", "Hours", "HourTables", "DexAreas", "NationalDex",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "ScriptRows", "Tickets", "Beasts", "ItemArt",
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
   "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
@@ -51,79 +49,29 @@ local function loadModules(src)
   return m
 end
 
--- One of the engine's modules, nil when it is not there (off a Gen 3 boot).
-local function engine(name)
-  local ok, module = pcall(require, "src." .. name)
-  return ok and module or nil
-end
-
--- Several of them, `paths` by the name a step gives each; nil when one is
--- missing.
-local function engineParts(paths)
-  local parts = {}
-  for name, path in pairs(paths) do
-    parts[name] = engine(path)
-    if not parts[name] then return nil end
-  end
-  return parts
-end
-
 -- What the steps below share: `mod`, the modules `m`, `option(key)` and
 -- `force`, what a test asks for (src/Tests.lua).
 local function newApp(mod)
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
-  local app = { mod = mod, m = m, force = {} }
+  local app = { mod = mod, m = m, engine = m["shared.Engine"], force = {} }
+  m.Settings = m["shared.Settings"].new(m.Options)
   function app.option(key) return m.Settings.get(mod.save, key) end
+  -- What another mod of the pack exports, nil when it is not there.
+  function app.find(id)
+    local other = mod.find(id)
+    return other and other.exports
+  end
   return app
 end
 
--- The ADVANCE DEX page and its rows.
+-- The mod's rows of the ADVANCE DEX page.
 local function installOptions(app)
-  local mod, m = app.mod, app.m
-  local optionRows = engine("ui.game3.option_rows")
-  if optionRows then m.OptionsPage.install(optionRows, m.Settings) end
-  mod.hooks:wrap("ui.options.rows", function(next, game, rows)
-    rows = next(game, rows)
-    if type(rows) ~= "table" then return rows end
-    return m.OptionsPage.append(rows, m.Settings, mod.save, function(key, value)
-      return key ~= "dexStyle" or not app.models or m["dex.Models"].owns(app.models, value)
-    end, function(key)
-      if key == "timeOfDay" and app.option(key) == "on" and not app.hasClock() then return "NO CLOCK" end
-    end)
+  local m = app.m
+  m["shared.OptionsPage"].add(app.mod, app.engine.module("ui.game3.option_rows"), m.Settings, function(key, value)
+    return key ~= "dexStyle" or not app.models or m["dex.Models"].owns(app.models, value)
+  end, function(key)
+    if key == "timeOfDay" and app.option(key) == "on" and not app.hasClock() then return "NO CLOCK" end
   end)
-end
-
--- Trade evolutions without a trade.
-local function installTradeEvos(app)
-  local parts = engineParts({
-    Evolution = "core.game3.evolution",
-    Items = "core.game3.items_data",
-    Pokemon = "core.game3.pokemon",
-    Profile = "core.game3.profile",
-  })
-  if parts then app.m.TradeEvos.install(parts, function() return app.option("tradeEvos") == "on" end) end
-end
-
--- What they ask for, on sale at the department store.
-local function installEvoShop(app)
-  local parts = engineParts({ Marts = "core.game3.marts", Profile = "core.game3.profile" })
-  if not parts then return end
-  app.mod.content.items:patch("MOON_STONE", app.m.EvoShop.MOON_STONE)
-  app.m.EvoShop.install(parts, function() return app.option("tradeEvos") == "on" end)
-end
-
--- The extra shiny roll.
-local function installShiny(app)
-  local parts = engineParts({
-    Bridge = "core.game3.battle_bridge",
-    Breeding = "core.game3.breeding",
-    Party = "core.game3.party",
-    Pokemon = "core.game3.pokemon",
-    Rng = "core.game3.rng",
-    Roamer = "core.game3.roamer",
-    Runtime = "core.game3.runtime",
-  })
-  if parts then app.m.Shiny.install(parts, function() return app.option("shinyOdds") end, app.force) end
 end
 
 -- What the legendaries' steps ask the engine for (src/Legends.lua,
@@ -155,7 +103,7 @@ end
 -- The legendaries on the map, the event islands' tickets and the beasts.
 -- A region's maps are not in the other's games, so both can be installed.
 local function installLegends(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Dex = "core.game3.dex",
     Flags = "core.game3.scripting.flags",
     Objects = "core.game3.objects",
@@ -184,7 +132,7 @@ end
 -- The clock of TIME OF DAY: Advance Day's; without it Hoenn's own, with the
 -- same hours of night.  FireRed and LeafGreen have none.
 local function installClock(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Profile = "core.game3.profile", Rtc = "core.game3.rtc", Runtime = "core.game3.runtime",
   })
   local function advDay()
@@ -228,7 +176,7 @@ end
 
 -- The guests in the wild, and them and the legendaries in the Pokedex.
 local function installWild(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Bridge = "core.game3.battle_bridge",
     Encounters = "core.game3.encounters",
     Map = "core.game3.map",
@@ -253,7 +201,7 @@ end
 
 -- The National Pokedex from the start, with WILD on NATIONAL.
 local function installNationalDex(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Dex = "core.game3.dex",
     PokedexData = "core.game3.pokedex_data",
     Evolution = "core.game3.evolution",
@@ -315,9 +263,10 @@ local function dexNavEnv(app, parts)
   return env
 end
 
--- The chain of the same species.  After installShiny, whose rolls it feeds.
+-- The chain of the same species.  Advance Shiny loads before this mod: it makes
+-- the rolls the chain adds.
 local function installChain(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Breeding = "core.game3.breeding",
     Bridge = "core.game3.battle_bridge",
     Map = "core.game3.map",
@@ -337,7 +286,7 @@ end
 
 -- The DexNav and its row in the START menu.
 local function installDexNav(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Audio = "core.game3.audio",
     Bag = "core.game3.bag",
     Bridge = "core.game3.battle_bridge",
@@ -371,7 +320,7 @@ end
 
 -- The DexNav on SELECT.  After installDexNav, whose screens assign it.
 local function installSelect(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Field = "core.game3.field",
     Game3 = "core.Game3",
     Link = "core.game3.link",
@@ -390,7 +339,7 @@ end
 -- The DexNav in Hoenn's PokeNav.  After installDexNav, which says how to
 -- open it.
 local function installPokeNav(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     EmeraldGfx = "ui.game3.rse.pokenav.gfx",
     Font = "ui.game3.frlg_font",
     MainMenu = "ui.game3.rse.pokenav.main_menu",
@@ -406,7 +355,7 @@ end
 -- The Pokedex's other models: their items, their pictures and the professor
 -- who gives them.  After installLegends, whose env it shares.
 local function installModels(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Bag = "core.game3.bag",
     HoennBag = "ui.game3.rse.bag_chrome",
     Items = "core.game3.items_data",
@@ -436,8 +385,9 @@ end
 local function pokedexOwn(app, parts)
   local nav = app.dexNav.env
   return {
-    m = app.m, option = app.option, ui = nav.ui, state = nav.state, sound = nav.sound, open = nav.open,
-    close = nav.close, legends = function() return (app.legends()) end,
+    m = app.m, option = app.option, evos = function() return app.find("adv_evos") end,
+    ui = nav.ui, state = nav.state, sound = nav.sound, open = nav.open, close = nav.close,
+    legends = function() return (app.legends()) end,
     mapId = function(name) return select(2, app.legends())(name) end,
     maps = function() return parts.Runtime._game.data.maps end,
     guests = function(header) return app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil end,
@@ -455,7 +405,7 @@ end
 
 -- The new Pokedex.  After installDexNav and installLegends, which it asks.
 local function installPokedex(app)
-  local parts = engineParts({
+  local parts = app.engine.parts({
     Audio = "core.game3.audio",
     Breeding = "core.game3.breeding",
     Catalog = "import.gba.map_catalog",
@@ -484,9 +434,7 @@ local function installPokedex(app)
 end
 
 local function exportAll(exports, app)
-  local mod, Settings = app.mod, app.m.Settings
-  exports.Settings = Settings
-  exports.option = app.option
+  app.m.Settings.export(exports, app.mod.save)
   -- WILD's guests by map number: { land = slots, fishing = slots ... }.
   exports.guests = function() return app.atlas and app.atlas.maps() or {} end
   -- The legendaries' spots of the running game (src/legends/).
@@ -495,16 +443,11 @@ local function exportAll(exports, app)
   exports.where = function(species) return app.pokedex and app.pokedex.where(species) or {} end
   -- For the debug menu and tests, nothing a player needs.
   exports.tests = app.m.Tests.new(app)
-  exports.options = function() return Settings.all(mod.save) end
-  exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
 end
 
 return function(mod)
   local app = newApp(mod)
   installOptions(app)
-  installTradeEvos(app)
-  installEvoShop(app)
-  installShiny(app)
   installLegends(app)
   installClock(app)
   installWild(app)

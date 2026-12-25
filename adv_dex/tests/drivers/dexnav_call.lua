@@ -222,7 +222,7 @@ return function(game)
   -- With the chain at 500 and SHINY ODDS at 1/2, one in two alone would be
   -- 50 of 100: with seven more rolls, almost every one.
   local function shinyRolls()
-    exports.setOption("shinyOdds", "2")
+    game.mods.exports.adv_shiny.setOption("shinyOdds", "2")
     local start, shiny = Bridge.start, 0
     Bridge.start = function(_, _, encounter)
       if Pokemon.isShiny({ personality = encounter.personality or 1, otId = session.trainerId,
@@ -233,7 +233,7 @@ return function(game)
     for _ = 1, 100 do Bridge.startWild(Runtime._mod, game, { species = SQUIRTLE, level = 5 }, {}) end
     Bridge.start = start
     check(shiny > 90, ("a long chain: %d shinies of 100 with 1/2"):format(shiny))
-    exports.setOption("shinyOdds", "game")
+    game.mods.exports.adv_shiny.setOption("shinyOdds", "game")
   end
 
   local function off()

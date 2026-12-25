@@ -9,7 +9,7 @@ local ScriptRows = require("adv_dex.src.ScriptRows")
 local Hoenn = require("adv_dex.src.legends.Hoenn")
 local Kanto = require("adv_dex.src.legends.Kanto")
 local Beasts = require("adv_dex.src.Beasts")
-local Kit = require("adv_dex.tests.kit")
+local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
 

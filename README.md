@@ -6,6 +6,15 @@ The whole Pokedex in one save, without trades, for the Gen 3 games (Ruby, Sapphi
 
 It needs gen1recomp 0.4.20 or later, and works beside [Advance Moves](https://github.com/gpicart/adv-moves) and [Advance Challenge](https://github.com/gpicart/adv-challenge). The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Its parts
+
+Advance Dex asks for two mods of this repository, and each of them also works alone:
+
+- [Advance Evolutions](https://github.com/gpicart/adv-dex/blob/main/adv_evos/README.md) (`adv_evos`): TRADE EVOS.
+- [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) (`adv_shiny`): SHINY ODDS.
+
+The launcher finds them when you install Advance Dex; if it says they are missing, "Check dependencies" brings them.
+
 ## Options
 
 OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the save: each playthrough keeps its own. Set before a new game (from the title screen's OPTIONS), they go with that new game.
@@ -21,7 +30,7 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV CHAIN | OFF / ON | ON |
 | DEX STYLE | GAME / DEVICE / NOTEBOOK / DARK (the last two once won) | DEVICE |
 
-Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `timeOfDay`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`, `dexStyle`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
+Other mods read them with `mod.find(id).exports.option(key)`: `tradeEvos` from `adv_evos`, `shinyOdds` from `adv_shiny`, and `wild`, `timeOfDay`, `dexnav`, `dexnavCall`, `dexnavChain` and `dexStyle` from `adv_dex`. `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
 
 ## Wild Pokemon
 

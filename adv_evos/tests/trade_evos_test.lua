@@ -1,8 +1,8 @@
 -- TRADE EVOS against stand-ins of the engine's modules: run from the
--- repository's root with luajit adv_dex/tests/trade_evos_test.lua.
+-- repository's root with luajit adv_evos/tests/trade_evos_test.lua.
 package.path = "./?.lua;" .. package.path
-local TradeEvos = require("adv_dex.src.TradeEvos")
-local t = require("adv_dex.tests.kit").new()
+local TradeEvos = require("adv_evos.src.TradeEvos")
+local t = require("shared.tests.kit").new()
 local check = t.check
 
 -- The game's rows, as `Pokemon.evolutions` gives them.

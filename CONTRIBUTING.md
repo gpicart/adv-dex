@@ -17,9 +17,11 @@ Advance Dex is developed here, in the open: every change is a pull request to `m
 ## Layout
 
 - `adv_dex/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_dex/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+- `adv_shiny/`, `adv_evos/`: the parts that are already mods of their own, laid out the same way ([the plan](docs/dev/split-plan.md)). adv_dex depends on them.
+- `shared/`: what the mods have in common. Each mod carries its own copy in `src/shared/`: change the file in `shared/`, run `tools/sync_shared.sh`, commit both. A test fails when a copy differs.
 - `adv_debug/`: the debug menu to test the adv_* mods by hand ([its README](adv_debug/README.md)). Development only: never in a Release; `tools/release.sh --dev` packs it alone.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves and gpicart/adv-challenge: a change to one goes to all.
-- `docs/dev/`: the plan, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entry.
+- `docs/dev/`: the plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entries.
 
 ## Before a pull request
 
@@ -39,6 +41,6 @@ A driver plays the real game headless with the mod installed. It needs the playe
     VERSION=ruby RUBY_ROM=<path> tools/driver.sh adv_dex/tests/drivers/options.lua
     VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_dex/tests/drivers/options.lua
 
-`adv_debug/tests/drivers/debug.lua` drives the debug menu the same way, and `dex.lua` there its Advance Dex page.
+`adv_debug/tests/drivers/debug.lua` drives the debug menu the same way, and `dex.lua` there its Advance Dex page. Each mod's drivers are in its own `tests/drivers/`; `DRIVER_MODS="adv_shiny"` installs that one alone.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).
