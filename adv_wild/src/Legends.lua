@@ -6,7 +6,7 @@
 -- `refresh` puts them there each time a map is entered.
 local Legends = {}
 
-Legends.OWNER = "adv_dex:legends"
+Legends.OWNER = "adv_wild:legends"
 
 local PREFIXES = { EM = true, RU = true, SA = true, FR = true, LG = true }
 local FACE_DOWN = 8

@@ -4,16 +4,6 @@
 --   * the options (src/Options.lua) on the ADVANCE DEX page of the game's
 --     OPTIONS screen (src/shared/OptionsPage.lua), their values kept per save
 --     in the mod's save bucket (src/shared/Settings.lua);
---   * WILD: the species the player's version lacks, as guests on its maps
---     (src/Wild.lua, src/Guests.lua, src/guests/), and in the Pokedex's AREA
---     page (src/DexAreas.lua); on NATIONAL the other regions' too
---     (src/national/), with the National Pokedex from the start
---     (src/NationalDex.lua);
---   * TIME OF DAY: which of them come out by day and by night (src/Hours.lua,
---     src/HourTables.lua), by Advance Day's clock or Hoenn's;
---   * the legendaries (src/legends/): on the map (src/Legends.lua,
---     src/LegendArt.lua), the event islands' tickets (src/Tickets.lua), and
---     Kanto's three beasts, one after the other (src/Beasts.lua);
 --   * DEXNAV: the map's wild Pokemon, from the START menu, Hoenn's PokeNav
 --     or SELECT, a call to battle one of them, and the chain of the same
 --     species (src/nav/);
@@ -21,16 +11,16 @@
 --     where to find each Pokemon and how it evolves (src/dex/); its other
 --     models are key items the gym leaders give (src/dex/Models.lua).
 --
--- It is being split into five mods (docs/dev/split-plan.md): Advance Shiny and
--- Advance Evolutions are already on their own, and this one asks for them.
+-- It is being split into five mods (docs/dev/split-plan.md): Advance Wild,
+-- Advance Shiny and Advance Evolutions are already on their own, and this one
+-- asks for them.
 --
 -- Other mods read the options through
 -- `mod.find("adv_dex").exports.option(key)`.
 
 local MODULES = {
-  "shared.Engine", "shared.Settings", "shared.OptionsPage", "Options", "Guests", "guests.Hoenn", "guests.Kanto",
-  "national.Hoenn", "national.Kanto", "Wild", "Hours", "HourTables", "DexAreas", "NationalDex",
-  "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "ScriptRows", "Tickets", "Beasts", "ItemArt",
+  "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.ScriptRows", "shared.Story",
+  "shared.WildLink", "Options", "ItemArt",
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
   "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
   "nav.Select",
@@ -49,11 +39,11 @@ local function loadModules(src)
   return m
 end
 
--- What the steps below share: `mod`, the modules `m`, `option(key)` and
--- `force`, what a test asks for (src/Tests.lua).
+-- What the steps below share: `mod`, the modules `m`, `option(key)`,
+-- `find(id)` and `wild`, what Advance Wild answers.
 local function newApp(mod)
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
-  local app = { mod = mod, m = m, engine = m["shared.Engine"], force = {} }
+  local app = { mod = mod, m = m, engine = m["shared.Engine"] }
   m.Settings = m["shared.Settings"].new(m.Options)
   function app.option(key) return m.Settings.get(mod.save, key) end
   -- What another mod of the pack exports, nil when it is not there.
@@ -61,6 +51,7 @@ local function newApp(mod)
     local other = mod.find(id)
     return other and other.exports
   end
+  app.wild = m["shared.WildLink"].new(function() return app.find("adv_wild") end)
   return app
 end
 
@@ -69,148 +60,7 @@ local function installOptions(app)
   local m = app.m
   m["shared.OptionsPage"].add(app.mod, app.engine.module("ui.game3.option_rows"), m.Settings, function(key, value)
     return key ~= "dexStyle" or not app.models or m["dex.Models"].owns(app.models, value)
-  end, function(key)
-    if key == "timeOfDay" and app.option(key) == "on" and not app.hasClock() then return "NO CLOCK" end
   end)
-end
-
--- What the legendaries' steps ask the engine for (src/Legends.lua,
--- src/Tickets.lua and src/Beasts.lua say what each entry is).
-local function legendsEnv(app, parts)
-  local Space, Flags, Profile = parts.Space, parts.Flags, parts.Profile
-  local env = { Objects = parts.Objects, save = app.mod.save, ScriptRows = app.m.ScriptRows, called = {} }
-  local PREFIX = { emerald = "EM_", ruby = "RU_", sapphire = "SA_", firered = "FR_", leafgreen = "FR_" }
-  local function idOf(name) return parts.Pokemon.speciesFromName(name) end
-  function env.bundle() return Space.bundle end
-  -- One Island's maps have a prefix of their own.
-  function env.mapId(name)
-    return name:find("^SEVII_") and name or (PREFIX[Profile.active().id] or "") .. name
-  end
-  function env.session() return parts.Runtime.getSession() end
-  env.species, env.graphicsId = idOf, app.m.LegendArt.graphicsId
-  function env.flagId(flag) return tonumber(flag) or Flags.active().IDS[flag] end
-  function env.getFlag(id) return Flags.getFlag(Space.getStore(), nil, id) end
-  function env.clearFlag(id) Flags.setFlag(Space.getStore(), nil, id, false) end
-  function env.caught(name) return parts.Dex.isCaught(parts.Runtime.getSession().dex, idOf(name)) end
-  function env.toText(ascii) return parts.TextIR.fromAscii(ascii) end
-  function env.state()
-    return { game = Profile.active().id, family = Profile.active().family, wild = app.option("wild"),
-      badges = Flags.countBadges(Space.getStore()), league = env.getFlag(env.flagId("FLAG_SYS_GAME_CLEAR")) }
-  end
-  return env
-end
-
--- The legendaries on the map, the event islands' tickets and the beasts.
--- A region's maps are not in the other's games, so both can be installed.
-local function installLegends(app)
-  local parts = app.engine.parts({
-    Dex = "core.game3.dex",
-    Flags = "core.game3.scripting.flags",
-    Objects = "core.game3.objects",
-    OwSprites = "core.game3.ow_sprites",
-    Pokemon = "core.game3.pokemon",
-    Profile = "core.game3.profile",
-    Roamer = "core.game3.roamer",
-    Runtime = "core.game3.runtime",
-    Space = "core.game3.scripting.space",
-    TextIR = "core.game3.scripting.text_ir",
-  })
-  if not parts then return end
-  local m, env, events = app.m, legendsEnv(app, parts), app.mod.events
-  local Hoenn, Kanto = m["legends.Hoenn"], m["legends.Kanto"]
-  m.LegendArt.install(parts, function() return love and love.timer and love.timer.getTime() or 0 end)
-  for _, region in ipairs({ Hoenn, Kanto }) do
-    m.Legends.install(env, events, region.SPOTS)
-    m.Tickets.install(env, events, region)
-  end
-  m.Beasts.install(env, events, parts.Roamer)
-  app.legendsEnv = env
-  function app.spots() return (parts.Profile.active().family == "rse" and Hoenn or Kanto).SPOTS end
-  function app.legends() return m.Legends.spots(app.spots(), env.state()), env.mapId end
-end
-
--- The clock of TIME OF DAY: Advance Day's; without it Hoenn's own, with the
--- same hours of night.  FireRed and LeafGreen have none.
-local function installClock(app)
-  local parts = app.engine.parts({
-    Profile = "core.game3.profile", Rtc = "core.game3.rtc", Runtime = "core.game3.runtime",
-  })
-  local function advDay()
-    local other = app.mod.find("adv_day")
-    return other and other.exports and other.exports.isNight and other.exports
-  end
-  local function hoenn() return parts and parts.Profile.active().family == "rse" end
-  function app.hasClock() return (advDay() or hoenn()) and true or false end
-  function app.isNight()
-    local day, session = advDay(), parts and parts.Runtime.getSession()
-    if day then return day.isNight() end
-    if not (session and hoenn()) then return nil end
-    local hour = parts.Rtc.calcLocalTime(session).hours
-    return hour >= 20 or hour < 4
-  end
-end
-
--- What TIME OF DAY asks the game for (src/HourTables.lua).
-local function hoursEnv(app, parts)
-  local env, sides = {}, nil
-  -- Towns, cities, routes and the sea, by pret's MAP_TYPE_*.
-  local OPEN_SKY = { [1] = true, [2] = true, [3] = true, [6] = true }
-  function env.hour()
-    if app.option("timeOfDay") == "off" then return nil end
-    local night = app.isNight()
-    if night == nil then return nil end
-    return night and "night" or "day"
-  end
-  function env.sides()
-    sides = sides or app.m.Hours.sides(parts.Pokemon.speciesFromName)
-    return sides
-  end
-  function env.outdoors(mapId)
-    local game = parts.Runtime._game
-    local def = game and game.data.maps[mapId]
-    return def ~= nil and OPEN_SKY[tonumber(def.mapType)] == true
-  end
-  function env.random(n) return parts.Rng.Random() % n end
-  return env
-end
-
--- The guests in the wild, and them and the legendaries in the Pokedex.
-local function installWild(app)
-  local parts = app.engine.parts({
-    Bridge = "core.game3.battle_bridge",
-    Encounters = "core.game3.encounters",
-    Map = "core.game3.map",
-    Pokemon = "core.game3.pokemon",
-    Profile = "core.game3.profile",
-    Rng = "core.game3.rng",
-    PokedexData = "core.game3.pokedex_data",
-    Family = "import.gba.family",
-    Sections = "import.gba.map_sections_extract",
-    Area = "ui.game3.rse.pokedex_area",
-    Catalog = "import.gba.map_catalog",
-    Runtime = "core.game3.runtime",
-  })
-  if not parts then return end
-  local function mode() return app.option("wild") end
-  local function enabled() return mode() ~= "game" end
-  app.hours = app.m.HourTables.new(app.m, hoursEnv(app, parts))
-  app.atlas = app.m.Wild.install(app.m, parts, mode, app.force, app.hours)
-  app.m.DexAreas.installHoenn(parts, app.atlas, enabled, app.legends)
-  app.m.DexAreas.installKanto(parts, app.atlas, enabled, app.legends)
-end
-
--- The National Pokedex from the start, with WILD on NATIONAL.
-local function installNationalDex(app)
-  local parts = app.engine.parts({
-    Dex = "core.game3.dex",
-    PokedexData = "core.game3.pokedex_data",
-    Evolution = "core.game3.evolution",
-    HoennDex = "ui.game3.rse.pokedex",
-    KantoDex = "ui.game3.pokedex",
-    Summary = "ui.game3.summary_menu",
-    RubySummary = "ui.game3.rs.summary_menu",
-  })
-  if parts then app.m.NationalDex.install(parts, function() return app.option("wild") == "national" end) end
 end
 
 -- A map's name as the game writes it, without the floor.
@@ -238,11 +88,11 @@ local function dexNavEnv(app, parts)
   end)
   function env.ways()
     local header, def = wildTable(parts, parts.Map.current), parts.Map.currentDef()
-    local guests = app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil
-    local land, mark = m["nav.Ways"].landOf(def and tonumber(def.mapType)), app.hours.marker(parts.Map.current, true)
-    return m["nav.Ways"].of(header, guests, m.Guests.AREAS, m.Wild.GUEST_ODDS, land, mark)
+    local land = m["nav.Ways"].landOf(def and tonumber(def.mapType))
+    return m["nav.Ways"].of(header, app.wild.guests(header), m["shared.Areas"], app.wild.guestOdds(), land,
+      app.wild.marker(parts.Map.current, true))
   end
-  env.hour = app.hours.hour
+  env.hour = app.wild.hour
   function env.title() return placeName(parts, parts.Map.current, parts.Map.currentDef()) end
   function env.state(species)
     local dex = parts.Runtime.getSession().dex
@@ -353,7 +203,7 @@ local function installPokeNav(app)
 end
 
 -- The Pokedex's other models: their items, their pictures and the professor
--- who gives them.  After installLegends, whose env it shares.
+-- who gives them.
 local function installModels(app)
   local parts = app.engine.parts({
     Bag = "core.game3.bag",
@@ -361,7 +211,8 @@ local function installModels(app)
     Items = "core.game3.items_data",
     KantoBag = "ui.game3.bag_chrome",
   })
-  if not (parts and app.legendsEnv) then return end
+  local story = app.engine.parts(app.m["shared.Story"].PARTS)
+  if not (parts and story) then return end
   local Models, numbers = app.m["dex.Models"], {}
   local function look(value)
     if value then app.m.Settings.set(app.mod.save, "dexStyle", value) end
@@ -371,13 +222,14 @@ local function installModels(app)
   for _, id in ipairs(refused) do print("[adv_dex] item refused: " .. id) end
   for _, row in ipairs(Models.ROWS) do numbers[row.number] = row.item end
   app.m.ItemArt.install(parts, numbers)
-  local env = setmetatable({}, { __index = app.legendsEnv })
+  local env = app.m["shared.Story"].new(story)
+  env.save = app.mod.save
   function env.has(number)
     local session = env.session()
     return session ~= nil and session.bag ~= nil and parts.Bag.has(session.bag, number, 1)
   end
   function env.put(number, on) parts.Bag.set(env.session().bag, number, on and 1 or 0) end
-  Models.install(app.m.ScriptRows, env, app.mod.events)
+  Models.install(app.m["shared.ScriptRows"], env, app.mod.events)
   app.models, app.look = env, look
 end
 
@@ -387,23 +239,19 @@ local function pokedexOwn(app, parts)
   return {
     m = app.m, option = app.option, evos = function() return app.find("adv_evos") end,
     ui = nav.ui, state = nav.state, sound = nav.sound, open = nav.open, close = nav.close,
-    legends = function() return (app.legends()) end,
-    mapId = function(name) return select(2, app.legends())(name) end,
+    wild = app.wild, mapId = app.models.mapId,
     maps = function() return parts.Runtime._game.data.maps end,
-    guests = function(header) return app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil end,
-    mark = app.hours.marker,
-    byHour = function() return app.hours.hour() ~= nil end,
     wildTable = function(id) return wildTable(parts, id) end,
     placeName = function(id, def) return placeName(parts, id, def) end,
-    news = function() return app.models and app.m["dex.Models"].news(app.models) end,
+    news = function() return app.m["dex.Models"].news(app.models) end,
     national = function()
       local session = parts.Runtime.getSession()
-      return app.option("wild") == "national" or parts.PokedexData.isNationalUnlocked(session, session.dex)
+      return app.wild.mode() == "national" or parts.PokedexData.isNationalUnlocked(session, session.dex)
     end,
   }
 end
 
--- The new Pokedex.  After installDexNav and installLegends, which it asks.
+-- The new Pokedex.  After installDexNav and installModels, which it asks.
 local function installPokedex(app)
   local parts = app.engine.parts({
     Audio = "core.game3.audio",
@@ -422,7 +270,7 @@ local function installPokedex(app)
     Sections = "import.gba.map_sections_extract",
     Space = "core.game3.scripting.space",
   })
-  if not (parts and app.dexNav and app.legends) then return end
+  if not (parts and app.dexNav and app.models) then return end
   local env = app.m["dex.Game"].new(parts, pokedexOwn(app, parts))
   local function on() return app.option("dexStyle") ~= "game" end
   local function open(onClose) app.m["dex.Pokedex"].open(app.m, env, onClose) end
@@ -435,10 +283,6 @@ end
 
 local function exportAll(exports, app)
   app.m.Settings.export(exports, app.mod.save)
-  -- WILD's guests by map number: { land = slots, fishing = slots ... }.
-  exports.guests = function() return app.atlas and app.atlas.maps() or {} end
-  -- The legendaries' spots of the running game (src/legends/).
-  exports.legends = function() return app.legends and (app.legends()) or {} end
   -- How to get a species in this save, as the WHERE tab says it.
   exports.where = function(species) return app.pokedex and app.pokedex.where(species) or {} end
   -- For the debug menu and tests, nothing a player needs.
@@ -448,10 +292,6 @@ end
 return function(mod)
   local app = newApp(mod)
   installOptions(app)
-  installLegends(app)
-  installClock(app)
-  installWild(app)
-  installNationalDex(app)
   installChain(app)
   installDexNav(app)
   installSelect(app)

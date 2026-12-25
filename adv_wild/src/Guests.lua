@@ -3,17 +3,6 @@
 -- the game's, with the game's own odds.
 local Guests = {}
 
--- The areas a line can name: the game's table they are in, where they start
--- there, and the odds of each slot (pret ENCOUNTER_CHANCE_*).
-Guests.AREAS = {
-  { key = "land", field = "land", from = 1, odds = { 20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1 } },
-  { key = "water", field = "water", from = 1, odds = { 60, 30, 5, 4, 1 } },
-  { key = "rocks", field = "rocks", from = 1, odds = { 60, 30, 5, 4, 1 } },
-  { key = "old", field = "fishing", from = 1, odds = { 70, 30 } },
-  { key = "good", field = "fishing", from = 3, odds = { 60, 20, 20 } },
-  { key = "super", field = "fishing", from = 6, odds = { 40, 40, 15, 4, 1 } },
-}
-
 -- "SPECIES share lowest-highest, ..." as { name, share, min, max } rows.
 function Guests.parse(line)
   local out = {}

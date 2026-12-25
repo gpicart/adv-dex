@@ -51,7 +51,8 @@ return function(game)
     assert(untilTrue(function() return game.phase == "boot" and game.boot end), "boot not reached")
     local all = game.mods.exports
     debug = all.adv_debug
-    dex, shiny, evos = all.adv_dex, all.adv_shiny, all.adv_evos
+    dex = require("mods.adv_debug.src.DexMods").exports(function(id) return { exports = all[id] } end)
+    shiny, evos = all.adv_shiny, all.adv_evos
     menu = assert(debug, "adv_debug is not loaded").menu
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     assert(untilTrue(function() return Runtime.getSession() and game.phase == "field" end), "field not reached")
@@ -193,7 +194,7 @@ return function(game)
 
   local function standing(spot)
     for _, def in ipairs(Objects.runtimeByMap[dex.tests.legendMap(spot)] or {}) do
-      if def.scriptKey == "adv_dex:legends:" .. spot.name then return true end
+      if def.scriptKey == "adv_wild:legends:" .. spot.name then return true end
     end
     return false
   end

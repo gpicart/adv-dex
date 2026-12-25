@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- TRADE EVOS and SHINY ODDS are mods of their own, Advance Evolutions and Advance Shiny. Each works alone, and Advance Dex asks for both. Their options stay on the ADVANCE DEX page, and go back to their defaults in a save of an earlier test build.
+- Advance Dex comes in parts: WILD, TIME OF DAY and the legendaries are Advance Wild, TRADE EVOS is Advance Evolutions and SHINY ODDS is Advance Shiny. Each works alone, and Advance Dex asks for the three. Their options stay on the ADVANCE DEX page. In a save of an earlier test build they go back to their defaults, and the legendaries it added stand on their spots again, even those already caught.
 - OPTIONS has an ADVANCE DEX page (WILD, TIME OF DAY, TRADE EVOS, SHINY ODDS, DEXNAV, DEXNAV CALL, DEXNAV CHAIN, DEX STYLE), kept per save.
 - TRADE EVOS: Kadabra, Machoke, Graveler and Haunter evolve at level 37; the evolutions by trade with an item take that item from the bag like a stone. In FireRed and LeafGreen Eevee takes a Sun Stone (Espeon) or a Moon Stone (Umbreon), and Feebas evolves at 37.
 - SHINY ODDS: an extra shiny roll for every wild, scripted and roaming Pokemon, gift, starter, prize, fossil and Egg. 1 in 512 by default.

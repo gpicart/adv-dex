@@ -64,7 +64,7 @@ check(wild and wild.label == "WILD" and wild.value() == "REGION", "the first row
 if wild then wild.step(nil, 1) end
 check(store.data["option.wild"] == "national" and wild.value() == "NATIONAL", "RIGHT sets NATIONAL in the save")
 -- A row can show something else in place of its value.
-local noticed = OptionsPage.append({}, Mods.settings("adv_dex"), store, nil, function(key)
+local noticed = OptionsPage.append({}, Mods.settings("adv_wild"), store, nil, function(key)
   return key == "timeOfDay" and "NO CLOCK" or nil
 end)
 check(noticed[1].value() == "NATIONAL" and noticed[2].value() == "NO CLOCK", "TIME OF DAY says there is no clock")

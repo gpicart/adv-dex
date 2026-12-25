@@ -1,11 +1,12 @@
 -- Driver: TIME OF DAY in the real game (tools/driver.sh), with Advance Day's
 -- folder beside it or without:
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/hours.lua [<adv_day>]
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_wild/tests/drivers/hours.lua [<adv_day>]
 --
 -- Rolls thousands of encounters by night and by day through the engine on a
 -- route, and walks on it.  Without Advance Day, Hoenn goes by its own clock
--- and Kanto must not change.  Prints PASS/FAIL lines and quits with the count.
+-- and Kanto must not change.  With the new Pokedex installed, its WHERE too.
+-- Prints PASS/FAIL lines and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 local KANTO = VERSION == "firered" or VERSION == "leafgreen"
@@ -92,12 +93,12 @@ return function(game)
   end
 
   -- The Pokedex's WHERE: the same shares, for each half of the day.
-  local function where()
+  local function where(pokedex)
     local clock, place = day or not KANTO, map:match("ROUTE_?%d+"):gsub("ROUTE_?", "ROUTE ")
     for column, hour in ipairs({ "share", "day", "night" }) do
       local got = {}
       for name in pairs(want) do
-        for _, row in ipairs(dex.where(Pokemon.speciesFromName(name))) do
+        for _, row in ipairs(pokedex.where(Pokemon.speciesFromName(name))) do
           if row.name == place and row.icon == "land" then got[name] = row[hour] or row.share end
         end
       end
@@ -106,7 +107,9 @@ return function(game)
     dex.setOption("timeOfDay", "off")
     local marked = 0
     for name in pairs(want) do
-      for _, row in ipairs(dex.where(Pokemon.speciesFromName(name))) do if row.side then marked = marked + 1 end end
+      for _, row in ipairs(pokedex.where(Pokemon.speciesFromName(name))) do
+        if row.side then marked = marked + 1 end
+      end
     end
     check(marked == 0, "OFF: WHERE has no marks")
     dex.setOption("timeOfDay", "on")
@@ -114,7 +117,7 @@ return function(game)
 
   -- What the lists say of a family's first, they say of all of it.
   local function families()
-    local Hours = require("mods.adv_dex.src.Hours")
+    local Hours = require("mods.adv_wild.src.Hours")
     local sides, odd, known = Hours.sides(Pokemon.speciesFromName), {}, 0
     for name in (Hours.NIGHT .. " " .. Hours.DAY):gmatch("%S+") do
       if not Pokemon.speciesFromName(name) then odd[#odd + 1] = name .. "?" end
@@ -147,7 +150,7 @@ return function(game)
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end
     U.wait(120)
-    dex = game.mods.exports.adv_dex
+    dex = game.mods.exports.adv_wild
     day = game.mods.exports.adv_day
     print(VERSION .. (day and ": with" or ": without") .. " Advance Day")
     local session = Runtime.getSession()
@@ -155,7 +158,7 @@ return function(game)
     require("src.core.game3.party").giveMon(session, 25, 5)
     families()
     hours()
-    where()
+    if game.mods.exports.adv_dex then where(game.mods.exports.adv_dex) end
     walk()
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end

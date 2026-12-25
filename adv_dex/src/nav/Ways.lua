@@ -1,9 +1,9 @@
 -- The DexNav's data: each way of meeting wild Pokemon on a map, with who
 -- comes that way, how often and at what levels.  Pure Lua, over the game's
--- encounter table of the map and WILD's guests on it (src/Wild.lua).
+-- encounter table of the map and WILD's guests on it (src/shared/WildLink.lua).
 local Ways = {}
 
--- By the areas' keys (Guests.AREAS), and the land's other two looks.
+-- By the areas' keys (shared/Areas.lua), and the land's other two looks.
 Ways.LABELS = {
   land = "GRASS", cave = "CAVE", floor = "INSIDE", water = "SURF", rocks = "ROCK SMASH",
   old = "OLD ROD", good = "GOOD ROD", super = "SUPER ROD",
@@ -35,10 +35,10 @@ end
 -- guest } ... } }.
 --   header     the game's table for the map, nil for none;
 --   guests     its guests' slots by field, nil for none;
---   areas      Guests.AREAS;
+--   areas      shared/Areas.lua;
 --   guestOdds  one encounter in this many is a guest;
 --   land       what the map's land is: "land", "cave" or "floor";
---   mark       marks a way's rows by the hour (HourTables.marker), or nil.
+--   mark       marks a way's rows by the hour (WildLink.marker), or nil.
 function Ways.of(header, guests, areas, guestOdds, land, mark)
   local out = {}
   for _, area in ipairs(areas) do

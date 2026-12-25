@@ -1,11 +1,12 @@
 -- TIME OF DAY: the species' halves, what each hour does with the slots, and
 -- the tables a roll gets, with the engine's modules stood in for: run from
--- the repository's root with luajit adv_dex/tests/hours_test.lua.
+-- the repository's root with luajit adv_wild/tests/hours_test.lua.
 package.path = "./?.lua;" .. package.path
-local Guests = require("adv_dex.src.Guests")
-local Hours = require("adv_dex.src.Hours")
-local HourTables = require("adv_dex.src.HourTables")
-local Wild = require("adv_dex.src.Wild")
+local Guests = require("adv_wild.src.Guests")
+local Hours = require("adv_wild.src.Hours")
+local HourTables = require("adv_wild.src.HourTables")
+local Wild = require("adv_wild.src.Wild")
+local AREAS = require("shared.Areas")
 local t = require("shared.tests.kit").new()
 local check = t.check
 
@@ -48,7 +49,7 @@ local env = {
   hour = function() return now end, sides = function() return sides end,
   outdoors = function(id) return id == "route" end, random = function() return random end,
 }
-local m = { Guests = Guests, Hours = Hours, Wild = Wild }
+local m = { ["shared.Areas"] = AREAS, Hours = Hours, Wild = Wild }
 local tables = HourTables.new(m, env)
 local fields = tables.fields("route", route, nil, nil)
 check(fields.land[1].species == "RATTATA" and fields.land[7].species == "ZIGZAGOON", "at night the grass is Rattata's")
@@ -99,7 +100,7 @@ check(list[1].side == nil, "nor where the hour changes nothing")
 -- Through the roll, over a whole table: shares, and the table back.
 local function lcg() random = (random * 1103515245 + 12345) % 2147483648; return math.floor(random / 65536) end
 env.random = function(n) return lcg() % n end
-local odds = Guests.AREAS[1].odds
+local odds = AREAS[1].odds
 local function read(id)
   local slots, at = ({ route = route, house = house })[id].land.slots, lcg() % 100
   for i = 1, 12 do
@@ -112,7 +113,7 @@ local Encounters = {
   onStep = read, rollSweetScent = read, rollRocks = read, rollFishing = read,
   tableFor = function(id) return ({ route = route, house = house })[id] end,
 }
-Wild.install({ Guests = Guests }, {
+Wild.install({ Guests = Guests, ["shared.Areas"] = AREAS }, {
   Bridge = {}, Encounters = Encounters, Map = {}, Pokemon = {}, Profile = {}, Rng = { Random = lcg },
 }, function() return "game" end, nil, tables)
 local own, count = route.land.slots, {}

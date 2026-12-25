@@ -1,5 +1,5 @@
 -- The DexNav's drawings, from gleaming_dexnav (Gleaming Crystal's DexNav):
--- a tile per way of meeting a Pokemon, by the areas' keys (Guests.AREAS)
+-- a tile per way of meeting a Pokemon, by the areas' keys (shared/Areas.lua)
 -- plus the land's other two looks, and the caught mark.
 --
 -- A drawing is rows of characters: "." is clear, any other character is a

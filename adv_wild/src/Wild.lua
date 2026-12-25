@@ -44,7 +44,7 @@ end
 -- game's slot where no guest took it.  `lines` = { guests, choices }.
 local function buildMap(m, engine, header, lines)
   local out
-  for _, area in ipairs(m.Guests.AREAS) do
+  for _, area in ipairs(m["shared.Areas"]) do
     local native = header[area.field] and header[area.field].slots
     if native then
       local known = nativeSpecies(native, area)
@@ -186,7 +186,7 @@ local function wrapBattle(engine, atlas, mode)
   end
 end
 
--- `mod`'s modules `m` (Guests and the guests' tables), the engine's Bridge,
+-- `mod`'s modules `m` (Guests, shared.Areas and the guests' tables), the engine's Bridge,
 -- Encounters, Map, Pokemon, Profile and Rng, `mode()`, WILD's value, and
 -- `force`, what a test asks for, and `hours`, TIME OF DAY's slots (both
 -- optional).  Answers the atlas, for the Pokedex.

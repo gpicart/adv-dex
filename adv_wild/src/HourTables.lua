@@ -25,7 +25,7 @@ end
 -- Every area's plan (Hours.plan) by its key, for the map of `header`.
 local function plansOf(m, env, header, guests, hour)
   local out = {}
-  for _, area in ipairs(m.Guests.AREAS) do
+  for _, area in ipairs(m["shared.Areas"]) do
     local own = not LEFT_OUT[area.key] and header[area.field] and header[area.field].slots
     if own then
       local rows = rowsOf(area, own, guests and guests[area.field], 1 / m.Wild.GUEST_ODDS)
@@ -35,7 +35,7 @@ local function plansOf(m, env, header, guests, hour)
   return out
 end
 
--- `m` has Hours, Guests and Wild; `env`: hour() ("night", "day", or nil with
+-- `m` has Hours, Wild and shared.Areas; `env`: hour() ("night", "day", or nil with
 -- the option off or no clock), sides() (Hours.sides), outdoors(mapId) and
 -- random(n).
 function HourTables.new(m, env)
@@ -55,7 +55,7 @@ function HourTables.new(m, env)
     if not (plans and next(plans)) then return current end
     local out, draw, at = {}, env.random(GRAIN) / GRAIN, env.random(GRAIN) / GRAIN
     for field, slots in pairs(current or {}) do out[field] = slots end
-    for _, area in ipairs(m.Guests.AREAS) do
+    for _, area in ipairs(m["shared.Areas"]) do
       local plan = plans[area.key]
       if plan and draw < plan.chance then
         local slots = out[area.field] or header[area.field].slots

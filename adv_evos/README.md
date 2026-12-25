@@ -23,7 +23,7 @@ With TRADE EVOS on ON:
 | Eevee, only in FireRed and LeafGreen | Sun Stone (Espeon) or Moon Stone (Umbreon) |
 | Feebas, only in FireRed and LeafGreen | At level 37 |
 
-The item is spent. An evolution by level happens on a level up, so one already past 37 evolves on its next. An Everstone stops all of them, and a real trade still works. FireRed and LeafGreen keep their own rule: nothing evolves into a species over 151 before the National Dex, unless Advance Dex is there with WILD on NATIONAL.
+The item is spent. An evolution by level happens on a level up, so one already past 37 evolves on its next. An Everstone stops all of them, and a real trade still works. FireRed and LeafGreen keep their own rule: nothing evolves into a species over 151 before the National Dex, unless Advance Wild is there with WILD on NATIONAL.
 
 The clerk who sells the vitamins (Lilycove Department Store 3F, Celadon Department Store 5F) also sells the items: King's Rock, Metal Coat, Dragon Scale, Up-Grade, Deep Sea Tooth, Deep Sea Scale and the evolution stones, at the game's prices. The Moon Stone, which has none, costs what the others do.
 

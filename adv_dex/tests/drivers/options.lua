@@ -118,7 +118,7 @@ return function(game)
     for _ = 1, 3 do press("down") end
     press("left")
     check(shown() == changed, "changed with the pad: " .. shown())
-    check(exports.option("wild") == "national", "the export answers NATIONAL")
+    check(mods.exports.adv_wild.option("wild") == "national", "the export answers NATIONAL")
     shot("phase1-3-changed")
     press("b")
     press("b")

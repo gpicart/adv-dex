@@ -1,14 +1,14 @@
 -- The legendaries on the map and the event islands' tickets, with the
 -- engine's modules stood in for: run from the repository's root with
--- luajit adv_dex/tests/legends_test.lua.
+-- luajit adv_wild/tests/legends_test.lua.
 package.path = "./?.lua;" .. package.path
-local Legends = require("adv_dex.src.Legends")
-local LegendArt = require("adv_dex.src.LegendArt")
-local Tickets = require("adv_dex.src.Tickets")
-local ScriptRows = require("adv_dex.src.ScriptRows")
-local Hoenn = require("adv_dex.src.legends.Hoenn")
-local Kanto = require("adv_dex.src.legends.Kanto")
-local Beasts = require("adv_dex.src.Beasts")
+local Legends = require("adv_wild.src.Legends")
+local LegendArt = require("adv_wild.src.LegendArt")
+local Tickets = require("adv_wild.src.Tickets")
+local ScriptRows = require("shared.ScriptRows")
+local Hoenn = require("adv_wild.src.legends.Hoenn")
+local Kanto = require("adv_wild.src.legends.Kanto")
+local Beasts = require("adv_wild.src.Beasts")
 local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check

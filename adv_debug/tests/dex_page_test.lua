@@ -19,7 +19,7 @@ local function choose(label)
   press("a")
 end
 
--- The mods: Advance Dex, and Advance Shiny and Advance Evolutions beside it.
+-- The mods, the wild and the Pokedex parts as one.
 local values = { wild = "region", dexnavChain = "on" }
 local chain, models, called = {}, { dark = false }, nil
 local exports = {
@@ -92,7 +92,7 @@ menu:open()
 choose("Advance Dex")
 t.equal(#menu:top().rows, 1, "Advance Shiny alone: its option")
 press("select")
-t.equal(#menu:top().rows, 1, "and its test")
+t.equal(#menu:top().rows, 2, "its test, and the count of those caught")
 press("select")
 press("b")
 installed.adv_dex, installed.adv_evos = exports, evos

@@ -2,7 +2,7 @@
 -- luajit adv_dex/tests/ways_test.lua.
 package.path = "./?.lua;" .. package.path
 local Ways = require("adv_dex.src.nav.Ways")
-local Guests = require("adv_dex.src.Guests")
+local AREAS = require("shared.Areas")
 local Cursor = require("adv_dex.src.nav.Cursor")
 local Icons = require("adv_dex.src.nav.Icons")
 local t = require("shared.tests.kit").new()
@@ -22,7 +22,7 @@ local header = {
 }
 local function near(a, b) return math.abs(a - b) < 1e-6 end
 
-local ways = Ways.of(header, nil, Guests.AREAS, 4)
+local ways = Ways.of(header, nil, AREAS, 4)
 check(#ways == 4 and ways[1].key == "land" and ways[2].key == "old" and ways[4].label == "SUPER ROD",
   "a line per way there is, in order")
 local grass = ways[1].rows
@@ -32,7 +32,7 @@ check(grass[2].min == 1 and grass[2].max == 4 and grass[1].max == 14, "levels of
 check(ways[2].rows[1].species == 129 and near(ways[2].rows[1].share, 70), "each rod has its own slots")
 
 local mine = { land = slots(12, function(i) return i <= 2 and 10 or 43, 7, 30 end).slots }
-ways = Ways.of(header, mine, Guests.AREAS, 4)
+ways = Ways.of(header, mine, AREAS, 4)
 local by, sum = {}, 0
 for _, row in ipairs(ways[1].rows) do by[row.species], sum = row, sum + row.share end
 check(near(sum, 100), "with guests it is still 100")
@@ -42,7 +42,7 @@ check(by[11].max == 14 and by[10].max == 30, "levels take the guests' slots in")
 check(near(ways[2].rows[1].share, 70), "a way without guests is the game's")
 
 local marked = {}
-local turned = Ways.of(header, nil, Guests.AREAS, 4, nil, function(key, list)
+local turned = Ways.of(header, nil, AREAS, 4, nil, function(key, list)
   marked[#marked + 1] = key
   for _, row in ipairs(list) do row.share = 100 - row.share end
 end)
@@ -56,11 +56,11 @@ end
 check(#Ways.meeting(ways, 118) == 3 and Ways.meeting(ways, 118)[1].way.key == "old", "every way of meeting one")
 local own, all = Ways.count(ways, function(species) return species == 129 end)
 check(own == 1 and all == 5, "a species counts once")
-check(#Ways.of(nil, nil, Guests.AREAS, 4) == 0, "a map with no wild Pokemon")
-check(Ways.of(header, nil, Guests.AREAS, 4, Ways.landOf(4))[1].label == "CAVE"
+check(#Ways.of(nil, nil, AREAS, 4) == 0, "a map with no wild Pokemon")
+check(Ways.of(header, nil, AREAS, 4, Ways.landOf(4))[1].label == "CAVE"
   and Ways.landOf(8) == "floor" and Ways.landOf(3) == "land", "what the land is, by the map's type")
 
-for _, area in ipairs(Guests.AREAS) do
+for _, area in ipairs(AREAS) do
   check(Icons.WAYS[area.key] and Ways.LABELS[area.key], area.key .. " has a tile and a label")
 end
 

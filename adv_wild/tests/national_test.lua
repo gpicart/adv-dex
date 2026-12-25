@@ -1,7 +1,7 @@
 -- NATIONAL's Pokedex, with the engine's modules stood in for: run from the repository's root with
--- luajit adv_dex/tests/national_test.lua.
+-- luajit adv_wild/tests/national_test.lua.
 package.path = "./?.lua;" .. package.path
-local NationalDex = require("adv_dex.src.NationalDex")
+local NationalDex = require("adv_wild.src.NationalDex")
 local t = require("shared.tests.kit").new()
 local check = t.check
 
