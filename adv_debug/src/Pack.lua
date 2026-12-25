@@ -29,6 +29,16 @@ local function addOptions(all, owner)
   function all.setOption(key, value) owner[key].setOption(key, value) end
 end
 
+-- `all`, answering what it has not with the first of `there` (mods' exports)
+-- that has it.
+function Pack.any(all, there)
+  return setmetatable(all, { __index = function(_, key)
+    for _, exports in ipairs(there) do
+      if exports[key] ~= nil then return exports[key] end
+    end
+  end })
+end
+
 -- `find(id)` is mod.find, `ids` the pack's mods.  Exports as one mod has them,
 -- nil when none of them is there.  Of anything else, the first mod's that
 -- has it.
@@ -46,11 +56,7 @@ function Pack.exports(find, ids)
   if not next(owner) then return nil end
   sort(all.Settings.ROWS)
   addOptions(all, owner)
-  return setmetatable(all, { __index = function(_, key)
-    for _, exports in ipairs(there) do
-      if exports[key] ~= nil then return exports[key] end
-    end
-  end })
+  return Pack.any(all, there)
 end
 
 return Pack

@@ -1,10 +1,11 @@
--- Driver: the Advance Dex pack beside adv_challenge and adv_moves in the real game
--- (tools/driver.sh, with both mods' folders from their own repositories):
+-- Driver: the Advance Dex pack beside Advance Challenge's and Advance Moves' in
+-- the real game (tools/driver.sh, with their mods' folders from their own
+-- repositories):
 --
---   VERSION=emerald tools/driver.sh adv_dex/tests/drivers/together.lua <adv_challenge> <adv_moves>
+--   VERSION=emerald tools/driver.sh adv_dex/tests/drivers/together.lua <each folder>...
 --
--- adv_challenge's WILD SCALING on WILD's guests and on the DexNav's chain,
--- adv_moves' learnsets and types in the Pokedex, WILD on NATIONAL.  Prints
+-- Advance Scaling's WILD SCALING on WILD's guests and on the DexNav's chain,
+-- Advance Moves' learnsets and types in the Pokedex, WILD on NATIONAL.  Prints
 -- PASS/FAIL lines, writes a screenshot to SHOT_DIR and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
@@ -101,7 +102,7 @@ return function(game)
     check(untilTrue(function() return screen.entry and not screen.swipe end, 200), "A: the entry")
     press("left")
     shot("moves")
-    check(screen.entry.view.tab == "MOVES" and #screen.entry.view.page() > 0, "with adv_moves' moves")
+    check(screen.entry.view.tab == "MOVES" and #screen.entry.view.page() > 0, "with Advance Moves' moves")
     local bad = 0
     for nat = 1, 386 do
       screen.entry.view.show(Pokemon.speciesFromNational(nat))
@@ -121,8 +122,9 @@ return function(game)
       return
     end
     U.wait(60)
-    session, dex, challenge = Runtime.getSession(), game.mods.exports.adv_pokedex, game.mods.exports.adv_challenge
-    if not check(dex and challenge and game.mods.exports.adv_moves, "the Pokedex and both mods are in") then return end
+    session, dex, challenge = Runtime.getSession(), game.mods.exports.adv_pokedex, game.mods.exports.adv_scaling
+    local moves = game.mods.exports.adv_movesets or game.mods.exports.adv_moves
+    if not check(dex and challenge and moves, "the Pokedex, the scaling and the moves are in") then return end
     session.party = {}
     for _ = 1, 3 do Party.giveMon(session, Pokemon.speciesFromName("RATTATA"), 60) end
     challenge.setOption("wildScaling", "on")

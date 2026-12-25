@@ -11,7 +11,7 @@
   "games": ["gen3"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["adv_moves", "adv_challenge", "adv_scaling", "adv_shiny", "adv_evos"],
+  "optional_dependencies": ["adv_moves", "adv_fairy", "adv_movesets", "adv_challenge", "adv_scaling", "adv_shiny", "adv_evos"],
   "conflicts": ["adv_dex@<0.2.0"],
   "permissions": ["engine_internals"],
   "description": "The wild Pokemon your version lacks, from its region or from all of them, the ones of the day and of the night, and every legendary, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Set per save on the ADVANCE DEX page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

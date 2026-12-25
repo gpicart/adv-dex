@@ -1,4 +1,4 @@
--- The options a mod declares with `mod.options`, in the shape
+-- The options mods declare with `mod.options`, in the shape
 -- src/ModPage.lua reads (Settings.ROWS, options(), setOption).  They are the
 -- ones of the game's MODS screen: they belong to the game, not to a save.
 local ModOptions = {}
@@ -13,21 +13,27 @@ local function valuesOf(row)
   return values
 end
 
--- `parts`: the engine's Runtime and ManagerState.  `atStart`: the keys the
--- mod reads only when the game starts, { [key] = true }.
-function ModOptions.new(parts, id, atStart)
-  local function loader() return parts.Runtime._game.mods end
-  local schema, rows = loader().optionSchemas[id] or {}, {}
-  for i, row in ipairs(schema) do rows[i] = { key = row.key, label = row.label, values = valuesOf(row) } end
+-- `parts`: the engine's Runtime and ManagerState.  `ids`: the mods, whose
+-- options go one after the other; one that is not there has none.
+-- `atStart`: the keys they read only when the game starts, { [key] = true }.
+function ModOptions.new(parts, ids, atStart)
+  local schemas = parts.Runtime._game.mods.optionSchemas
+  local rows, declared, owner = {}, {}, {}
+  for _, id in ipairs(ids) do
+    for _, row in ipairs(schemas[id] or {}) do
+      rows[#rows + 1] = { key = row.key, label = row.label, values = valuesOf(row) }
+      declared[row.key], owner[row.key] = row, id
+    end
+  end
   -- The engine's own reader and writer, which only ask for the game.
   local manager = setmetatable({ game = parts.Runtime._game }, { __index = parts.ManagerState })
   local self = { Settings = { ROWS = rows } }
   function self.options()
     local now = {}
-    for _, row in ipairs(schema) do now[row.key] = manager:optionValue(id, row) end
+    for key, row in pairs(declared) do now[key] = manager:optionValue(owner[key], row) end
     return now
   end
-  function self.setOption(key, value) return manager:setOption(id, key, value) end
+  function self.setOption(key, value) return manager:setOption(owner[key], key, value) end
   function self.note(key) return atStart[key] and "It counts from the next start of the game" or nil end
   return self
 end

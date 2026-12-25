@@ -2,7 +2,7 @@
 -- there.
 local CardView = {}
 
--- By the engine's type number; adv_moves registers Fairy as 18.
+-- By the engine's type number; Advance Fairy registers Fairy as 18.
 local TYPES = {
   [0] = { "NORMAL", 168, 168, 120 }, { "FIGHT", 192, 48, 40 }, { "FLYING", 168, 144, 240 },
   { "POISON", 160, 64, 160 }, { "GROUND", 224, 192, 104 }, { "ROCK", 184, 160, 56 },

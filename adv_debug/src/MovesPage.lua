@@ -1,15 +1,17 @@
--- Advance Moves' page: its moves, TMs, items and tutors at hand, their
+-- Advance Moves' page, with what the installed parts of the pack have
+-- (src/MovesMods.lua): its moves, TMs, items and tutors at hand, their
 -- animations, and foes that show a move's category.
 local MODULE = ...
 local List = require(MODULE:gsub("MovesPage$", "List"))
 local Names = require(MODULE:gsub("MovesPage$", "Names"))
 local Dummies = require(MODULE:gsub("MovesPage$", "Dummies"))
 local ModOptions = require(MODULE:gsub("MovesPage$", "ModOptions"))
+local MovesMods = require(MODULE:gsub("MovesPage$", "MovesMods"))
 
 local MovesPage = {}
 
-MovesPage.ID, MovesPage.ORDER = "adv_moves", 70
--- The options the mod reads only when the game starts.
+MovesPage.ORDER = 70
+-- The options the mods read only when the game starts.
 MovesPage.AT_START = { fairy = true, movedata = true, movesets = true, newmoves = true, itemshops = true,
   bagspace = true }
 -- How many times a move's animation plays in a row, a hit or a turn each:
@@ -158,7 +160,7 @@ local function leadLevel(env)
 end
 
 local function shown(env, exports, id)
-  local new = exports.NewMoves.byNumber[id]
+  local new = exports.NewMoves and exports.NewMoves.byNumber[id]
   return { id = id, name = env.parts.Pokemon.moveName(id),
     times = new and MovesPage.TIMES[new.effect] or MovesPage.TWO_TURNS[id],
     power = env.parts.Pokemon.battleMove(id).power }
@@ -176,13 +178,14 @@ local function show(env, exports, rows)
 end
 
 local function openShow(env, exports)
-  local cache = {}
+  local cache, tabs = {}, exports.NewMoves and { "New moves", "Every move" } or { "Every move" }
   env.menu:push(List.new({
-    title = "See animations", tabs = { "New moves", "Every move" },
+    title = "See animations", tabs = tabs,
     hint = "A: see it, B ends it   " .. env.world.tabKey() .. ": tab", rows = function(list)
       if cache[list.tab] then return cache[list.tab] end
-      local moves = list.tab == 1 and newMoves(env, exports) or env.catalog:allMoves()
-      local rows = list.tab == 1 and { { label = "All of them in a row", colour = "green", value = #moves,
+      local new = tabs[list.tab] == "New moves"
+      local moves = new and newMoves(env, exports) or env.catalog:allMoves()
+      local rows = new and { { label = "All of them in a row", colour = "green", value = #moves,
         action = function() show(env, exports, moves) end } } or {}
       for _, row in ipairs(moves) do
         rows[#rows + 1] = { label = row.label, value = row.value,
@@ -198,12 +201,24 @@ local function fightRow(env, label, value, foe, opts)
     action = function() env.fight:start(foe(leadLevel(env)), opts) end }
 end
 
+-- What Advance Movesets and Advance Items bring, those that are there.
+local function givenRows(env, exports)
+  local rows = {}
+  local function add(there, row) if there then rows[#rows + 1] = row() end end
+  add(exports.NewMoves, function()
+    return { label = "Teach a new move", action = function() openTeach(env, exports) end }
+  end)
+  add(exports.machines, function() return giveRow(env, "Every new TM", keysOf(exports.machines)) end)
+  add(exports.Items, function() return giveRow(env, "Every new item", keysOf(exports.Items.BY_NUMBER)) end)
+  add(exports.Tutors, function()
+    return { label = "Go to a tutor", action = function() openTutors(env, exports) end }
+  end)
+  return rows
+end
+
 function MovesPage.rows(env, exports)
-  return {
-    { label = "Teach a new move", action = function() openTeach(env, exports) end },
-    giveRow(env, "Every new TM", keysOf(exports.machines)),
-    giveRow(env, "Every new item", keysOf(exports.Items.BY_NUMBER)),
-    { label = "Go to a tutor", action = function() openTutors(env, exports) end },
+  local rows = givenRows(env, exports)
+  for _, row in ipairs({
     { label = "See animations", action = function() openShow(env, exports) end },
     fightRow(env, "Foe of high Defense", "Special hurts it",
       function(level) return Dummies.make("defense", level) end, { wild = true }),
@@ -211,7 +226,8 @@ function MovesPage.rows(env, exports)
       function(level) return Dummies.make("special", level) end, { wild = true }),
     fightRow(env, "Double battle", "One of each",
       function(level) return Dummies.pair(level, env.parts.Trainers.foeFromId(1)) end, { double = true }),
-  }
+  }) do rows[#rows + 1] = row end
+  return rows
 end
 
 -- What src/ModPage.lua installs.  env: menu, parts, world, catalog, mons,
@@ -221,9 +237,9 @@ function MovesPage.new(env)
   env.touch = env.menu.env.touch
   local options
   return {
-    id = MovesPage.ID, order = MovesPage.ORDER, label = "Advance Moves",
+    order = MovesPage.ORDER, label = "Advance Moves", exports = MovesMods.exports,
     settings = function()
-      options = options or ModOptions.new(env.parts, MovesPage.ID, MovesPage.AT_START)
+      options = options or ModOptions.new(env.parts, MovesMods.IDS, MovesPage.AT_START)
       return options
     end,
     tests = function(exports) return MovesPage.rows(env, exports) end,

@@ -13,7 +13,7 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
 - **Battle**: the bosses, every other trainer by class, or a wild Pokemon made to measure (species, level, moves, shiny). A fights and START shows the team without fighting, as the battle would build it now with the mods and options that are on; from there the team can be copied to the party, in place of what it had. A loss does not black out. The party, bag, money, Pokedex and flags come back after it, unless "After the battle" says to keep what changed; a Pokemon caught stays. The levels on the lists are the game's own.
 - **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
 - **Heal party**: HP, PP and status.
-- **Advance Moves** (when it is installed), in two tabs. **Options**: the ones of the game's MODS screen, changed in place; they are the game's, not the save's, and the ones the mod reads only at the start say so. **Tests**:
+- **Advance Moves** (when any part of the pack is installed), in two tabs, with what the installed ones have. **Options**: the ones of the game's MODS screen, changed in place; they are the game's, not the save's, and the ones the mods read only at the start say so. **Tests**:
   - *Teach a new move*: any of them to anyone in the party, able to learn it or not.
   - *Every new TM* and *Every new item*: one of each that the bag lacks.
   - *Go to a tutor*: in front of any of the five, with the badges it asks for.
