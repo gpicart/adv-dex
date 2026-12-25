@@ -1,7 +1,7 @@
 {
   "id": "adv_dex",
   "name": "Advance Dex",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "github": "gpicart/adv-dex",
   "api": 3,
   "game_version": ">=0.4.20",
@@ -10,7 +10,7 @@
   "category": "GAMEPLAY",
   "games": ["gen3"],
   "priority": 100,
-  "dependencies": ["adv_wild@>=0.2.0#gpicart/adv-dex", "adv_dexnav@>=0.2.0#gpicart/adv-dex", "adv_pokedex@>=0.2.0#gpicart/adv-dex", "adv_shiny@>=0.2.0#gpicart/adv-dex", "adv_evos@>=0.2.0#gpicart/adv-dex"],
+  "dependencies": ["adv_wild@>=1.0.0#gpicart/adv-dex", "adv_dexnav@>=1.0.0#gpicart/adv-dex", "adv_pokedex@>=1.0.0#gpicart/adv-dex", "adv_shiny@>=1.0.0#gpicart/adv-dex", "adv_evos@>=1.0.0#gpicart/adv-dex"],
   "optional_dependencies": [],
   "conflicts": [],
   "permissions": [],

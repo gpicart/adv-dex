@@ -45,3 +45,11 @@ The gym leader of your fourth badge, whoever it is, gives you a key item, the **
 - **Advance Challenge**: WHERE shows the levels before WILD SCALING raises them.
 
 None of them is needed. Other mods read the option with `mod.find("adv_pokedex").exports.option("dexStyle")`, and a species' WHERE rows with `exports.where(species)`. A mod that adds regions to a game gives their books in its own `exports.pokedexBooks()` (src/dex/Books.lua).
+
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

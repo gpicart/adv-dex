@@ -72,6 +72,7 @@ local function rockOn(map, picture)
 end
 
 local function rocks()
+  Kit.go("EM_ROUTE101", 10, 10, "up")  -- the engine's picture of a rock is the region's, read in Hoenn
   local Field = require("mods.adv_dexnav.src.Field")
   local Call = require("mods.adv_dexnav.src.Call")
   local parts = {}

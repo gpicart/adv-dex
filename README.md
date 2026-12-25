@@ -2,65 +2,63 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-The whole Pokedex in one save, without trades, for the Gen 3 games (Ruby, Sapphire, Emerald, FireRed, LeafGreen): trade evolutions without a trade, wild Pokemon of the other versions or of every region, a DexNav, shiny odds, and a Pokedex that knows all of it.
+**All 386 Pokemon in one save, without a single trade.** For Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 
-It needs gen1recomp 0.4.20 or later, and works beside [Advance Moves](https://github.com/gpicart/adv-moves) and [Advance Challenge](https://github.com/gpicart/adv-challenge). The plan is [docs/dev/dex-plan.md](docs/dev/dex-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+[See it in pictures](https://github.com/gpicart/adv-dex/releases/latest/download/advance-dex-pictures.png)
 
-## Its parts
+## What you get
 
-Advance Dex is a pack: it has no code of its own and asks for five mods of this repository. Each of them also works alone, and its page has all the details:
+- **The Pokemon your version lacks, in the wild.** One encounter in four is a guest: from the other versions of your region to start with, or from every region with WILD on NATIONAL, the way to all 386. No species leaves a map.
+- **Every legendary.** A sailor hands you the event islands' tickets, and the rest wait for you on the map. Faint one or run, and it is still there: only a catch takes it away.
+- **Trade evolutions without a trade**, by level or with the item, and a clerk who sells those items.
+- **A DexNav.** See what lives where you stand, how often and at what levels. Call the one you want, and chain it for better IVs, an egg move and more shiny rolls.
+- **A new Pokedex** that says how to get each Pokemon in *your* save, with stats, family and moves. Two gym leaders give you two more looks for it: a field notebook and a dark case.
+- **Shiny odds you choose**, from the game's own to always. 1 in 512 to start with.
+- **Day and night Pokemon**: some come out more at night, others by day.
 
-| Mod | What it does | Options |
-| --- | --- | --- |
-| [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md) (`adv_wild`) | The Pokemon your version lacks, in the wild: those of its region or of all of them, by day and by night, and every legendary | WILD, TIME OF DAY |
-| [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md) (`adv_dexnav`) | What lives on the map you are on, a call to battle one, and a chain that makes the next one better | DEXNAV, DEXNAV CALL, DEXNAV CHAIN |
-| [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) (`adv_pokedex`) | A new Pokedex that says how to get each Pokemon in your save, with two more looks to win | DEX STYLE |
-| [Advance Evolutions](https://github.com/gpicart/adv-dex/blob/main/adv_evos/README.md) (`adv_evos`) | Trade evolutions by level or with an item, and those items on sale | TRADE EVOS |
-| [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) (`adv_shiny`) | One more shiny roll for every Pokemon created for you | SHINY ODDS |
+Every part has its own option, on the ADVANCE DEX page of OPTIONS, kept per save.
 
-To install one of them alone, take its zip and leave the pack out.
+## The mods
+
+Advance Dex is a pack of five mods, and each one also works alone. Their pages have all the details:
+
+| Mod | What it does |
+| --- | --- |
+| [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md) | The guests, the legendaries, and who comes out at night |
+| [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md) | The DexNav, its calls and its chains |
+| [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) | The new Pokedex and its three looks |
+| [Advance Evolutions](https://github.com/gpicart/adv-dex/blob/main/adv_evos/README.md) | Trade evolutions without a trade |
+| [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) | The shiny odds |
 
 ## Installing
 
-- **By hand**: download `adv_dex-<version>.zip` from the [latest Release](https://github.com/gpicart/adv-dex/releases/latest) and drop it on gen1recomp's launcher. The launcher opens a window with the five mods missing; press **Pull All Available** and leave it open until the downloads finish.
-- **From the mod index**: install the pack, then press **Check dependencies** on it in the mod manager, and **Pull All Available**. After an install from the index that window does not open by itself.
+You need gen1recomp 0.4.20 or later and your own ROM of the game.
 
-Switching one of the five off is fine: the others go on, and the launcher marks the pack as missing it. Removing the pack leaves the five installed.
+- **By hand**: download `adv_dex-<version>.zip` from the [latest Release](https://github.com/gpicart/adv-dex/releases/latest) and drop it on gen1recomp's launcher. It opens a window with the five mods missing: press **Pull All Available** and leave it open until the downloads finish.
+- **From the mod index**: install the pack, press **Check dependencies** on it in the mod manager, then **Pull All Available**.
 
-## Options
+Want only one part? Download that mod's zip and leave the pack out. Switching one of the five off is fine too: the others go on.
 
-OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the save: each playthrough keeps its own. Set before a new game (from the title screen's OPTIONS), they go with that new game.
+## Plays well with
 
-| Option | Values | Default |
-| --- | --- | --- |
-| WILD | GAME / REGION / NATIONAL | REGION |
-| TIME OF DAY | OFF / ON | ON |
-| TRADE EVOS | OFF / ON | ON |
-| SHINY ODDS | GAME, 1/4096, 1/2048 ... 1/2, ALWAYS | 1/512 |
-| DEXNAV | OFF / ON | ON |
-| DEXNAV CALL | OFF / ON | ON |
-| DEXNAV CHAIN | OFF / ON | ON |
-| DEX STYLE | GAME / DEVICE / NOTEBOOK / DARK (the last two once won) | DEVICE |
+None of these is needed, and all of them work together:
 
-Other mods read them with `mod.find(id).exports.option(key)`: `wild` and `timeOfDay` from `adv_wild`, `tradeEvos` from `adv_evos`, `shinyOdds` from `adv_shiny`, `dexnav`, `dexnavCall` and `dexnavChain` from `adv_dexnav`, and `dexStyle` from `adv_pokedex`. `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
+- [Advance Moves](https://github.com/gpicart/adv-moves): modern moves, which the new Pokedex shows too.
+- [Advance Challenge](https://github.com/gpicart/adv-challenge): a harder game; its level scaling raises the guests too.
+- [Advance Day](https://github.com/gpicart/adv-day): day and night, and the only clock FireRed and LeafGreen have.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in one game, each with its own guests, legendaries and Pokedex.
 
-## With other mods
+What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- **Advance Day**: gives TIME OF DAY its clock, the only one FireRed and LeafGreen have.
-- **Advance Challenge**: WILD SCALING raises WILD's guests like the map's own Pokemon, and a chain's egg move and IVs stay on the raised one. DexNav and WHERE show the levels before the raise.
-- **Advance Moves**: the Pokedex's MOVES tab, types and filters use its learnsets, its moves and the Fairy type.
+## Credits
 
-- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: each region has its own guests, legendaries and Pokedex, and what lives in the other is left to it. [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md#kanto-and-hoenn-in-one-game) says who is where.
-
-None of them is needed.
+- Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+- [gen1recomp](https://github.com/bryanthaboi/gen1recomp), by BOIS CLUB GAMES, LLC and its contributors: the engine all of this runs on.
+- Pokemon belongs to Nintendo, Creatures Inc. and GAME FREAK inc. This is an unofficial fan project, not affiliated with them or with BOIS CLUB GAMES.
 
 ## What the license does not cover
 
 The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of these mods. This repository holds no ROM and nothing extracted from one; the player supplies their own.
-
-## Credits
-
-Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
 
 ## License
 
