@@ -11,6 +11,8 @@
 -- lines and quits with the count.
 local PHASE = os.getenv("ADV_PHASE") or "1"
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
+-- Kanto has no clock without Advance Day.
+local CLOCK = (VERSION == "firered" or VERSION == "leafgreen") and "NO CLOCK" or "ON"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 
 return function(game)
@@ -84,7 +86,7 @@ return function(game)
       if row.id == "group.battle" then battleAt = i end
     end
     if not check(at ~= nil and at == (battleAt or 0) + 1, "ADVANCE DEX row right after BATTLE OPTIONS") then return end
-    check(top.rows[at].value({ game = game }) == "7 OPTIONS", "row shows 7 OPTIONS")
+    check(top.rows[at].value({ game = game }) == "8 OPTIONS", "row shows 8 OPTIONS")
     for _ = 1, 40 do
       if top.index == at then break end
       press(top.index < at and "down" or "up")
@@ -94,23 +96,24 @@ return function(game)
     press("a")
     wait(6)
     local p = page()
-    if not check(p ~= top and #p.rows == 7, "A opens a page of seven rows") then return end
+    if not check(p ~= top and #p.rows == 8, "A opens a page of eight rows") then return end
     local function shown()
       local out = {}
       for _, row in ipairs(p.rows) do out[#out + 1] = row.label .. "=" .. row.value({ game = game }) end
       return table.concat(out, ",")
     end
-    local fresh = "WILD=REGION,TRADE EVOS=ON,SHINY ODDS=1/512,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=ON,"
+    local fresh = "WILD=REGION,TIME OF DAY=" .. CLOCK
+      .. ",TRADE EVOS=ON,SHINY ODDS=1/512,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=ON,"
       .. "DEX STYLE=DEVICE"
-    local changed = "WILD=NATIONAL,TRADE EVOS=ON,SHINY ODDS=1/256,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=OFF,"
+    local changed = "WILD=NATIONAL,TIME OF DAY=" .. CLOCK
+      .. ",TRADE EVOS=ON,SHINY ODDS=1/256,DEXNAV=ON,DEXNAV CALL=ON,DEXNAV CHAIN=OFF,"
       .. "DEX STYLE=DEVICE"
     check(shown() == (PHASE == "2" and changed or fresh), "values shown: " .. shown())
     shot("phase" .. PHASE .. "-2-page")
     if PHASE == "2" then return end
 
     press("right")
-    press("down")
-    press("down")
+    for _ = 1, 3 do press("down") end
     press("right")
     for _ = 1, 3 do press("down") end
     press("left")

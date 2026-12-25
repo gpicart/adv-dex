@@ -7,7 +7,7 @@ Two parts that work alone and know each other:
 - **adv_day** (Advance Day), a new mod in its own repository, `gpicart/adv-day`, with this repository's layout and harness (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20): the clock, the colours, the lights, the bed, and Eevee's evolutions by the hour.
 - **adv_dex**, here: which wild Pokemon come out at each hour, in the tables, the DexNav and the Pokedex.
 
-Status: the design was approved by gpicart on 2026-12-24; this plan awaits approval. It lives here until `adv-day` exists, and moves there with its first pull request.
+Status: the design was approved by gpicart on 2026-12-24; the plan on 2026-12-25. Pull requests 1 to 3 done.
 
 ## Decisions taken in the brainstorm
 
@@ -82,7 +82,7 @@ A on the bed of the player's room: sleep until morning, day or night, as on Crys
 A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with WILD on GAME too, over the game's own Pokemon.
 
 - Every species is of the **night** (Hoothoot, Gastly, Murkrow, Houndour, Zubat, Oddish), of the **day** (Pidgey, Ledyba, Taillow, Sunkern) or of **any hour**, the most common. One list for the five games, by family; it goes to gpicart as a table before coding.
-- **At night, one encounter in two** is rolled on a table where the slots of the day's species belong to the night's species of that same map. The rest of the time the same is done to the night's species. So the wrong hour halves a species, and the right one takes what the other left.
+- **At night, one encounter in two** is rolled on a table where the slots of the day's species belong to the night's species of that same map. The rest of the time the same is done to the night's species. So the wrong hour halves a species, and the right one takes what the other left. No species goes past three times its share (gpicart, 2026-12-25): where the only one of the right hour is rare, the others lose less than half.
 - It is the way the guests already work (src/Wild.lua): the table is swapped before the game rolls. Repel, the abilities and the encounter rate stay the game's, and a species keeps its own levels on that map.
 - A map with species of one half only does not change. No species is ever at zero.
 - Grass, water and rods on outdoor maps. Not in caves or buildings, nor for roamers, outbreaks, Feebas's tiles, legendaries, Rock Smash or tutorials.

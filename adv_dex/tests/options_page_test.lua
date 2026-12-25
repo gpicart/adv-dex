@@ -41,13 +41,18 @@ for _, row in ipairs(view) do
   if row.id == OptionsPage.GROUP_ID then page = row end
   check(not row.id:find(OptionsPage.ROW_PREFIX, 1, true), "no loose row on the top page: " .. row.id)
 end
-check(page and page.value() == "7 OPTIONS", "ADVANCE DEX shows 7 OPTIONS")
+check(page and page.value() == "8 OPTIONS", "ADVANCE DEX shows 8 OPTIONS")
 if page then page.activate({}) end
-check(opened and opened.title == "ADVANCE DEX" and #opened.members == 7, "A opens the page of seven rows")
+check(opened and opened.title == "ADVANCE DEX" and #opened.members == 8, "A opens the page of eight rows")
 
 -- A row of the page reads and steps the save bucket.
 local wild = opened and opened.members[1]
 check(wild and wild.label == "WILD" and wild.value() == "REGION", "the first row is WILD, on REGION")
 if wild then wild.step(nil, 1) end
 check(store.data["option.wild"] == "national" and wild.value() == "NATIONAL", "RIGHT sets NATIONAL in the save")
+-- A row can show something else in place of its value.
+local noticed = OptionsPage.append({}, Settings, store, nil, function(key)
+  return key == "timeOfDay" and "NO CLOCK" or nil
+end)
+check(noticed[1].value() == "NATIONAL" and noticed[2].value() == "NO CLOCK", "TIME OF DAY says there is no clock")
 t.finish()

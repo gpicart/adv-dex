@@ -13,6 +13,7 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | Option | Values | Default |
 | --- | --- | --- |
 | WILD | GAME / REGION / NATIONAL | REGION |
+| TIME OF DAY | OFF / ON | ON |
 | TRADE EVOS | OFF / ON | ON |
 | SHINY ODDS | GAME, 1/4096, 1/2048 ... 1/2, ALWAYS | 1/512 |
 | DEXNAV | OFF / ON | ON |
@@ -20,7 +21,7 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV CHAIN | OFF / ON | ON |
 | DEX STYLE | GAME / DEVICE / NOTEBOOK / DARK (the last two once won) | DEVICE |
 
-Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`, `dexStyle`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
+Other mods read them with `mod.find("adv_dex").exports.option(key)` (`wild`, `timeOfDay`, `tradeEvos`, `shinyOdds`, `dexnav`, `dexnavCall`, `dexnavChain`, `dexStyle`). `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
 
 ## Wild Pokemon
 
@@ -41,6 +42,16 @@ With WILD on REGION, one save meets what every version of its region has: Ruby, 
 NATIONAL adds the species of the other regions to the same quarter of the encounters, by habitat and level, from the first route on. One save reaches the 386 in the five games, with the legendaries below. The other regions' starters and fossils are rare, on maps of the second to the sixth badge, and in Kanto Johto's and Hoenn's species no longer wait for the Sevii Islands. The Pokedex is the National one from the start, and FireRed and LeafGreen no longer stop evolutions into species over 151. The game's own National Dex flag is not touched, so the story goes as always.
 
 GAME leaves the game's tables alone, and a change of the option counts from the next encounter. Other mods get every map's tables with the guests from `exports.guests()`: `["group:number"] = {land = slots, water = slots, rocks = slots, fishing = slots}`.
+
+## Time of day
+
+With TIME OF DAY on, on towns, routes and the sea some Pokemon come out more at night (from 20:00 to 4:00) and others by day. It works with any WILD, GAME too.
+
+- **Night**: Rattata, Oddish, Meowth, Zubat, Tentacool, Hoothoot, Murkrow, Houndour, Poochyena, Seedot, Shuppet and others. **Day**: Pidgey, Spearow, Bellsprout, Ponyta, Sentret, Ledyba, Wurmple, Taillow, Wingull, Lotad and others. The whole list, by family, is in [adv_dex/src/Hours.lua](adv_dex/src/Hours.lua); the rest come at any hour.
+- At the wrong hour a species comes half as often, and those of the right hour on that map take its place, up to three times what they had. None ever disappears.
+- Grass, surfing and the three rods. Not caves, buildings, Rock Smash, roaming Pokemon, outbreaks, Feebas's tiles or legendaries.
+- The hour is Advance Day's when it is installed; without it, the game's own clock in Ruby, Sapphire and Emerald. FireRed and LeafGreen have none: there the row says NO CLOCK and nothing changes.
+- The DexNav and the Pokedex show the shares of the whole day, not yet those of the hour.
 
 ## Legendaries
 
@@ -176,6 +187,7 @@ A Pokemon it makes shiny is shiny for good, also in the PC and without the mod. 
 
 ## With other mods
 
+- **Advance Day**: gives TIME OF DAY its clock, the only one FireRed and LeafGreen have.
 - **Advance Challenge**: WILD SCALING raises WILD's guests like the map's own Pokemon, and a chain's egg move and IVs stay on the raised one. DexNav and WHERE show the levels before the raise.
 - **Advance Moves**: the entry's MOVES tab, the types and the filters use its learnsets, its moves and the Fairy type.
 

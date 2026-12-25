@@ -30,6 +30,7 @@ end
 Settings.ROWS = {
   { key = "wild", label = "WILD", default = "region",
     values = { { "game", "GAME" }, { "region", "REGION" }, { "national", "NATIONAL" } } },
+  { key = "timeOfDay", label = "TIME OF DAY", default = "on", values = OFF_ON },
   { key = "tradeEvos", label = "TRADE EVOS", default = "on", values = OFF_ON },
   { key = "shinyOdds", label = "SHINY ODDS", default = "512", values = shinyValues() },
   { key = "dexnav", label = "DEXNAV", default = "on", values = OFF_ON },

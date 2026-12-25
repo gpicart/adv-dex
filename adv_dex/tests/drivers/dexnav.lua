@@ -123,14 +123,18 @@ return function(game)
     end
   end
 
-  -- Every species' share of the engine's own grass encounters there.
+  -- Every species' share of the engine's own grass encounters there.  The
+  -- DexNav shows the whole day's, so TIME OF DAY is off meanwhile, until it
+  -- shows the hour's (docs/dev/day-night-plan.md, pull request 4).
   local function matchesTheWild(ways, name)
     local count, total, worst = {}, 0, 0
     session.repelSteps = 0
+    exports.setOption("timeOfDay", "off")
     for _ = 1, ROLLS do
       local wild = Encounters.rollSweetScent(Map.current, "land")
       if wild then count[wild.species], total = (count[wild.species] or 0) + 1, total + 1 end
     end
+    exports.setOption("timeOfDay", "on")
     for _, row in ipairs(ways[1].rows) do
       worst = math.max(worst, math.abs(row.share - 100 * (count[row.species] or 0) / math.max(total, 1)))
       count[row.species] = nil
