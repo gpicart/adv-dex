@@ -15,9 +15,12 @@ local Bag = require("src.core.game3.bag")
 local Battle = require("src.core.game3.battle")
 local Choice = require("src.ui.game3.choice")
 local Field = require("src.core.game3.field")
+local Flags = require("src.core.game3.scripting.flags")
 local Map = require("src.core.game3.map")
 local Message = require("src.ui.game3.message")
 local Party = require("src.core.game3.party")
+local Rules = require("src.core.game3.battle.rules")
+local Space = require("src.core.game3.scripting.space")
 local Warp = require("src.core.game3.warp")
 
 local SNORLAX, GROWLITHE = 143, 58
@@ -96,6 +99,7 @@ return function(game)
       U.wait(60)
       D.untilTrue(function() return not Warp.isBusy() and not Field.isLocked() end, 600)
       U.wait(40)
+      D.check(Flags.countBadges(Space.getStore()) >= moves.Tutors.ROWS[i].badges, "with the badges it asks for")
       D.equal(speak(), #moves.Tutors.ROWS[i].moves + 1, Map.current .. ": the tutor answers")
       if i == 5 then D.shot("moves-tutor") end
       for _ = 1, 30 do
@@ -152,7 +156,8 @@ return function(game)
     D.equal(#D.session().party[1].moves, before, "the party as it was")
   end
 
-  -- The damage of the lead's first move to the first foe.
+  -- The damage of the lead's first move to the first foe.  A critical hit
+  -- would double one side: dummies() leaves them out.
   local function hit(label, move, picture)
     local mon = D.session().party[1]
     mon.moves[1], mon.pp[1], mon.maxPp[1] = move, 35, 35
@@ -179,10 +184,13 @@ return function(game)
   end
   local function dummies()
     local def, spd = "Foe of high Defense", "Foe of high Sp. Def"
+    local roll = Rules.crit.roll
+    Rules.crit.roll = function() return false end
     for _, row in ipairs({ { "Tackle", TACKLE, def, spd }, { "Water Gun", WATER_GUN, spd, def } }) do
       local hard, soft = hit(row[3], row[2], "moves-dummy"), hit(row[4], row[2])
       D.check(hard > 0 and soft > 4 * hard, ("%s: %d on the hard side, %d on the soft one"):format(row[1], hard, soft))
     end
+    Rules.crit.roll = roll
     hit("Double battle", TACKLE, "moves-double")
     D.check(sawDouble, "it was a double battle")
     D.equal(fight.last, "run", "back from the double battle")

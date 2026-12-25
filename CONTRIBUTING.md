@@ -43,4 +43,6 @@ A driver plays the real game headless with the mod installed. It needs the playe
 
 `adv_debug/tests/drivers/debug.lua` drives the debug menu the same way, and `dex.lua` there its Advance Dex page. Each mod's drivers are in its own `tests/drivers/`; `DRIVER_MODS="adv_shiny"` installs that one alone.
 
+`tools/combinations.sh` plays with the pack, each of its mods alone and the five minus one, on the game `VERSION` says: run it when a change touches what one mod asks of another.
+
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).

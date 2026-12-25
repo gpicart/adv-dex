@@ -100,7 +100,7 @@ local env = {
       knowsMove = function(mon, id) for _, m in ipairs(mon.moves) do if m == id then return true end end end },
     Bag = { has = function(b, id) return b[id] ~= nil end, add = function(b, id) b[id] = 1 return true end },
     Space = { getStore = function() return flags end },
-    Flags = { setFlag = function(store, _, id, on) store[id] = on end },
+    Flags = { setBadge = function(store, badge, on) store[badge] = on end },
     Trainers = { foeFromId = function() return { trainerPic = 1 } end },
   },
   catalog = { move = function(_, id) return "M" .. id end,
@@ -162,7 +162,7 @@ t.equal(#menu:top().rows, 2, "the maps with a tutor")
 menu:top():pick(2)
 press("a")
 t.equal(warped, "EM_LEAGUE 6 5 up", "in front of the one at the League")
-t.check(flags[0x820] and flags[0x822] and not flags[0x823], "with the badges it asks for and no more")
+t.check(flags[1] and flags[3] and not flags[4], "with the badges it asks for and no more")
 t.equal(MovesPage.tutors(exports.Tutors, maps)[1].facing, "right", "beside the one in a Pokemon Center")
 
 local page = MovesPage.new(env)

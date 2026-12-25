@@ -17,8 +17,6 @@ MovesPage.AT_START = { fairy = true, movedata = true, movesets = true, newmoves 
 -- Dig, Skull Bash, Sky Attack, Dive, Bounce).
 MovesPage.TIMES = { TRIPLE_KICK = 3, DOUBLE_HIT = 2, SEMI_INVULNERABLE = 2 }
 MovesPage.TWO_TURNS = { [13] = 2, [19] = 2, [76] = 2, [91] = 2, [130] = 2, [143] = 2, [291] = 2, [340] = 2 }
--- The badges' flags, the same in the five games.
-MovesPage.FIRST_BADGE = 0x820
 local MOVES = 4
 
 -- ------------------------------------------------------------ the moves
@@ -127,7 +125,7 @@ end
 
 local function giveBadges(env, count)
   local store = env.parts.Space.getStore()
-  for i = 0, count - 1 do env.parts.Flags.setFlag(store, nil, MovesPage.FIRST_BADGE + i, true) end
+  for i = 1, count do env.parts.Flags.setBadge(store, i, true) end
 end
 
 local function goToTutor(env, spot)
