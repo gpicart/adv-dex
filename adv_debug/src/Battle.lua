@@ -38,7 +38,7 @@ end
 local openBattles
 
 -- START: the row's team, or its battles when it has several.
-local function seeTeam(ctx)
+function Battle.seeTeam(ctx)
   return function(_, row)
     if row.battle then TeamPage.open(ctx, row.title or row.label, row.battle.id) end
     if row.group then openBattles(ctx, row.group) end
@@ -46,7 +46,7 @@ local function seeTeam(ctx)
 end
 
 function openBattles(ctx, group)
-  ctx.menu:push(List.new({ title = group.label, hint = Battle.HINT, onStart = seeTeam(ctx), rows = function()
+  ctx.menu:push(List.new({ title = group.label, hint = Battle.HINT, onStart = Battle.seeTeam(ctx), rows = function()
     local rows = {}
     for i, battle in ipairs(group.battles) do
       rows[i] = { label = battle.label, value = Rosters.size(battle) .. (battle.double and ", double" or ""),
@@ -57,7 +57,9 @@ function openBattles(ctx, group)
   end }))
 end
 
-local function groupRow(ctx, group)
+-- A person's or a class's row.  Another page passes its own `fight` and
+-- `build` (src/TeamPage.lua) in `ctx`.
+function Battle.groupRow(ctx, group)
   local one = #group.battles == 1 and group.battles[1]
   local size = one and Rosters.size(one) or #group.battles .. " battles"
   return { label = one and not group.kind and group.label .. " " .. one.label or group.label,
@@ -77,10 +79,10 @@ local function open(ctx, state)
   local groups = { bosses, trainers }
   ctx.menu:push(List.new({
     title = "Battle", tabs = Battle.TABS, tab = state.tab, hint = Battle.TABS_HINT:format(ctx.world.tabKey()),
-    onTab = function(tab) state.tab = tab end, onStart = seeTeam(ctx),
+    onTab = function(tab) state.tab = tab end, onStart = Battle.seeTeam(ctx),
     rows = function(list)
       local rows = groups[list.tab] and {} or Wild.rows(ctx, state.wild)
-      for i, group in ipairs(groups[list.tab] or {}) do rows[i] = groupRow(ctx, group) end
+      for i, group in ipairs(groups[list.tab] or {}) do rows[i] = Battle.groupRow(ctx, group) end
       table.insert(rows, 1, afterRow(ctx.fight))
       return rows
     end,

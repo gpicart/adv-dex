@@ -33,9 +33,9 @@ local function copyRow(ctx, team)
   end }
 end
 
--- ctx = { menu, parts, fight }
+-- ctx = { menu, parts, fight, build }; build(id), if there, answers the team.
 function TeamPage.open(ctx, title, id)
-  local team = Team.build(ctx.parts, id)
+  local team = ctx.build and ctx.build(id) or Team.build(ctx.parts, id)
   ctx.menu:push(List.new({ title = title, rows = function()
     local rows = {}
     for i, mon in ipairs(team) do
