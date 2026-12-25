@@ -46,29 +46,42 @@ function Reopen.read(path)
   return lines
 end
 
-local function menuOf(game, U)
-  local title = game.boot.custom
-  for _ = 1, 400 do
-    if title.title or title.menu then break end
-    U.tap(game, "a")
-    U.wait(8)
-  end
-  for _ = 1, 600 do
-    if title.menu then break end
-    U.tap(game, "start")
+-- Presses `button` until `done()`; false when it never comes.
+local function pressUntil(game, U, button, tries, done)
+  for _ = 1, tries do
+    if done() then return true end
+    U.tap(game, button)
     U.wait(10)
   end
-  return title.menu
+  return done()
 end
 
--- From the title to the field, with the buttons.
+-- Hoenn's title, a machine of its own: what the menu's first row says.
+local function hoennMenu(game, U)
+  local title = game.boot.custom
+  pressUntil(game, U, "a", 400, function() return title.title or title.menu end)
+  if not pressUntil(game, U, "start", 600, function() return title.menu end) then return nil end
+  return title.menu.items[1]
+end
+
+-- Kanto's: CONTINUE comes first whenever there is a save.
+local function kantoMenu(game, U)
+  local boot = game.boot
+  if not pressUntil(game, U, "start", 600, function() return boot.phase == "menu" end) then return nil end
+  return boot.hasContinue and boot.menuIndex == 1 and "CONTINUE" or "NEW GAME"
+end
+
+-- From the title to the field, with the buttons.  B skips Kanto's
+-- "previously on your quest".
 function Reopen.continue(game, S, U)
-  local menu = assert(menuOf(game, U), "no main menu after the title")
+  local first = (game.boot.custom and hoennMenu or kantoMenu)(game, U)
+  assert(first, "no main menu after the title")
   U.wait(60)
-  assert(menu.items[1] == "CONTINUE", "the main menu opens on " .. tostring(menu.items[1]) .. ", not CONTINUE")
+  assert(first == "CONTINUE", "the main menu opens on " .. first .. ", not CONTINUE")
   U.tap(game, "a")
-  for _ = 1, 1200 do
-    if game.phase ~= "boot" and S.session() and S.mapNow() then break end
+  for frame = 1, 1200 do
+    if game.phase ~= "boot" and game.phase ~= "quest_log" and S.session() and S.mapNow() then break end
+    if game.phase == "quest_log" and frame % 10 == 0 then U.tap(game, "b") end
     U.wait(1)
   end
   U.wait(60)

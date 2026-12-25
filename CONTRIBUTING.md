@@ -48,11 +48,12 @@ A driver plays the real game headless with the mod installed. It needs the playe
 
 ## The story bot
 
-It plays Emerald by itself, on foot, from NEW GAME to the Hall of Fame, with every mod installed, and says at each stop what failed:
+It plays Emerald, FireRed or LeafGreen by itself, on foot, from NEW GAME to the Hall of Fame, with every mod installed, and says at each stop what failed:
 
     EMERALD_ROM=<path> tools/story/run.sh                             # this repository's mods
     EMERALD_ROM=<path> tools/story/run.sh <folder>/adv_moves ...      # and other ones
     DRIVER_MODS=none EMERALD_ROM=<path> tools/story/run.sh            # the game alone
+    VERSION=firered FIRERED_ROM=<path> tools/story/run.sh             # or leafgreen, with LEAFGREEN_ROM
     STORY_FROM=flannery STORY_TO=norman tools/story/run.sh            # a stretch, from the last run's saves
 
     STORY_OPTIONS=all tools/story/run.sh                              # every option on; or ultra
