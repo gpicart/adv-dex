@@ -16,7 +16,7 @@ local function reader(m, env, view)
     info.lines = Facts.wrap(info.text, view.skin.textWidth, function(text) return env.ui.width(text, true) end)
     return info
   end
-  function read.WHERE(species) return env.where(species) end
+  function read.WHERE(species) return env.shelf:pages(env.where(species), view.skin.rows.WHERE) end
   function read.STATS(species) return Facts.stats(env, species) end
   function read.EVO(species) return env.family.steps(species) end
   function read.MOVES(species) return Facts.moves(env, species) end
@@ -27,18 +27,18 @@ local function reader(m, env, view)
   end
 end
 
-function Entry.view(m, env, numberOf, skin)
+function Entry.view(m, env, list, skin)
   local view = {
-    skin = skin, look = skin.look, tile = m["dex.Pages"].tile, sceneOf = env.scene,
+    skin = skin, look = skin.look, tile = m["dex.Pages"].tile, banner = m["dex.Pages"].banner, sceneOf = env.scene,
     shape = m["dex.Family"].shape,
     device = m["dex.Device"], icons = m["shared.Icons"], marks = m["dex.Marks"], tabs = Entry.TABS, tab = "INFO",
-    best = m["dex.Where"].best, top = 0, theme = skin.theme(env.game().id), state = env.state,
+    best = m["dex.Where"].best, top = 0, theme = skin.theme(list.game or env.game().id), state = env.state,
     percent = m["shared.Ways"].percent, levels = m["shared.Ways"].levels,
   }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
   function view.show(species)
     view.species, view.top, view.said = species, 0, {}
-    view.name, view.number = env.Pokemon.name(species), numberOf(species)
+    view.name, view.number = env.Pokemon.name(species), list.number(species)
     view.types, view.caught = env.Pokemon.types(species), env.state(species) == "caught"
   end
   view.page = reader(m, env, view)
@@ -68,11 +68,11 @@ local function nextPage(view)
 end
 
 -- The entry as a screen: { draw, handleInput }.
---   list = { species = { ... }, at, number(species), back(at), original(at) }:
+--   list = { species = { ... }, at, number(species), back(at), original(at), game }:
 --   the Pokemon to go through, the first one shown, their numbers, and what B
---   and SELECT leave to; `skin`, its model's look (Skins.lua).
+--   and SELECT leave to, and the game whose colours it has; `skin`, its model's look (Skins.lua).
 function Entry.screen(m, env, list, skin)
-  local view = Entry.view(m, env, list.number, skin)
+  local view = Entry.view(m, env, list, skin)
   local screen = { view = view, at = list.at }
   view.show(list.species[screen.at])
   env.cry(view.species)

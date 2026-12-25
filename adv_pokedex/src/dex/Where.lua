@@ -54,10 +54,10 @@ end
 
 -- One place's way, from however many of its maps have it.
 local function mergeWild(byKey, index, place, way, row)
-  local key = row.species .. place .. way.key
+  local key = row.species .. place.name .. (place.region or "") .. way.key
   local own = byKey[key]
   if not own then
-    own = { icon = way.key, name = place, min = row.min, max = row.max, share = 0 }
+    own = { icon = way.key, name = place.name, region = place.region, min = row.min, max = row.max, share = 0 }
     byKey[key] = own
     add(index, row.species, own)
   end
@@ -80,10 +80,11 @@ local function byShare(a, b)
   return a.icon < b.icon
 end
 
--- `each(fn)` calls fn(place, ways) for every map with wild Pokemon.
+-- `each(fn)` calls fn(place, ways, region) for every map with wild Pokemon.
 local function addWild(index, each)
   local byKey = {}
-  each(function(place, ways)
+  each(function(name, ways, region)
+    local place = { name = name, region = region }
     for _, way in ipairs(ways) do
       for _, row in ipairs(way.rows) do mergeWild(byKey, index, place, way, row) end
     end
@@ -95,7 +96,8 @@ local function withLevel(level, text) return level and ("LV %d, %s"):format(leve
 
 local function addLegends(index, env)
   for _, spot in ipairs(env.legends()) do
-    add(index, env.species(spot.name), { icon = "battle", name = env.placeOf(spot.map), guest = true,
+    local place, region = env.placeOf(spot.map)
+    add(index, env.species(spot.name), { icon = "battle", name = place, region = region, guest = true,
       note = withLevel(spot.level, WHEN[spot.when]) })
   end
 end
@@ -105,31 +107,35 @@ local function addScripted(index, env)
   for species, list in pairs(env.scripted()) do
     local seen = {}
     for _, source in ipairs(list) do
-      local place = env.placeOf(source.map)
-      if not seen[place] then
-        seen[place] = true
-        add(index, species, { icon = source.kind, name = place, note = withLevel(source.level, NOTES[source.kind]) })
+      local place, region = env.placeOf(source.map)
+      local key = place .. (region or "")
+      if not seen[key] then
+        seen[key] = true
+        add(index, species, { icon = source.kind, name = place, region = region,
+          note = withLevel(source.level, NOTES[source.kind]) })
       end
     end
   end
 end
 
-local function addExtras(index, env)
-  local game = env.game()
-  for _, extra in ipairs(Where.EXTRAS[game.family] or {}) do
-    local due = (not extra.only or extra.only[game.id]) and RANK[game.wild] >= RANK[extra.wild or "game"]
+-- `region` is nil when the game has only one.
+local function addExtras(index, env, book, region)
+  for _, extra in ipairs(Where.EXTRAS[book.family] or {}) do
+    local due = (not extra.only or extra.only[book.game]) and RANK[env.game().wild] >= RANK[extra.wild or "game"]
     for name in (due and extra.names or ""):gmatch("%S+") do
-      add(index, env.species(name), { icon = extra.icon, name = extra.place, guest = extra.wild ~= nil,
+      add(index, env.species(name), { icon = extra.icon, name = extra.place, region = region,
+        guest = extra.wild ~= nil,
         note = extra.note or STONE_ISLE:format(extra.ticket) })
     end
   end
 end
 
 -- Every species' rows by species, the likeliest wild ones first.
---   env.eachMap(fn)     fn(place, ways) for every map with wild Pokemon;
+--   env.eachMap(fn)     fn(place, ways, region) for every map with wild Pokemon;
 --   env.legends()       the legendaries' spots;
 --   env.scripted()      Scripted.scan's answer;
---   env.placeOf(map)    a map's place, by its name or id;
+--   env.placeOf(map)    a map's place and region, by its name or id;
+--   env.regions()       the regions, each { id, game, family } (Books.lua);
 --   env.species(name)   a species by its name;
 --   env.game()          { id, family, wild }.
 function Where.index(env)
@@ -137,7 +143,8 @@ function Where.index(env)
   addWild(index, env.eachMap)
   addScripted(index, env)
   addLegends(index, env)
-  addExtras(index, env)
+  local regions = env.regions()
+  for _, book in ipairs(regions) do addExtras(index, env, book, #regions > 1 and book.id or nil) end
   return index
 end
 

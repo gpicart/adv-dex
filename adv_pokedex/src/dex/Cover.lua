@@ -22,7 +22,8 @@ end
 
 -- The dexes' names, the one on show lit, and how many of it are caught.
 local function head(ui, view)
-  local roster, x = view.roster, 82
+  local roster = view.roster
+  local x = #roster.values.dex > 2 and 66 or 82
   for i, name in ipairs(roster.values.dex) do
     local w, on = ui.width(name, true) + 14, i == roster.pick.dex
     ui.box(on and view.theme.page or view.theme.dark, x, 3, w, 14, 3)
