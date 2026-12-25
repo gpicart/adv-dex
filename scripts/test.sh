@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the mods' tests (*/tests/*_test.lua) on LuaJIT, from the
+# Runs the tests (*/tests/*_test.lua, tools/story's too) on LuaJIT, from the
 # repository's root.  They need no ROM; a suite that reads the engine takes
 # gen1recomp's modules from the pinned, unmodified checkout in .upstream/
 # (tools/upstream.sh).
@@ -20,7 +20,7 @@ command -v "$LUA" >/dev/null 2>&1 || { echo "no lua interpreter '$LUA' (set LUA=
 if [ "$#" -gt 0 ]; then
   suites=("$@")
 else
-  mapfile -t suites < <(ls ./*/tests/*_test.lua 2>/dev/null | sed 's|^\./||' | sort)
+  mapfile -t suites < <(ls ./*/tests/*_test.lua ./tools/*/tests/*_test.lua 2>/dev/null | sed 's|^\./||' | sort)
 fi
 pass=0; fail=0; failed=()
 for s in "${suites[@]}"; do

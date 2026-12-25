@@ -21,6 +21,7 @@ Advance Dex is developed here, in the open: every change is a pull request to `m
 - `shared/`: what the mods have in common. Each mod carries its own copy in `src/shared/`: change the file in `shared/`, run `tools/sync_shared.sh`, commit both. A test fails when a copy differs.
 - `adv_debug/`: the debug menu to test the adv_* mods by hand ([its README](adv_debug/README.md)). Development only: never in a Release; `tools/release.sh --dev` packs it alone.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves and gpicart/adv-challenge: a change to one goes to all.
+- `tools/story/`: the bot that plays a game's story ([the plan](docs/dev/story-bot-plan.md)). Development only.
 - `docs/dev/`: the plans, how to release ([releasing.md](docs/dev/releasing.md)), the mod index entries.
 
 ## Before a pull request
@@ -44,5 +45,16 @@ A driver plays the real game headless with the mod installed. It needs the playe
 `adv_debug/tests/drivers/debug.lua` drives the debug menu the same way, and `dex.lua` there its Advance Dex page. Each mod's drivers are in its own `tests/drivers/`; `DRIVER_MODS="adv_shiny"` installs that one alone.
 
 `tools/combinations.sh` plays with the pack, each of its mods alone and the five minus one, on the game `VERSION` says: run it when a change touches what one mod asks of another.
+
+## The story bot
+
+It plays Emerald by itself, on foot, from NEW GAME to the Hall of Fame, with every mod installed, and says at each stop what failed:
+
+    EMERALD_ROM=<path> tools/story/run.sh                             # this repository's mods
+    EMERALD_ROM=<path> tools/story/run.sh <folder>/adv_moves ...      # and other ones
+    DRIVER_MODS=none EMERALD_ROM=<path> tools/story/run.sh            # the game alone
+    STORY_FROM=flannery STORY_TO=norman tools/story/run.sh            # a stretch, from the last run's saves
+
+When a stop fails, play it without mods too: if it still fails, it is the engine or the bot, not the mods. `tools/story/run.sh` lists what else can be set. Its team does not faint: it says that the story can be played, not that it is well balanced.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).

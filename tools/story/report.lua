@@ -1,0 +1,81 @@
+-- What happened at each stop: a line on screen as it ends, and a table in a
+-- file written again at every stop, so a run that is cut short leaves it.
+local Report = {}
+Report.__index = Report
+
+function Report.new(path, title)
+  return setmetatable({ path = path, title = title, rows = {}, seconds = 0, passes = 0, failures = 0 }, Report)
+end
+
+function Report:open(id)
+  self.row = { id = id, passes = 0, failed = {}, given = {} }
+  self.rows[#self.rows + 1] = self.row
+end
+
+function Report:pass() self.row.passes = self.row.passes + 1; self.passes = self.passes + 1 end
+
+function Report:fail(what)
+  self.row.failed[#self.row.failed + 1] = what
+  self.failures = self.failures + 1
+end
+
+function Report:gave(what) self.row.given[#self.row.given + 1] = what end
+
+-- Counts the checks of the engine's tests, which only print them.
+function Report:read(line)
+  if not self.row then return end
+  if line:sub(1, 5) == "PASS " then self:pass() end
+  if line:sub(1, 5) == "FAIL " then self:fail(line:sub(6)) end
+end
+
+-- `state` is where the game stands: map, badges, level, memory.
+function Report:close(seconds, state)
+  local row = self.row
+  row.seconds = seconds
+  self.seconds = self.seconds + seconds
+  for key, value in pairs(state) do row[key] = value end
+  self:write()
+  return Report.line(row)
+end
+
+function Report.line(row)
+  return ("%-4s %-18s %4ds  %d badges  lead Lv %s  %s  %d checks, %d failed  %d MB"):format(
+    #row.failed == 0 and "ok" or "FAIL", row.id, row.seconds, row.badges or 0, row.level or "-",
+    row.map or "-", row.passes + #row.failed, #row.failed, row.memory or 0)
+end
+
+function Report:summary()
+  return ("%d stops, %d checks, %d failed, %d s"):format(
+    #self.rows, self.passes + self.failures, self.failures, self.seconds)
+end
+
+local function details(out, rows, key, title)
+  local any = false
+  for _, row in ipairs(rows) do
+    for _, what in ipairs(row[key]) do
+      if not any then out[#out + 1] = "\n## " .. title .. "\n" end
+      any = true
+      out[#out + 1] = ("- `%s`: %s"):format(row.id, (what:gsub("\n", " ")))
+    end
+  end
+end
+
+function Report:text()
+  local out = { "# " .. self.title, "", self:summary(), "",
+    "| Stop | Seconds | Badges | Lead | Map | Checks | Failed |", "| --- | --- | --- | --- | --- | --- | --- |" }
+  for _, row in ipairs(self.rows) do
+    out[#out + 1] = ("| %s | %s | %s | %s | %s | %d | %d |"):format(row.id, row.seconds or "-", row.badges or "-",
+      row.level or "-", row.map or "-", row.passes + #row.failed, #row.failed)
+  end
+  details(out, self.rows, "failed", "Failed")
+  details(out, self.rows, "given", "Given to the bot")
+  return table.concat(out, "\n") .. "\n"
+end
+
+function Report:write()
+  local file = assert(io.open(self.path, "w"))
+  file:write(self:text())
+  file:close()
+end
+
+return Report
