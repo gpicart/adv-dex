@@ -201,3 +201,11 @@ A Pokemon it makes shiny is shiny for good, also in the PC and without the mod. 
 - **Advance Moves**: the entry's MOVES tab, the types and the filters use its learnsets, its moves and the Fairy type.
 
 Neither is needed.
+
+## What the license does not cover
+
+The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of these mods. This repository holds no ROM and nothing extracted from one; the player supplies their own.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see [LICENSE.md](LICENSE.md).
