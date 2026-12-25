@@ -5,7 +5,7 @@ local Ways = require("adv_dex.src.nav.Ways")
 local Guests = require("adv_dex.src.Guests")
 local Cursor = require("adv_dex.src.nav.Cursor")
 local Icons = require("adv_dex.src.nav.Icons")
-local t = require("adv_dex.tests.kit").new()
+local t = require("shared.tests.kit").new()
 local check = t.check
 
 local function slots(count, fn)

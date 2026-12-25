@@ -1,6 +1,6 @@
 -- Driver: SHINY ODDS in the real game (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/shiny.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_shiny/tests/drivers/shiny.lua
 --
 -- With ALWAYS: a real wild battle, then every way the engine makes a Pokemon
 -- (wild, scripted, roaming, gift, gift Egg, Day Care Egg and its hatching), each read with the
@@ -136,7 +136,7 @@ return function(game)
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end
     U.wait(120)
-    session, setOption = Runtime.getSession(), game.mods.exports.adv_dex.setOption
+    session, setOption = Runtime.getSession(), game.mods.exports.adv_shiny.setOption
     always()
     setOption("shinyOdds", "16")
     local seen = countGifts(3200)

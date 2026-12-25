@@ -6,7 +6,7 @@ local Guests = require("adv_dex.src.Guests")
 local Hours = require("adv_dex.src.Hours")
 local HourTables = require("adv_dex.src.HourTables")
 local Wild = require("adv_dex.src.Wild")
-local t = require("adv_dex.tests.kit").new()
+local t = require("shared.tests.kit").new()
 local check = t.check
 
 local function same(name) return name end

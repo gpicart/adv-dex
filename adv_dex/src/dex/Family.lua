@@ -1,5 +1,5 @@
 -- The evolution families: who evolves into whom, and how, in words that
--- follow TRADE EVOS (src/TradeEvos.lua).  Pure Lua over the game's rows.
+-- follow TRADE EVOS (adv_evos/src/TradeEvos.lua).  Pure Lua over the game's rows.
 local Family = {}
 
 -- The engine's evolution methods (src/core/game3/evolution.lua).

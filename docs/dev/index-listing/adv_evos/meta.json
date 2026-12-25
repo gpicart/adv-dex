@@ -1,0 +1,13 @@
+{
+  "id": "adv_evos",
+  "title": "Advance Evolutions",
+  "author": "gpicart",
+  "summary": "Trade evolutions without a trade, for Gen 3: at level 37, or with the item used from the bag like a stone, and those items on sale. Set per save.",
+  "categories": ["GAMEPLAY", "QOL"],
+  "tags": ["gen3", "emerald", "ruby", "sapphire", "firered", "leafgreen", "evolutions", "no trades"],
+  "repo": "https://github.com/gpicart/adv-dex",
+  "github": "gpicart/adv-dex",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

@@ -1,0 +1,18 @@
+-- The options of every mod of the pack, for the suites of shared/.
+local Mods = {}
+
+Mods.IDS = { "adv_shiny", "adv_dex", "adv_evos" }
+
+function Mods.settings(id) return require("shared.Settings").new(require(id .. ".src.Options")) end
+
+-- Every mod's rows, in the page's order.
+function Mods.rows()
+  local rows = {}
+  for _, id in ipairs(Mods.IDS) do
+    for _, row in ipairs(require(id .. ".src.Options")) do rows[#rows + 1] = row end
+  end
+  table.sort(rows, function(a, b) return a.place < b.place end)
+  return rows
+end
+
+return Mods

@@ -30,7 +30,7 @@ local Warp = require("src.core.game3.warp")
 
 return function(game)
   local fails, checks = 0, 0
-  local debug, menu, dex, session
+  local debug, menu, dex, shiny, evos, session
   local function check(cond, msg)
     checks = checks + 1
     if not cond then fails = fails + 1 end
@@ -49,7 +49,9 @@ return function(game)
 
   local function boot()
     assert(untilTrue(function() return game.phase == "boot" and game.boot end), "boot not reached")
-    debug, dex = game.mods.exports.adv_debug, game.mods.exports.adv_dex
+    local all = game.mods.exports
+    debug = all.adv_debug
+    dex, shiny, evos = all.adv_dex, all.adv_shiny, all.adv_evos
     menu = assert(debug, "adv_debug is not loaded").menu
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     assert(untilTrue(function() return Runtime.getSession() and game.phase == "field" end), "field not reached")
@@ -129,24 +131,27 @@ return function(game)
     choose("Next wild one shiny")
     shot("tests")
     close()
+    -- TIME OF DAY may put one of the route's own in a guest's place.
+    dex.setOption("timeOfDay", "off")
     check(guestShare() == 1, "guests in every one")
+    dex.setOption("timeOfDay", "on")
   end
 
   local function fight(species, result)
     Bridge.startWild(Runtime._mod, game, { species = species, level = 5 }, {})
     check(untilTrue(function() return Battle.isActive() end), "a battle")
     local foe = Battle.getState().foeParty[1]
-    local shiny, ivs = Pokemon.isShiny(foe), foe.ivs
+    local isShiny, ivs = Pokemon.isShiny(foe), foe.ivs
     Bridge.finishPending(result)
     untilTrue(function() return not Battle.isActive() end)
     U.wait(60)
-    return shiny, ivs
+    return isShiny, ivs
   end
   local function shinyAndChain()
-    dex.setOption("shinyOdds", "game")
+    shiny.setOption("shinyOdds", "game")
     local species = dex.tests.species()[1]
     check(fight(species, "run") == true, "the next one is shiny")
-    check(not dex.tests.force.shiny, "only that one")
+    check(not shiny.tests.shiny.shiny, "only that one")
     openPage(2)
     choose("DexNav's chain")
     choose(Pokemon.name(species))
@@ -178,7 +183,7 @@ return function(game)
     press("a")
     check(Dex.countCaught(session.dex, "national") >= 60, "sixty or more caught")
     choose("Evolution items")
-    for _, id in ipairs(dex.tests.evoItems) do
+    for _, id in ipairs(evos.tests.evoItems) do
       if not Bag.has(session.bag, id, 1) then check(false, "no item " .. id) end
     end
     check(rowAt("Evolution items").value == "12 of 12", "the evolution items")

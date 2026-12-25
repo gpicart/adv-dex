@@ -118,9 +118,9 @@ return function(game)
     for _ = 1, 9 do U.tap(game, "down"); U.wait(20) end
     shot("shop")
     closeAll()
-    exports.setOption("tradeEvos", "off")
+    game.mods.exports.adv_evos.setOption("tradeEvos", "off")
     check(#Marts.itemsFor(key) == #VITAMINS, "TRADE EVOS off: the game's list")
-    exports.setOption("tradeEvos", "on")
+    game.mods.exports.adv_evos.setOption("tradeEvos", "on")
   end
 
   local ok, err = xpcall(function()

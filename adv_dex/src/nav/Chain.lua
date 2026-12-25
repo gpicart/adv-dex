@@ -6,7 +6,7 @@
 --   * running away, losing or leaving the map ends it;
 --   * from 5, one of the next one's IVs is 31; from 10, two; from 20, three,
 --     and it knows one of its egg moves; every 10 give one more shiny roll,
---     up to seven more (src/Shiny.lua rolls them).
+--     up to seven more (Advance Shiny rolls them).
 --
 -- The chain is { species, count, map } in the mod's save bucket.  Roaming
 -- Pokemon and the Battle Frontier's are left alone.
@@ -81,7 +81,7 @@ end
 -- bucket; `env` = { on(), map(), random(n), moves(species, level),
 -- eggMoves(species) }.  Answers { count(species) }, for the card, and
 -- set(species, count), for a test (src/Tests.lua); 0 ends it.  Installed
--- after Shiny.lua, so that the shiny rolls come after the bonus.
+-- after Advance Shiny, so that the shiny rolls come after the bonus.
 function Chain.install(Bridge, events, save, env)
   local fighting, eggMove
   local function count(species)

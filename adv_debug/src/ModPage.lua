@@ -71,10 +71,12 @@ function ModPage.optionRows(menu, exports, touch)
 end
 
 -- `find(id)` is mod.find.  `page` = { id, order, label, tests(exports) },
--- `tests` answering the rows of the second tab; settings(), if it has one.
+-- `tests` answering the rows of the second tab; settings(), if it has one;
+-- exports(find) in place of `id`, for a page of several mods.
 function ModPage.install(menu, find, touch, page)
   local tab = 1
   local function exports()
+    if page.exports then return page.exports(find) end
     local other = find(page.id)
     return other and other.exports
   end

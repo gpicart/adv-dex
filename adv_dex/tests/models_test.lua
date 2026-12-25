@@ -8,8 +8,8 @@ local Notebook = require("adv_dex.src.dex.Notebook")
 local Family = require("adv_dex.src.dex.Family")
 local R = require("adv_dex.src.ScriptRows")
 local ItemArt = require("adv_dex.src.ItemArt")
-local Settings = require("adv_dex.src.Settings")
-local Kit = require("adv_dex.tests.kit")
+local Settings = require("shared.Settings").new(require("adv_dex.src.Options"))
+local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
 

@@ -1,0 +1,13 @@
+{
+  "id": "adv_shiny",
+  "title": "Advance Shiny",
+  "author": "gpicart",
+  "summary": "Shiny odds from the game's own to always, for Gen 3: wild Pokemon, roamers, gifts, starters, prizes, fossils and Eggs. Set per save.",
+  "categories": ["GAMEPLAY"],
+  "tags": ["gen3", "emerald", "ruby", "sapphire", "firered", "leafgreen", "shiny odds", "shiny"],
+  "repo": "https://github.com/gpicart/adv-dex",
+  "github": "gpicart/adv-dex",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

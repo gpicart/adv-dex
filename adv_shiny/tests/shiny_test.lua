@@ -1,8 +1,8 @@
 -- SHINY ODDS against stand-ins of the engine's modules: run from the
--- repository's root with luajit adv_dex/tests/shiny_test.lua.
+-- repository's root with luajit adv_shiny/tests/shiny_test.lua.
 package.path = "./?.lua;" .. package.path
-local Shiny = require("adv_dex.src.Shiny")
-local t = require("adv_dex.tests.kit").new()
+local Shiny = require("adv_shiny.src.Shiny")
+local t = require("shared.tests.kit").new()
 local check = t.check
 
 local WORD, UNOWN = 65536, 201
@@ -93,5 +93,13 @@ odds = "64"
 local hits, rolls = 0, 64000
 for _ = 1, rolls do if Shiny.hits(odds, random) then hits = hits + 1 end end
 check(math.abs(hits / rolls * 64 - 1) < 0.15, ("1/64 comes out as 1 in %.1f"):format(rolls / hits))
+
+-- The rolls that Advance DexNav's chain adds.
+local function first() return 0 end
+local function never() return 9999 end
+check(not Shiny.hitsWith("game", never, 7) and Shiny.hitsWith("game", first, 1)
+  and not Shiny.hitsWith("game", first, 0),
+  "extra rolls at the game's odds")
+check(Shiny.hitsWith("512", function() return 512 end, 1), "and at SHINY ODDS'")
 
 t.finish()

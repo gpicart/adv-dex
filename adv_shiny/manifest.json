@@ -1,0 +1,18 @@
+{
+  "id": "adv_shiny",
+  "name": "Advance Shiny",
+  "version": "0.2.0",
+  "github": "gpicart/adv-dex",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["gen3"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["adv_moves", "adv_challenge"],
+  "conflicts": ["adv_dex@<0.2.0"],
+  "permissions": ["engine_internals"],
+  "description": "An extra shiny roll for every wild, scripted and roaming Pokemon, gift, prize and Egg, from the game's own odds to always, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Set per save on the ADVANCE DEX page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

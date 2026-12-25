@@ -1,13 +1,18 @@
--- The options and their save bucket (src/Settings.lua): run from the
--- repository's root with luajit adv_dex/tests/settings_test.lua.
+-- The options of the pack's mods and their save buckets (shared/Settings.lua):
+-- run from the repository's root with luajit shared/tests/settings_test.lua.
 package.path = "./?.lua;" .. package.path
-local Settings = require("adv_dex.src.Settings")
-local Kit = require("adv_dex.tests.kit")
+local Shared = require("shared.Settings")
+local Mods = require("shared.tests.mods")
+local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
 
-local labels = {}
-for _, row in ipairs(Settings.ROWS) do labels[#labels + 1] = row.label end
+local rows, labels = Mods.rows(), {}
+for i, row in ipairs(rows) do
+  labels[i] = row.label
+  check(row.place == i, row.key .. " has the place " .. i)
+end
+local Settings = Shared.new(rows)
 check(table.concat(labels, ",") == "WILD,TIME OF DAY,TRADE EVOS,SHINY ODDS,DEXNAV,DEXNAV CALL,DEXNAV CHAIN,DEX STYLE",
   "rows in order: " .. table.concat(labels, ","))
 
@@ -49,4 +54,11 @@ check(Settings.get(bad, "shinyOdds") == "512", "a number reads as the default")
 check(Settings.get(nil, "wild") == "region", "no save: defaults")
 check(not pcall(Settings.get, s, "nope"), "unknown key refused")
 check(not pcall(Settings.set, s, "wild", "galaxy"), "unknown value refused")
+
+-- What another mod reads.
+local exports, own = {}, Kit.bucket()
+Settings.export(exports, own)
+exports.setOption("wild", "game")
+check(exports.option("wild") == "game" and exports.options().wild == "game" and own.data["option.wild"] == "game",
+  "set and read through the exports")
 t.finish()

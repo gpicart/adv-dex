@@ -1,6 +1,6 @@
 -- Driver: TRADE EVOS in the real game (tools/driver.sh), with the pad.
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/trade_evos.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_evos/tests/drivers/trade_evos.lua
 --
 -- One Pokemon and one item at a time: opens the bag, uses the item on it and
 -- watches the evolution.  A Rare Candy brings the trade evolutions to 37.
@@ -161,7 +161,7 @@ return function(game)
       require("src.core.game3.scripting.flags").setFlag(store, nil, NATIONAL_FLAG, true)
     end
     whatEvolves()
-    whatDoesNot(game.mods.exports.adv_dex)
+    whatDoesNot(game.mods.exports.adv_evos)
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   finish()
