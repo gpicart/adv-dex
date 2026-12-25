@@ -5,6 +5,8 @@
 --   exports.Settings.ROWS   { key, label, values = { { value, label } ... } }
 --   exports.options()       the values by key
 --   exports.setOption(key, value)
+-- A page of a mod that keeps them otherwise answers them from `settings`
+-- (src/ModOptions.lua), and `note(key)` there says what a change needs.
 local MODULE = ...
 local List = require(MODULE:gsub("ModPage$", "List"))
 
@@ -19,6 +21,16 @@ local function labelOf(row, value)
   return tostring(value)
 end
 
+local function change(exports, touch, row, value)
+  touch()
+  exports.setOption(row.key, value)
+end
+
+local function sayNote(list, exports, row)
+  local note = exports.note and exports.note(row.key)
+  if note then list:say(note, "gold") end
+end
+
 -- Every value of an option; A picks one and goes back.
 local function openValues(menu, exports, touch, row)
   local now, index = exports.options()[row.key], 1
@@ -30,9 +42,9 @@ local function openValues(menu, exports, touch, row)
       for i, pair in ipairs(row.values) do
         rows[i] = { label = pair[2], value = pair[1] == now and "Now" or nil, colour = "green",
           action = function()
-            touch()
-            exports.setOption(row.key, pair[1])
+            change(exports, touch, row, pair[1])
             menu:back()
+            sayNote(menu:top(), exports, row)
           end }
       end
       return rows
@@ -41,24 +53,25 @@ local function openValues(menu, exports, touch, row)
 end
 
 -- With two values A changes to the other; with more it opens them.
-local function pick(menu, exports, touch, row)
+local function pick(menu, exports, touch, row, list)
   if #row.values > 2 then return openValues(menu, exports, touch, row) end
   local now = exports.options()[row.key]
-  touch()
-  exports.setOption(row.key, now == row.values[1][1] and row.values[2][1] or row.values[1][1])
+  local other = row.values[now == row.values[1][1] and 2 or 1]
+  change(exports, touch, row, other[1])
+  sayNote(list, exports, row)
 end
 
 function ModPage.optionRows(menu, exports, touch)
   local rows, now = {}, exports.options()
   for i, row in ipairs(exports.Settings.ROWS) do
     rows[i] = { label = row.label, value = labelOf(row, now[row.key]),
-      action = function() pick(menu, exports, touch, row) end }
+      action = function(list) pick(menu, exports, touch, row, list) end }
   end
   return rows
 end
 
 -- `find(id)` is mod.find.  `page` = { id, order, label, tests(exports) },
--- `tests` answering the rows of the second tab.
+-- `tests` answering the rows of the second tab; settings(), if it has one.
 function ModPage.install(menu, find, touch, page)
   local tab = 1
   local function exports()
@@ -73,7 +86,9 @@ function ModPage.install(menu, find, touch, page)
         hint = "A: change   SELECT: tab   B: back",
         empty = "This version of the mod has none",
         rows = function(list)
-          if list.tab == 1 then return ModPage.optionRows(menu, exports(), touch) end
+          if list.tab == 1 then
+            return ModPage.optionRows(menu, page.settings and page.settings() or exports(), touch)
+          end
           return page.tests(exports())
         end,
       }))

@@ -13,6 +13,12 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
 - **Battle**: the bosses, every other trainer by class, or a wild Pokemon made to measure (species, level, moves, shiny). A fights and START shows the team without fighting, as the battle would build it now with the mods and options that are on; from there the team can be copied to the party, in place of what it had. A loss does not black out. The party, bag, money, Pokedex and flags come back after it, unless "After the battle" says to keep what changed; a Pokemon caught stays. The levels on the lists are the game's own.
 - **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
 - **Heal party**: HP, PP and status.
+- **Advance Moves** (when it is installed), in two tabs. **Options**: the ones of the game's MODS screen, changed in place; they are the game's, not the save's, and the ones the mod reads only at the start say so. **Tests**:
+  - *Teach a new move*: any of them to anyone in the party, able to learn it or not.
+  - *Every new TM* and *Every new item*: one of each that the bag lacks.
+  - *Go to a tutor*: in front of any of the five, with the badges it asks for.
+  - *See animations*: a battle that plays a move from both sides and ends by itself, or every new move in a row; B ends it before. The game's own moves are on the second tab.
+  - *Foe of high Defense*, *Foe of high Sp. Def* and *Double battle* (one of each): a Magikarp of the lead's level that only splashes. Its hard side takes several times less than the soft one, so a move's damage tells its category.
 - **Advance Dex** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**:
   - *Guests on every encounter*, instead of 1 in 4. Where a map's only guests are starters or fossils, some encounters are still its own. Off again when the game starts.
   - *Next wild one shiny*: once, whatever SHINY ODDS says.
