@@ -45,6 +45,7 @@ Each page has two tabs: **Options** (the mod's own options, changed in place) an
 | Advance Moves | Teach any new move; every new TM; every new item; go to a tutor; see a move's animation in a battle that ends by itself; a dummy with high Defense or high Sp. Def; a double battle |
 | Advance Challenge | See or fight a boss with the difficulty, badges and trainer Pokedex chosen there; the level cap now, and the party raised to it; what the AI thought on its last turn; the same boss again |
 | Advance Dex | Guests always; next wild one shiny; the DexNav's chain; go to a legendary; bring every legendary back; the Pokedex's models; caught up to 60 or 150; the trade evolutions' items |
+| Advance Day | The hour of the sky, by itself or by the parts of the day |
 
 The pages live in `adv_debug/`, not in each mod: the three mods are known, and no debug code goes into what players download. They read the mods through `mod.find(id).exports`. What an export does not give yet (forcing a guest, the next shiny, the chain's number, the AI's scores) is added to that mod as a small plain export, in a pull request of its own repository when it is not this one.
 
@@ -69,6 +70,7 @@ A boss chosen with another difficulty or badge count changes them only for that 
 | 5 | Advance Dex | Its page and the exports it needs |
 | 6 | Advance Moves | Its page and the exports it needs |
 | 7 | Advance Challenge | Its page and the exports it needs; closing |
+| 8 | Advance Day | Its page (pull request 8 of day-night-plan.md) |
 
 Order: 1 first. Then 2, 3, 4 and 5 in parallel. 6 and 7 after 4, because they start battles.
 

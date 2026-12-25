@@ -66,7 +66,8 @@ local parts = {
 local touched = 0
 local menu = Menu.new({ open = function() end, close = function() end, leave = function() end, sound = function() end })
 local env = Story.install(menu, parts, function() touched = touched + 1 end)
-Clock.install(menu, parts, function() touched = touched + 1 end)
+local advDay
+Clock.install(menu, parts, function() touched = touched + 1 end, function() return advDay end)
 menu:open()
 
 -- Moves to the row and presses A; answers its page.
@@ -168,6 +169,12 @@ t.equal(clock.days, 4, "the same day")
 t.equal(session.lastBerryTreeUpdate.hours, 16, "berries count from there")
 t.equal(row("Shoal Cave, on entering").value, "Low tide", "the tide at four")
 t.equal(row("Eevee, by friendship").value, "Espeon", "Espeon after noon")
+advDay = { length = function() return 72 end, isNight = function() return true end }
+menu:top():refresh()
+t.equal(row("Eevee, by friendship").value, "Umbreon, by Advance Day", "Advance Day's hour decides")
+advDay.length = function() return "real" end
+menu:top():refresh()
+t.equal(row("Eevee, by friendship").value, "Espeon", "but on REAL")
 for hour, want in pairs({ [0] = true, [2] = true, [3] = false, [8] = false, [9] = true, [14] = true, [15] = false,
   [20] = false, [21] = true }) do
   t.equal(Clock.highTide(hour), want, "the tide at " .. hour)
