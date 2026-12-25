@@ -2,7 +2,7 @@
 
 A bot that plays a Gen 3 game's story by itself, on foot, from NEW GAME to the Hall of Fame, with the Advance mods installed. It is for finding what a check made at a hand-set state misses: a crash halfway, a scene that does not start, badges counted wrong, a clerk who never shows up.
 
-Status: proposed. Merging this pull request is gpicart's OK to start coding.
+Status: approved by gpicart (2026-12-25). PR 1 coded.
 
 It does not say whether the game is fun or well balanced.
 
