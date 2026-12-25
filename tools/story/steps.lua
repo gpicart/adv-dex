@@ -116,10 +116,12 @@ function Steps.at(game, x, y)
   Steps.must(ok or S.mapNow() ~= map or S.busy() == false, ("reach %d,%d"):format(x, y))
 end
 
--- Talks to a person or takes what lies there, by its number on the map.
+-- Talks to a person or takes what lies there, by its number on the map.  It
+-- is looked for again if that fails: just after a save is read the map's
+-- people are made twice.
 function Steps.talk(game, id, answers)
-  local object = Steps.must(S.object(id), "find object " .. id)
-  Steps.must(S.talkTo(game, object, walking(game, answers)), "talk to object " .. id)
+  local function try() return S.talkTo(game, Steps.must(S.object(id), "find object " .. id), walking(game, answers)) end
+  Steps.must(try() or try(), "talk to object " .. id)
   Steps.settle(game, answers)
 end
 

@@ -24,7 +24,7 @@ local function visit(proto, file, isChunk)
   end
 end
 
-local files = assert(io.popen("ls tools/story/*.lua tools/story/[ckh]*/*.lua"))
+local files = assert(io.popen("ls tools/story/*.lua tools/story/[ckhf]*/*.lua"))
 for file in files:lines() do visit(assert(loadfile(file)), file, true) end
 files:close()
 

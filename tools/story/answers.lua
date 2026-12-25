@@ -1,6 +1,6 @@
 -- Screens of the story that the engine's tests do not answer (v0.4.20): the
--- PokeNav lesson, now opened from the START menu, and the Space Center's
--- "choose three".
+-- PokeNav lesson, now opened from the START menu, the Space Center's "choose
+-- three", and the nickname of a gift that went to the PC.
 local Answers = { TEAM = 3 }
 
 local function pokenavLesson(game, U)
@@ -47,13 +47,23 @@ local function chooseThree(game, U)
   return true
 end
 
+-- START goes to OK, and an empty name leaves the Pokemon's own.
+local function noNickname(game, U)
+  if not require("src.ui.game3.naming").isOpen() then return false end
+  U.tap(game, "start")
+  U.wait(10)
+  U.tap(game, "a")
+  U.wait(20)
+  return true
+end
+
 function Answers.install(S, U)
   local settle = S.settle
   function S.settle(game, opts)
     opts = opts or {}
     local inner = opts.onIdleUi
     local function onIdleUi()
-      if S.vmRunning() and pokenavLesson(game, U) then return true end
+      if S.vmRunning() and (pokenavLesson(game, U) or noNickname(game, U)) then return true end
       if inner and inner() then return true end
       return S.vmRunning() and chooseThree(game, U)
     end

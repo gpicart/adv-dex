@@ -11,6 +11,7 @@ local function environment()
     version = os.getenv("ADV_DRIVER_VERSION"),
     from = os.getenv("STORY_FROM"),
     to = os.getenv("STORY_TO"),
+    team = os.getenv("STORY_TEAM") or "sturdy",
     options = os.getenv("STORY_OPTIONS") or "default",
     reopen = os.getenv("STORY_REOPEN") ~= "off",
     reopened = os.getenv("STORY_REOPENED") == "1",
@@ -38,7 +39,7 @@ end
 return function(game)
   io.stdout:setvbuf("line")
   local env = environment()
-  local title = ("%s, options %s, with %s"):format(env.version, env.options, modNames(game))
+  local title = ("%s, %s team, options %s, with %s"):format(env.version, env.team, env.options, modNames(game))
   local report = Report.new(env.out .. "/report.md", title)
   if env.reopened then report:recall(env.out .. "/report.lua") end
   listen(report)
