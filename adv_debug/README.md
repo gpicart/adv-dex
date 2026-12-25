@@ -1,6 +1,6 @@
 # Advance Debug
 
-A debug menu to test Advance Moves, Advance Challenge, Advance Dex and Advance Day by hand, in Ruby, Sapphire, Emerald, FireRed and LeafGreen. It is a development tool: it is in no Release and not in the mod index. The plan is [docs/dev/debug-plan.md](../docs/dev/debug-plan.md).
+A debug menu to test Advance Moves, Advance Challenge, Advance Dex, Advance Day and A Tale Across the Sea by hand, in Ruby, Sapphire, Emerald, FireRed and LeafGreen. It is a development tool: it is in no Release and not in the mod index. The plan is [docs/dev/debug-plan.md](../docs/dev/debug-plan.md).
 
 It opens with the DEBUG row at the end of START. The buttons are on each page's last line; tabs change with SELECT (in Ruby, Sapphire and Emerald with L and R too: in FireRed and LeafGreen those open the game's HELP).
 
@@ -34,6 +34,11 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
   - *Caught, from the first*: exactly that many caught, in the region's order; the rest are not. Those seen stay seen.
   - *Evolution items*: one of each that the bag lacks.
 - **Advance Day** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**: the *Hour* and the *Minute* of the sky, and a jump to the start of the morning, the day, the evening or the night. With DAY LENGTH on REAL they stay as they are.
+
+- **A Tale Across the Sea** (when it is installed): Kanto and Hoenn, the one you are in first.
+  - *Sail to* either: as the boat does, with that region's story ready to start the first time.
+  - *Warp in* either: its places alone. *Warp to map*, on the first page, has those of the region you are in.
+  - *Its badges*, a mark each, one by one or all of them, and *its League won*. Story's badges and League are Hoenn's.
 
 ## For the other pages
 

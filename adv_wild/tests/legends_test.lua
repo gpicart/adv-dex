@@ -26,6 +26,8 @@ function Objects.removeRuntimeObject(id)
     for i = #defs, 1, -1 do if defs[i].id == id then table.remove(defs, i) end end
   end
 end
+-- Emerald alone; `joined`, with Kanto in it.
+local joined, shift, Kanto151 = false, 0, { MEW = true, MEWTWO = true, ARTICUNO = true, ZAPDOS = true, MOLTRES = true }
 local bundle = { events = { EM_LILYCOVE_CITY_HARBOR = {} }, scripts = {}, text = {} }
 for _, spot in ipairs(Hoenn.SPOTS) do bundle.events["EM_" .. spot.map] = {} end
 local env = {
@@ -40,6 +42,9 @@ local env = {
   getFlag = function(flag) return flags[flag] == true end,
   clearFlag = function(flag) flags[flag] = nil end,
   caught = function(name) return caught[name] == true end,
+  sprite = function(picture) return picture + shift end,
+  across = function(name) return joined and Kanto151[name] == true end,
+  joined = function() return joined end,
 }
 local handlers = {}
 local events = {}
@@ -115,7 +120,7 @@ emit("map.entered")
 
 -- The tickets, one each time.
 local function run()
-  local key, given = Tickets.OWNER .. ":start", nil
+  local key, given = Tickets.OWNER .. ":hoenn:start", nil
   while key do
     local vars, equal, following = {}, false, nil
     for _, row in ipairs(bundle.scripts[key]) do
@@ -139,13 +144,36 @@ for name, text in pairs(bundle.text) do
   for line in (text .. "\\n"):gmatch("(.-)\\[nlp]") do check(#line <= 36, name .. ": a line fits: " .. line) end
 end
 
-local _, kantoTexts = Tickets.build(ScriptRows, Kanto.TICKETS.firered, env.flagId, Kanto.AFTER)
+local _, kantoTexts, start = Tickets.build(ScriptRows, Kanto, Kanto.TICKETS.firered, env.flagId)
+check(start == Tickets.OWNER .. ":kanto:start", "each region's giver has scripts of their own")
 for name, text in pairs(kantoTexts) do
   for line in (text .. "\\n"):gmatch("(.-)\\[nlp]") do
     check(#line <= 36, "Kanto, " .. name .. ": a line fits: " .. line)
   end
 end
-check(kantoTexts[Tickets.OWNER .. ":ticket1"]:find("RAINBOW PASS", 1, true), "Kanto's ferry asks for the pass")
+check(kantoTexts[Tickets.OWNER .. ":kanto:ticket1"]:find("RAINBOW PASS", 1, true), "Kanto's ferry asks for the pass")
+
+-- With Kanto in the same game, what lives there is left to it.
+local function spotsNow()
+  local out = {}
+  for _, spot in ipairs(Legends.spots(env, Hoenn.SPOTS)) do out[spot.name] = spot.map end
+  return out
+end
+flags, state.wild = {}, "national"
+check(spotsNow().MEWTWO == "EM_VICTORY_ROAD_B2F" and spotsNow().RAIKOU, "alone: Hoenn's spots, by the map's id")
+joined, state.across = true, env.across
+emit("map.entered")
+check(not spotsNow().MEWTWO and not spotsNow().ZAPDOS and spotsNow().RAIKOU, "joined: Kanto's own are in Kanto")
+check(standing("VICTORY_ROAD_B2F") == 0 and standing("MT_CHIMNEY") == 1, "on the map too")
+check(run() == 275 and run() == 371 and run() == nil, "and Hoenn's sailor has only Hoenn's tickets")
+joined, flags = false, {}
+emit("map.entered")
+
+-- A region the game has not got.
+local nowhere = setmetatable({ state = function() end }, { __index = env })
+Legends.refresh(nowhere, Kanto.SPOTS)
+Tickets.refresh(nowhere, Kanto)
+check(#Legends.spots(nowhere, Kanto.SPOTS) == 0, "a region that is not there has none")
 
 -- The islands' own come back unless caught.
 flags.FLAG_DEFEATED_MEW = true

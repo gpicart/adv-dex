@@ -27,4 +27,6 @@ The item is spent. An evolution by level happens on a level up, so one already p
 
 The clerk who sells the vitamins (Lilycove Department Store 3F, Celadon Department Store 5F) also sells the items: King's Rock, Metal Coat, Dragon Scale, Up-Grade, Deep Sea Tooth, Deep Sea Scale and the evolution stones, at the game's prices. The Moon Stone, which has none, costs what the others do.
 
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn in one game, both clerks sell them, and the rules are Emerald's.
+
 Other mods read it with `mod.find("adv_evos").exports.option("tradeEvos")`: `"on"` or `"off"`.

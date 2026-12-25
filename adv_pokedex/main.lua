@@ -17,6 +17,7 @@
 local MODULES = {
   "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.Icons", "shared.Paint",
   "shared.Places", "shared.Screens", "shared.ScriptRows", "shared.Story", "shared.Ways", "shared.WildLink",
+  "shared.Regions",
   "Options", "ItemArt",
   "dex.Books", "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
   "dex.StatsPage", "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe",
@@ -34,7 +35,7 @@ local function loadModules(src)
 end
 
 -- What the steps below share: `mod`, the modules `m`, `option(key)`,
--- `find(id)` and `wild`, what Advance Wild answers.
+-- `find(id)`, `wild`, what Advance Wild answers, and `regions`.
 local function newApp(mod)
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
   local app = { mod = mod, m = m, engine = m["shared.Engine"] }
@@ -46,6 +47,7 @@ local function newApp(mod)
     return other and other.exports
   end
   app.wild = m["shared.WildLink"].new(function() return app.find("adv_wild") end)
+  app.regions = m["shared.Regions"].forMod(mod, app.engine)
   return app
 end
 
@@ -55,6 +57,18 @@ local function installOptions(app)
   m["shared.OptionsPage"].add(app.mod, app.engine.module("ui.game3.option_rows"), m.Settings, function(key, value)
     return key ~= "dexStyle" or not app.models or m["dex.Models"].owns(app.models, value)
   end)
+end
+
+-- A region's leaders and professor, who count the badges of all of them.
+local function modelsHome(app, env, id)
+  local home = app.m["shared.Story"].of(env, app.regions, id)
+  local state = home.state
+  function home.state()
+    local own = state()
+    if own then own.badges = env.state().badges end
+    return own
+  end
+  return home
 end
 
 -- The Pokedex's other models: their items, their pictures and the professor
@@ -84,8 +98,11 @@ local function installModels(app)
     return session ~= nil and session.bag ~= nil and parts.Bag.has(session.bag, number, 1)
   end
   function env.put(number, on) parts.Bag.set(env.session().bag, number, on and 1 or 0) end
-  Models.install(app.m["shared.ScriptRows"], env, app.mod.events)
-  app.models, app.look = env, look
+  app.models, app.look, app.homes = env, look, {}
+  for _, id in ipairs({ "hoenn", "kanto" }) do
+    app.homes[id] = modelsHome(app, env, id)
+    Models.install(app.m["shared.ScriptRows"], app.homes[id], app.mod.events)
+  end
 end
 
 -- What the Pokedex takes from the other steps (src/dex/Game.lua).
@@ -103,7 +120,7 @@ local function pokedexOwn(app, parts)
     maps = function() return parts.Runtime._game.data.maps end,
     wildTable = function(id) return Places.wildTable(parts, id) end,
     placeName = function(id, def) return Places.name(parts, id, def) end,
-    news = function() return app.m["dex.Models"].news(app.models) end,
+    news = function() return app.m["dex.Models"].news(app.homes[app.regions.list()[1].id]) end,
     national = function()
       local session = parts.Runtime.getSession()
       return app.wild.mode() == "national" or parts.PokedexData.isNationalUnlocked(session, session.dex)

@@ -57,7 +57,10 @@ return function(game)
   local function flag(name) return tonumber(name) or Flags.active(session).IDS[name] end
   local function getFlag(name) return Flags.getFlag(Space.getStore(), nil, flag(name)) end
   local function setFlag(name, on) Flags.setFlag(Space.getStore(), nil, flag(name), on ~= false) end
-  local function mapId(name) return name:find("^SEVII_") and name or PREFIX .. name end
+  -- The spots come with the whole id, the places above without the prefix.
+  local function mapId(name)
+    return (name:find("^SEVII_") or name:find("^" .. PREFIX)) and name or PREFIX .. name
+  end
   local function goTo(name, x, y, facing)
     Warp.request(Runtime._mod, game, mapId(name), x, y, facing, {})
     local there = untilTrue(function() return Objects._mapId == mapId(name) and not Warp.isBusy() end)

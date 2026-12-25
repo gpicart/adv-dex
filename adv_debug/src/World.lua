@@ -36,8 +36,9 @@ local function flySpot(parts, id)
   end
 end
 
-function World.new(parts)
-  local world = {}
+-- `regions`: src/shared/Regions.lua's.
+function World.new(parts, regions)
+  local world = { regions = regions }
   local function game() return parts.Runtime._game end
   function world.family() return parts.Profile.active().family == "rse" and "rse" or "frlg" end
   -- FireRed and LeafGreen open their HELP with L and R.

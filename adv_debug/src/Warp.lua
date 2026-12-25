@@ -46,13 +46,23 @@ local function placeRow(menu, env, place)
   }
 end
 
-local function open(menu, env, state)
-  local tabs = Places.TABS[env.family()]
-  local groups, labels = Places.group(env.maps(), env.family(), env.nameOf), {}
+local function mapsOf(env, region)
+  local out = {}
+  for id, def in pairs(env.maps()) do
+    if region.owns(id) then out[id] = def end
+  end
+  return out
+end
+
+-- The places of a region.
+function Warp.open(menu, env, region)
+  local tabs, state = Places.TABS[region.family], env.warpTabs
+  local groups, labels = Places.group(mapsOf(env, region), region.family, env.nameOf), {}
   for i, tab in ipairs(tabs) do labels[i] = tab[2] end
   menu:push(List.new({
-    title = "Warp to map", hint = Warp.TABS_HINT:format(env.tabKey()), tabs = labels, tab = state.tab,
-    onTab = function(tab) state.tab = tab end,
+    title = env.regions.joined() and "Warp in " .. Names.title(region.name) or "Warp to map",
+    hint = Warp.TABS_HINT:format(env.tabKey()), tabs = labels, tab = state[region.id],
+    onTab = function(tab) state[region.id] = tab end,
     rows = function(list)
       local rows = {}
       for i, place in ipairs(groups[tabs[list.tab][1]]) do rows[i] = placeRow(menu, env, place) end
@@ -62,10 +72,10 @@ local function open(menu, env, state)
 end
 
 function Warp.install(menu, env)
-  local state = { tab = 1 }
+  env.warpTabs = {}
   menu:add({ order = Warp.ORDER, label = "Warp to map",
     value = function() return Names.title(env.here()) end,
-    action = function() open(menu, env, state) end })
+    action = function() Warp.open(menu, env, env.regions.list()[1]) end })
 end
 
 return Warp

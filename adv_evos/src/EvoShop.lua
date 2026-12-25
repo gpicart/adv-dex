@@ -36,14 +36,13 @@ function EvoShop.extend(items, kanto)
   return out
 end
 
--- `engine`: Marts and Profile.
+-- `engine`: Map, Marts and `regions` (shared/Regions.lua).
 function EvoShop.install(engine, enabled)
   local itemsFor = engine.Marts.itemsFor
   function engine.Marts.itemsFor(key)
     local items, entry = itemsFor(key)
     if not items or not enabled() or not isVitamins(items) then return items, entry end
-    local id = engine.Profile.active().id
-    return EvoShop.extend(items, id == "firered" or id == "leafgreen"), entry
+    return EvoShop.extend(items, engine.regions.of(engine.Map.current).id == "kanto"), entry
   end
 end
 

@@ -19,6 +19,7 @@
 
 local MODULES = {
   "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.ScriptRows", "shared.Story",
+  "shared.Regions",
   "Options", "Guests", "guests.Hoenn", "guests.Kanto", "national.Hoenn", "national.Kanto", "Wild",
   "Hours", "HourTables", "DexAreas", "NationalDex",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
@@ -32,6 +33,12 @@ local function newApp(mod)
   m.Settings = m["shared.Settings"].new(m.Options)
   local app = { mod = mod, m = m, engine = m["shared.Engine"], force = {} }
   function app.option(key) return m.Settings.get(mod.save, key) end
+  -- What another mod exports, nil when it is not there.
+  function app.find(id)
+    local other = mod.find(id)
+    return other and other.exports
+  end
+  app.regions = m["shared.Regions"].forMod(mod, app.engine)
   return app
 end
 
@@ -50,17 +57,22 @@ local function legendsEnv(app, parts)
   env.Objects, env.save, env.ScriptRows, env.called = parts.Objects, app.mod.save, app.m["shared.ScriptRows"], {}
   env.graphicsId = app.m.LegendArt.graphicsId
   function env.caught(name) return parts.Dex.isCaught(env.session().dex, env.species(name)) end
+  return env
+end
+
+-- With WILD's value, and who is left to the other region.
+local function addWild(app, env)
   local progress = env.state
   function env.state()
     local state = progress()
-    state.wild = app.option("wild")
+    if state then state.wild, state.across = app.option("wild"), env.across end
     return state
   end
   return env
 end
 
 -- The legendaries on the map, the event islands' tickets and the beasts.
--- A region's maps are not in the other's games, so both can be installed.
+-- Each region is asked for by its id, so both can be installed.
 local function installLegends(app)
   local parts = app.engine.parts(app.m["shared.Story"].PARTS, {
     Dex = "core.game3.dex",
@@ -69,17 +81,26 @@ local function installLegends(app)
     Roamer = "core.game3.roamer",
   })
   if not parts then return end
-  local m, env, events = app.m, legendsEnv(app, parts), app.mod.events
-  local Hoenn, Kanto = m["legends.Hoenn"], m["legends.Kanto"]
+  local m, env, events, homes = app.m, legendsEnv(app, parts), app.mod.events, {}
+  app.legendsEnv, app.spots = env, {}
   m.LegendArt.install(parts, function() return love and love.timer and love.timer.getTime() or 0 end)
-  for _, region in ipairs({ Hoenn, Kanto }) do
-    m.Legends.install(env, events, region.SPOTS)
-    m.Tickets.install(env, events, region)
+  for _, region in ipairs({ m["legends.Hoenn"], m["legends.Kanto"] }) do
+    local home = addWild(app, m["shared.Story"].of(env, app.regions, region.ID))
+    m.Legends.install(home, events, region.SPOTS)
+    m.Tickets.install(home, events, region)
+    homes[region.ID] = { env = home, spots = region.SPOTS }
+    for _, spot in ipairs(region.SPOTS) do app.spots[#app.spots + 1] = spot end
   end
-  m.Beasts.install(env, events, parts.Roamer)
-  app.legendsEnv = env
-  function app.spots() return (parts.Profile.active().family == "rse" and Hoenn or Kanto).SPOTS end
-  function app.legends() return m.Legends.spots(app.spots(), env.state()), env.mapId end
+  m.Beasts.install(addWild(app, env), events, parts.Roamer)
+  -- Every region's, the player's first.
+  function app.legends()
+    local out = {}
+    for _, region in ipairs(app.regions.list()) do
+      local home = homes[region.id]
+      for _, spot in ipairs(m.Legends.spots(home.env, home.spots)) do out[#out + 1] = spot end
+    end
+    return out
+  end
 end
 
 -- The clock of TIME OF DAY: Advance Day's; without it Hoenn's own, with the
@@ -89,8 +110,8 @@ local function installClock(app)
     Profile = "core.game3.profile", Rtc = "core.game3.rtc", Runtime = "core.game3.runtime",
   })
   local function advDay()
-    local other = app.mod.find("adv_day")
-    return other and other.exports and other.exports.isNight and other.exports
+    local other = app.find("adv_day")
+    return other and other.isNight and other
   end
   local function hoenn() return parts and parts.Profile.active().family == "rse" end
   function app.hasClock() return (advDay() or hoenn()) and true or false end
@@ -144,6 +165,7 @@ local function installWild(app)
     Runtime = "core.game3.runtime",
   })
   if not parts then return end
+  parts.regions = app.regions
   local function mode() return app.option("wild") end
   local function enabled() return mode() ~= "game" end
   app.hours = app.m.HourTables.new(app.m, hoursEnv(app, parts))
@@ -173,23 +195,38 @@ local function newTests(app)
   local tests, Legends, env = { wild = app.force }, app.m.Legends, app.legendsEnv
   if not env then return tests end
   -- The map's id of one of `exports.legends()`.
-  function tests.legendMap(spot) return env.mapId(spot.map) end
+  function tests.legendMap(spot) return spot.map end
   -- It stands there when the map is entered next, caught before or not.
-  function tests.callLegend(name) return Legends.call(env, app.spots(), name) end
+  function tests.callLegend(name) return Legends.call(env, app.legends(), name) end
   -- Those that were caught stand on their spots again.
-  function tests.forgetLegends() Legends.forget(env, app.spots()) end
+  function tests.forgetLegends() Legends.forget(env, app.spots) end
   return tests
+end
+
+-- Where WILD puts a species, as a guest or standing.
+local function mapsOf(app, species)
+  if not app.atlas or app.option("wild") == "game" then return {} end
+  local out = app.atlas.mapsWith(species)
+  for _, spot in ipairs(app.legends and app.legends() or {}) do
+    if app.legendsEnv.species(spot.name) == species then out[#out + 1] = spot.map end
+  end
+  return out
 end
 
 -- The mods that read these go through src/shared/WildLink.lua.
 local function exportAll(exports, app)
   app.m.Settings.export(exports, app.mod.save)
-  -- WILD's guests by map number: { land = slots, fishing = slots ... }.
+  -- WILD's guests by map number: { land = slots, fishing = slots ... }.  Those
+  -- of a region that "A Tale Across the Sea" adds have its name in front,
+  -- because its numbers are also other maps': ask by the map's table instead.
   function exports.guests() return app.atlas and app.atlas.maps() or {} end
+  function exports.guestsOf(header) return app.atlas and app.atlas.of(header) end
+  -- The ids of the maps where WILD puts a species.
+  exports.mapsOf = function(species) return mapsOf(app, species) end
   -- One encounter in this many is a guest.
   exports.guestOdds = app.m.Wild.GUEST_ODDS
   -- The legendaries' spots of the running game (src/legends/).
-  function exports.legends() return app.legends and (app.legends()) or {} end
+  function exports.legends() return app.legends and app.legends() or {} end
   -- "night" or "day", nil when the hour does not count.
   function exports.hour() return app.hours and app.hours.hour() end
   -- Marks a map's Pokemon by the hour (src/HourTables.lua).

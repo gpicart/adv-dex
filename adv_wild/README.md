@@ -29,7 +29,7 @@ With WILD on REGION, one save meets what every version of its region has: Ruby, 
 
 NATIONAL adds the species of the other regions to the same quarter of the encounters, by habitat and level, from the first route on. With the legendaries below and trade evolutions without a trade ([Advance Evolutions](https://github.com/gpicart/adv-dex/blob/main/adv_evos/README.md)), one save reaches the 386 in the five games. The other regions' starters and fossils are rare, on maps of the second to the sixth badge, and in Kanto Johto's and Hoenn's species no longer wait for the Sevii Islands. The Pokedex is the National one from the start, and FireRed and LeafGreen no longer stop evolutions into species over 151. The game's own National Dex flag is not touched, so the story goes as always.
 
-GAME leaves the game's tables alone, and a change of the option counts from the next encounter. Other mods get every map's tables with the guests from `exports.guests()`: `["group:number"] = {land = slots, water = slots, rocks = slots, fishing = slots}`.
+GAME leaves the game's tables alone, and a change of the option counts from the next encounter. Other mods get a map's guests from `exports.guestsOf(table)`, by its encounter table: `{land = slots, water = slots, rocks = slots, fishing = slots}`, or nil. `exports.guests()` has every map's, by `"group:number"`, and `exports.mapsOf(species)` the maps where WILD puts a species.
 
 ## Time of day
 
@@ -96,6 +96,14 @@ After the League, with WILD on NATIONAL, a sailor on Vermilion's pier hands over
 Raikou, Entei and Suicune roam one after the other, on REGION and NATIONAL: the game lets loose the one that goes with your starter, and when you catch it the next comes out. One that fainted roams again.
 
 The Pokedex's AREA page shows the spots of the tables. A change of WILD counts from the next map.
+
+## Kanto and Hoenn in one game
+
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) each region has what is written here for its own game: its guests, its legendaries, its sailor, each waiting for that region's badges and League. What lives in the other region is left to it, because you can sail there:
+
+- With WILD on NATIONAL, the guests of Hoenn's maps are Johto's species and not Kanto's 151, and those of Kanto's maps are Johto's and not Hoenn's. The others come as often as they do without it. One save still reaches the 386.
+- Articuno, Zapdos, Moltres, Mewtwo and Mew are only in Kanto; Regirock, Regice, Registeel, Latias, Latios, Jirachi, Groudon, Kyogre, Rayquaza and Deoxys only in Hoenn. Celebi waits in both, until you catch one.
+- The Mystic Ticket is Vermilion's sailor's and the Aurora Ticket Lilycove's. Raikou, Entei and Suicune stand on Hoenn's map with WILD on NATIONAL; in Kanto only the game's own roams.
 
 ## With other mods
 

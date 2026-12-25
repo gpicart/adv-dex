@@ -77,7 +77,9 @@ local parts = {
   Runtime = { getSession = function() return session end },
   Space = { getStore = function() return {} end },
 }
-local world = { touch = function() touched = touched + 1 end, maps = function() return {} end,
+local function region(game) return { game = game, flag = function(name) return game .. " " .. name end } end
+local world = { regions = { list = function() return { region("emerald"), region("firered") } end },
+  touch = function() touched = touched + 1 end, maps = function() return {} end,
   nameOf = function() return "HIGH PEAK" end,
   warp = function(...) log[#log + 1] = table.concat({ ... }, " ") end }
 
@@ -159,7 +161,8 @@ t.equal(menu:top().note, "The bag is full", "a full bag says so")
 -- The legendaries.
 choose("Bring every legendary back")
 t.equal(log[#log], "forget", "the mod's own")
-t.equal(flags.FLAG_CAUGHT_LUGIA, false, "and the islands'")
+t.equal(flags["emerald FLAG_CAUGHT_LUGIA"], false, "and the islands'")
+t.equal(flags["firered FLAG_FOUGHT_LUGIA"], false, "of each region")
 choose("Go to a legendary")
 t.equal(rowOf("Ho-Oh").value, "High Peak", "where it is")
 choose("Ho-Oh")

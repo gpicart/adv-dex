@@ -27,7 +27,9 @@ List.HINT = "A: open   B: back"
 -- every action, so a value is always the one now); tabs (labels), tab,
 -- onTab(i); hint; empty (the text of a page with no rows); index;
 -- onStart(list, row), what START does on the picked row.
--- A row: { label, value, colour (a name of Look.COL), action(list, row) }.
+-- A row: { label, value, colour (a name of Look.COL), action(list, row) }, or
+-- `pips` in place of `value`: a list of booleans, a mark each.  `rule`: a line
+-- over it, where a group starts.
 function List.new(opts)
   local self = setmetatable({
     title = opts.title, rowsOf = opts.rows, tabs = opts.tabs, tab = opts.tab or 1, onTab = opts.onTab,
@@ -136,8 +138,10 @@ end
 
 local function layoutRow(out, row, y, picked)
   if picked then Look.hot(out, y - 2, List.ROW_H) end
+  if row.rule then Look.rect(out, "rule", List.LEFT, y - 3, List.RIGHT - List.LEFT, 1) end
   local label = Look.fit(row.label, List.RIGHT - List.LEFT)
   Look.text(out, label, List.LEFT, y, "ink")
+  if row.pips then return Look.pips(out, row.pips, List.RIGHT, y) end
   if row.value == nil then return end
   local room = List.RIGHT - List.LEFT - SmallFont.width(label) - 8
   Look.textRight(out, Look.fit(row.value, room), List.RIGHT, y, row.colour or "grey")

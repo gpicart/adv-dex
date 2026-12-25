@@ -61,7 +61,7 @@ local bundle = {
 }
 local scripts, handlers = bundle.scripts, {}
 local env = {
-  save = Kit.bucket(), state = function() return state end, bundle = function() return bundle end,
+  region = "hoenn", save = Kit.bucket(), state = function() return state end, bundle = function() return bundle end,
   mapId = function(name) return "EM_" .. name end, toText = function(text) return text end,
   flagId = function(name) return 100 + tonumber(name:match("BADGE(%d+)")) end,
   has = function(number) return bag[number] == true end,
@@ -70,7 +70,7 @@ local function enter() handlers["map.entered"]() end
 Models.install(R, env, { on = function(_, name, fn) handlers[name] = fn end })
 enter()
 enter()
-local LEADER = "adv_pokedex:models:leader"
+local LEADER = "adv_pokedex:models:hoenn:leader"
 check(scripts.flannery[2].target == LEADER and scripts.flannery[3].op == "release" and #scripts.flannery == 4,
   "a leader calls it once, before letting go")
 check(scripts.tm[2].target == LEADER and #scripts.roxanne == 3, "after the TM, when that is another script")
@@ -88,7 +88,8 @@ check(not Models.owns(env, "notebook") and Models.owns(env, "device") and Models
 state.badges = 4
 enter()
 gift = scripts[scripts.birch[1].target]
-check(gift[3].target == "adv_pokedex:models:own" and scripts[gift[3].target] == own, "missed it: the professor has it")
+check(gift[3].target == "adv_pokedex:models:hoenn:own" and scripts[gift[3].target] == own,
+  "missed it: the professor has it")
 check(scripts[LEADER][1].op == "return", "the fifth leader does not give the fourth's")
 check(Models.news(env) == "PROF. BIRCH HAS A GIFT FOR YOU", "and the Pokedex tells")
 
@@ -107,8 +108,8 @@ check(gift[1][1] == 901 and scripts.birch == own, "the eighth gives the dark one
 env.save:set("model.notebook", false)
 state.badges = 8
 enter()
-check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_pokedex:models:professor.notebook"
-  and scripts["adv_pokedex:models:professor.notebook"][3].target == "adv_pokedex:models:professor.dark",
+check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_pokedex:models:hoenn:professor.notebook"
+  and scripts["adv_pokedex:models:hoenn:professor.notebook"][3].target == "adv_pokedex:models:hoenn:professor.dark",
   "a save with the eight: the professor has both, one after the other")
 
 -- What a test asks for.

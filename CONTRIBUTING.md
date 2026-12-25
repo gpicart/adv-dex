@@ -46,6 +46,15 @@ A driver plays the real game headless with the mod installed. It needs the playe
 
 `tools/combinations.sh` plays with the pack, each of its mods alone and the five minus one, on the game `VERSION` says: run it when a change touches what one mod asks of another.
 
+With Kanto and Hoenn in one game the driver is the other repository's, which imports both games. From a checkout of gpicart/adv-across-the-sea beside this one:
+
+    export EMERALD_ROM=<path> FIRERED_ROM=<path>
+    tools/driver.sh ../adv-dex/adv_wild/tests/drivers/sea.lua ../adv-dex/adv_wild
+    tools/driver.sh ../adv-dex/adv_dex/tests/drivers/sea.lua ../adv-dex/adv_{wild,dexnav,pokedex,evos,shiny}
+    tools/driver.sh ../adv-dex/adv_debug/tests/drivers/sea.lua ../adv-dex/adv_debug
+
+What a mod does by region goes through `shared/Regions.lua`, never by the game's name: in any other game it answers one region, its own.
+
 ## The story bot
 
 It plays any of the five games by itself, on foot, from NEW GAME to the Hall of Fame, with every mod installed, and says at each stop what failed:
