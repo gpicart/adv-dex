@@ -1,4 +1,5 @@
--- Advance Challenge's page: a boss under the difficulty, badges and trainer
+-- Advance Challenge's page, with what the installed parts of the pack have
+-- (src/ChallengeMods.lua): a boss under the difficulty, badges and trainer
 -- Pokedex chosen here, the same boss again, the level cap, and what the AI
 -- thought.
 local MODULE = ...
@@ -8,7 +9,7 @@ local Battle, Rosters, Team, Setup, Marks = own("Battle"), own("Rosters"), own("
 
 local ChallengePage = {}
 
-ChallengePage.ID, ChallengePage.ORDER = "adv_challenge", 71
+ChallengePage.ORDER = 71
 ChallengePage.BOSS_HINT = "A: fight   START: team   B: back"
 
 -- ------------------------------------------------------------ the bosses
@@ -155,16 +156,25 @@ local function openThoughts(env)
     end }))
 end
 
-function ChallengePage.rows(env, exports)
-  local cap, turns = exports.LevelCap.current(true), #env.log.turns
+-- With the difficulty and the AI.
+local function bossRows(env, exports)
+  local turns = #env.log.turns
   return {
     { label = "Fight a boss", value = "Difficulty, badges, Pokedex", action = function() openBosses(env, exports) end },
     againRow(env),
     { label = "What the AI thought", value = turns .. (turns == 1 and " choice" or " choices"),
       action = function() openThoughts(env) end },
-    capRow(exports, cap),
-    raiseRow(env, cap),
   }
+end
+
+function ChallengePage.rows(env, exports)
+  local rows = exports.Settings.byKey.difficulty and bossRows(env, exports) or {}
+  if exports.LevelCap then
+    local cap = exports.LevelCap.current(true)
+    rows[#rows + 1] = capRow(exports, cap)
+    rows[#rows + 1] = raiseRow(env, cap)
+  end
+  return rows
 end
 
 -- What src/ModPage.lua installs.  env: menu, parts, world, catalog, mons,
@@ -172,7 +182,7 @@ end
 function ChallengePage.new(env)
   env.session = env.parts.Runtime.getSession
   env.setup = Setup.new(env.marks, env.exports)
-  return { id = ChallengePage.ID, order = ChallengePage.ORDER, label = "Advance Challenge",
+  return { exports = env.exports, order = ChallengePage.ORDER, label = "Advance Challenge",
     tests = function(exports) return ChallengePage.rows(env, exports) end }
 end
 

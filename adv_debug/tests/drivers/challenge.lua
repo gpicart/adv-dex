@@ -1,5 +1,5 @@
 -- Driver: the debug menu's Advance Challenge page in the real game
--- (tools/driver.sh), with that mod beside it.
+-- (tools/driver.sh), with that mod, or the ones it is split into, beside it.
 --
 --   VERSION=... tools/driver.sh adv_debug/tests/drivers/challenge.lua <adv_challenge folder>
 --
@@ -143,7 +143,9 @@ return function(game)
   D.run(function()
     local exports = D.boot()
     fight, story = exports.fight, exports.story
-    challenge = assert(game.mods.exports.adv_challenge, "adv_challenge is not loaded")
+    local all = game.mods.exports
+    challenge = require("mods.adv_debug.src.ChallengeMods").exports(function(id) return { exports = all[id] } end)
+    assert(challenge, "no part of Advance Challenge is loaded")
     party({ MEWTWO, 100, SURF })
     option()
     choose()
