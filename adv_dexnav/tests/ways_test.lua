@@ -1,10 +1,10 @@
--- The DexNav's data (src/nav/Ways.lua): run from the repository's root with
--- luajit adv_dex/tests/ways_test.lua.
+-- The DexNav's data (src/Ways.lua): run from the repository's root with
+-- luajit adv_dexnav/tests/ways_test.lua.
 package.path = "./?.lua;" .. package.path
-local Ways = require("adv_dex.src.nav.Ways")
+local Ways = require("shared.Ways")
 local AREAS = require("shared.Areas")
-local Cursor = require("adv_dex.src.nav.Cursor")
-local Icons = require("adv_dex.src.nav.Icons")
+local Cursor = require("adv_dexnav.src.Cursor")
+local Icons = require("shared.Icons")
 local t = require("shared.tests.kit").new()
 local check = t.check
 

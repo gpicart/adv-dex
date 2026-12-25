@@ -62,14 +62,12 @@ end
 -- The legendaries on the map, the event islands' tickets and the beasts.
 -- A region's maps are not in the other's games, so both can be installed.
 local function installLegends(app)
-  local paths = {
+  local parts = app.engine.parts(app.m["shared.Story"].PARTS, {
     Dex = "core.game3.dex",
     Objects = "core.game3.objects",
     OwSprites = "core.game3.ow_sprites",
     Roamer = "core.game3.roamer",
-  }
-  for name, path in pairs(app.m["shared.Story"].PARTS) do paths[name] = path end
-  local parts = app.engine.parts(paths)
+  })
   if not parts then return end
   local m, env, events = app.m, legendsEnv(app, parts), app.mod.events
   local Hoenn, Kanto = m["legends.Hoenn"], m["legends.Kanto"]

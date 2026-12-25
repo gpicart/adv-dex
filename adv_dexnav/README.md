@@ -1,0 +1,50 @@
+# Advance DexNav
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+What lives on the map you are standing on, how often and at what levels; call one to battle it, and chain it to make the next one better. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
+
+It works alone, and it is one of the parts of [Advance Dex](https://github.com/gpicart/adv-dex). Its options are on the ADVANCE DEX page of OPTIONS, after BATTLE OPTIONS, with those of the other parts you have. The values belong to the save; set before a new game, from the title screen, they go with that new game.
+
+| Option | Values | Default |
+| --- | --- | --- |
+| DEXNAV | OFF / ON | ON |
+| DEXNAV CALL | OFF / ON | ON |
+| DEXNAV CHAIN | OFF / ON | ON |
+
+## The DexNav
+
+With DEXNAV on, the START menu has a DEXNAV row once you have the Pokedex. It opens on the wild Pokemon of the map you are standing on. In Hoenn the row moves into the PokeNav's menu, above SWITCH OFF, as soon as you are given one.
+
+**On SELECT**: SELECT inside the DexNav assigns it to that button, and its SELECT mark lights up green; from then on SELECT on the map opens it. The button holds one thing, as in the game: the DexNav takes the registered item's place, registering an item takes it back, and SELECT inside the DexNav frees the button.
+
+- A line for each way of meeting them: grass, cave or inside a building, SURF, ROCK SMASH and the three rods. The likeliest come first; the ones you have never seen are grey shapes, the caught ones carry a ball, and [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md)'s guests an orange corner.
+- At the foot, the one under the cursor: its levels and how often it appears that way, guests counted in.
+- A opens its card, with every way of meeting it on that map. Left and right go to the next one.
+
+It lists what the map's tables give: not Feebas's own tiles, outbreaks, roaming Pokemon or the legendaries that stand on the map.
+
+## The call
+
+With DEXNAV CALL on, A on the card starts a battle with that Pokemon, at one of the levels shown, as often as you like. You have to be where it is met, and the card's foot says what is missing: on foot for the grass, caves and buildings, surfing for the water, facing the water with that rod in the bag, or facing a rock with Rock Smash and its badge.
+
+## The chain
+
+With DEXNAV CHAIN on, beat or catch the same species again and again on one map, called or not, and the next one is better. Running away, losing, another species or leaving the map ends the chain; the card shows it.
+
+| Chain | The next one has |
+| --- | --- |
+| 5 | one IV of 31 |
+| 10 | two IVs of 31 |
+| 20 | three IVs of 31 and one of its egg moves |
+| every 10 | one more shiny roll, up to seven more |
+
+The rolls are made at the game's odds. With [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) each of them is also made at SHINY ODDS'.
+
+## With other mods
+
+- **Advance Wild**: its guests are listed too, and with TIME OF DAY on a sun or a moon marks who comes out more by day or at night, with the shares of the hour.
+- **Advance Challenge**: WILD SCALING raises the one you call like any other, and a chain's egg move and IVs stay on the raised one. The DexNav shows the levels before the raise.
+- **Advance Moves**: the types it shows are its own, Fairy included.
+
+None of them is needed. Other mods read the options with `mod.find("adv_dexnav").exports.option(key)`: `dexnav`, `dexnavCall` and `dexnavChain`.

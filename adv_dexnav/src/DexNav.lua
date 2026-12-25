@@ -1,28 +1,22 @@
 -- The DexNav: its row in the START menu, after the Pokedex and until the
--- PokeNav takes it in (PokeNav.lua), and its two screens, the map's Pokemon (AreaView.lua) and the card of one of them
--- (CardView.lua), from where A calls it (Call.lua).
+-- PokeNav takes it in (PokeNav.lua), and its two screens, the map's Pokemon
+-- (AreaView.lua) and the card of one of them (CardView.lua), from where A
+-- calls it (Call.lua).
 local DexNav = {}
 
 DexNav.LAYER = "adv_dexnav"
 
-function DexNav.percent(share)
-  return share < 1 and "<1%" or ("%d%%"):format(math.floor(share + 0.5))
-end
-
-function DexNav.levels(row)
-  return row.min == row.max and "LV " .. row.min or ("LV %d-%d"):format(row.min, row.max)
-end
-
 -- What the two screens draw.  `env` is the game as main.lua hands it.
 function DexNav.view(m, env)
   local ways, Pokemon = env.ways(), env.Pokemon
-  local view = { title = env.title(), icons = m["nav.Icons"], cursor = m["nav.Cursor"].new(ways),
-    ways = ways, state = env.state, percent = DexNav.percent, levels = DexNav.levels, types = Pokemon.types }
+  local view = { title = env.title(), icons = m["shared.Icons"], cursor = m.Cursor.new(ways),
+    ways = ways, state = env.state, percent = m["shared.Ways"].percent,
+    levels = m["shared.Ways"].levels, types = Pokemon.types }
   view.onSelect, view.hour = env.select.get, env.hour()
-  view.calls, view.chain, view.marks = env.calls, env.chain, m["nav.Chain"].MARKS
-  view.own, view.all = m["nav.Ways"].count(ways, function(sp) return env.state(sp) == "caught" end)
+  view.calls, view.chain, view.marks = env.calls, env.chain, m.Chain.MARKS
+  view.own, view.all = m["shared.Ways"].count(ways, function(sp) return env.state(sp) == "caught" end)
   function view.name(species) return env.state(species) == "unseen" and "?????" or Pokemon.name(species) end
-  function view.meeting(species) return m["nav.Ways"].meeting(ways, species) end
+  function view.meeting(species) return m["shared.Ways"].meeting(ways, species) end
   return view
 end
 
@@ -41,7 +35,7 @@ end
 
 -- Why the Pokemon on the card cannot be called, in words; nil when it can.
 local function readRefusal(m, env, view)
-  local Call, way = m["nav.Call"], view.cursor:at()
+  local Call, way = m.Call, view.cursor:at()
   view.refusal = env.calls() and Call.REFUSALS[Call.refusal(way.key, env.around())] or nil
 end
 
@@ -51,7 +45,7 @@ local function call(m, env, view)
   if view.refusal then return env.sound("SE_FAILURE") end
   local _, row = view.cursor:at()
   env.sound("SE_SELECT")
-  env.fight(DexNav.LAYER, m["nav.Call"].encounter(row, env.random))
+  env.fight(DexNav.LAYER, m.Call.encounter(row, env.random))
 end
 
 -- The screen as a layer of the engine's menus.  `held`: SELECT opened it, and
@@ -59,7 +53,7 @@ end
 function DexNav.screen(m, env, held)
   local screen = { view = DexNav.view(m, env), card = false }
   function screen.draw()
-    local view = screen.card and m["nav.CardView"] or m["nav.AreaView"]
+    local view = screen.card and m.CardView or m.AreaView
     view.draw(env.ui, screen.view)
     love.graphics.setColor(1, 1, 1, 1)
   end

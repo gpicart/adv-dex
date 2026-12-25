@@ -81,7 +81,9 @@ return function(game)
       Bridge.startWild(nil, game, wild, i % 2 == 0 and { wildScripted = true } or {})
       local q = wild.personality
       if shiny(q) then seen = seen + 1 end
-      if Pokemon.natureId(q) ~= Pokemon.natureId(p) or Pokemon.gender(species, q) ~= Pokemon.gender(species, p)
+      -- An Unown's nature may have to change (src/shared/ShinyRoll.lua).
+      if (species ~= UNOWN and Pokemon.natureId(q) ~= Pokemon.natureId(p))
+        or Pokemon.gender(species, q) ~= Pokemon.gender(species, p)
         or Pokemon.abilityId(species, q) ~= Pokemon.abilityId(species, p)
         or Pokemon.picSpecies(species, q) ~= Pokemon.picSpecies(species, p) then bad = bad + 1 end
     end

@@ -1,5 +1,5 @@
 -- The new Pokedex's drawings, as rows of characters like the DexNav's
--- (src/nav/Icons.lua).  Pure data.
+-- (src/shared/Icons.lua).  Pure data.
 local Marks = {}
 
 local O = { 40, 44, 64 }

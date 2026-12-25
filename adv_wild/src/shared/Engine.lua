@@ -7,12 +7,15 @@ function Engine.module(name)
   return ok and module or nil
 end
 
--- Several, `paths` by the name a step gives each; nil when one is missing.
-function Engine.parts(paths)
+-- Several, from one or more lists of paths by the name a step gives each; nil
+-- when one is missing.
+function Engine.parts(...)
   local parts = {}
-  for name, path in pairs(paths) do
-    parts[name] = Engine.module(path)
-    if not parts[name] then return nil end
+  for _, paths in ipairs({ ... }) do
+    for name, path in pairs(paths) do
+      parts[name] = Engine.module(path)
+      if not parts[name] then return nil end
+    end
   end
   return parts
 end

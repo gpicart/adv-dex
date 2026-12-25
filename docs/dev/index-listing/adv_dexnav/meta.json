@@ -1,0 +1,13 @@
+{
+  "id": "adv_dexnav",
+  "title": "Advance DexNav",
+  "author": "gpicart",
+  "summary": "A DexNav for Gen 3: what lives on the map, how often and at what levels, a call to battle one, and a chain for better IVs, an egg move and shiny rolls. Set per save.",
+  "categories": ["GAMEPLAY", "QOL", "UI"],
+  "tags": ["gen3", "emerald", "ruby", "sapphire", "firered", "leafgreen", "dexnav", "wild pokemon", "shiny odds"],
+  "repo": "https://github.com/gpicart/adv-dex",
+  "github": "gpicart/adv-dex",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

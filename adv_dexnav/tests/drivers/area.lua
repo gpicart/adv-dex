@@ -1,6 +1,6 @@
 -- Driver: the DexNav in the real game (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/dexnav.lua [<adv_day>]
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dexnav/tests/drivers/area.lua [<adv_day>]
 --
 -- Opens it from the START menu with the pad on several maps, walks the area
 -- and the card, and compares what it says with thousands of the engine's own
@@ -54,7 +54,7 @@ return function(game)
   local Stack = require("src.ui.game3.stack")
   local StartMenu = require("src.ui.game3.start_menu")
   local Warp = require("src.core.game3.warp")
-  local session, exports
+  local session, exports, wild
 
   local function press(key, times)
     for _ = 1, times or 1 do U.tap(game, key); U.wait(4) end
@@ -128,8 +128,8 @@ return function(game)
     local count, total, worst = {}, 0, 0
     session.repelSteps = 0
     for _ = 1, ROLLS do
-      local wild = Encounters.rollSweetScent(Map.current, "land")
-      if wild then count[wild.species], total = (count[wild.species] or 0) + 1, total + 1 end
+      local met = Encounters.rollSweetScent(Map.current, "land")
+      if met then count[met.species], total = (count[met.species] or 0) + 1, total + 1 end
     end
     for _, row in ipairs(ways[1].rows) do
       worst = math.max(worst, math.abs(row.share - 100 * (count[row.species] or 0) / math.max(total, 1)))
@@ -210,7 +210,7 @@ return function(game)
   end
 
   local function long()
-    game.mods.exports.adv_wild.setOption("wild", "national")
+    wild.setOption("wild", "national")
     if not check(goTo(MAPS.long) and openNav(), "NATIONAL: opens on " .. MAPS.long) then return end
     local view = screen().view
     shot("national")
@@ -221,15 +221,16 @@ return function(game)
   end
 
   local function noGuests()
-    game.mods.exports.adv_wild.setOption("wild", "game")
+    if wild then wild.setOption("wild", "game") end
     goTo(MAPS.route[1])
     openNav()
     local guests = 0
     for _, way in ipairs(screen().view.ways) do
       for _, row in ipairs(way.rows) do if row.guest then guests = guests + 1 end end
     end
-    check(guests == 0, "WILD on GAME: no guests")
+    check(guests == 0, (wild and "WILD on GAME" or "without Advance Wild") .. ": no guests")
     matchesTheWild(screen().view.ways, "GAME")
+    check(wild or screen().view.hour == nil, "no hour without Advance Wild")
     leave()
   end
 
@@ -249,9 +250,14 @@ return function(game)
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     untilTrue(function() session = Runtime.getSession(); return session ~= nil end)
     untilTrue(function() return game.phase == "field" end)
-    exports = game.mods.exports.adv_dex
+    exports, wild = game.mods.exports.adv_dexnav, game.mods.exports.adv_wild
     goTo(MAPS.route[1])
     menuRow()
+    -- Alone: only what needs no guests.
+    if not wild then
+      noGuests()
+      return nothingWild()
+    end
     local view = area(MAPS.route, "route")
     if view then
       matchesTheWild(view.ways, "REGION")

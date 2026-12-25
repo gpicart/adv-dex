@@ -28,7 +28,7 @@ local function direction(screen, input)
 end
 
 local function coverView(m, env, roster, skin)
-  local view = { device = m["dex.Device"], icons = m["nav.Icons"], roster = roster, state = env.state,
+  local view = { device = m["dex.Device"], icons = m["shared.Icons"], roster = roster, state = env.state,
     theme = skin.theme(env.game().id), typesOf = env.Pokemon.types, look = skin.look,
     sceneOf = env.scene, filters = {} }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
