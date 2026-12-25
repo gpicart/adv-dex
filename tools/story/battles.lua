@@ -1,5 +1,6 @@
--- The engine's battle player, with the sturdy team and a way out of the two
--- things it does not see: a line left waiting, and a battle that stands still.
+-- The engine's battle player, with the sturdy team and a way out of the three
+-- things it does not see: a line left waiting, the Pokedex page after a first
+-- catch, and a battle that stands still.
 local Sturdy = require("tools.story.sturdy")
 local Witness = require("tools.story.witness")
 local Battles = { WAITING = 300, STILL = 8000 }
@@ -30,6 +31,7 @@ local function watcher(game, U)
     local frames = still(state.turn, #(Ui.log() or {}))
     -- A line that lingers hides from the engine's player that the next waits.
     if phase == "shift_prompt" and frames > Battles.WAITING and frames % 60 == 0 then U.tap(game, "b") end
+    if phase == "pokedex_reg" and frames % 60 == 59 then U.tap(game, "a") end
     if frames == Battles.STILL then error(where(state, phase, Ui), 0) end
   end
 end

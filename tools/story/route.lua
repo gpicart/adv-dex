@@ -1,18 +1,19 @@
 -- A game's story as one list of stops, and which of them a run plays.
 local Route = {}
 
--- `parts` are the lists of stops of each part, each with its own "start",
--- which is left out.  The first stop of a part carries the part's number in
+-- `parts` are the lists of stops of each part.  A "start" of its own (the
+-- engine's tests have one) is left out.  The first stop of a part carries the part's number in
 -- `enters`: the bot is handed over there.
 function Route.join(opening, parts)
   local stops = { opening }
   local seen = { [opening.id] = true }
   for number, list in ipairs(parts) do
-    for i = 2, #list do
+    local first = list[1].id == "start" and 2 or 1
+    for i = first, #list do
       local id = list[i].id
       assert(not seen[id], "two stops are called " .. id)
       seen[id] = true
-      stops[#stops + 1] = { id = id, run = list[i].run, enters = i == 2 and number or nil, part = number }
+      stops[#stops + 1] = { id = id, run = list[i].run, enters = i == first and number or nil, part = number }
     end
   end
   return stops

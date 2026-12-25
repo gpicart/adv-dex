@@ -16,14 +16,23 @@ function Bot.new(game, story, report, env)
   return self
 end
 
--- The opening is a whole test of its own, which closes the game at its end.
-function Bot:opening()
+-- Emerald's opening is a test of the engine, which closes the game at its end.
+local function engineOpening(path, game)
   local quit, code = love.event.quit, nil
   love.event.quit = function(exit) code = exit or 0 end
-  assert(loadfile(self.story.opening))()(self.game)
+  assert(loadfile(path))()(game)
   love.event.quit = quit
-  for _, what in ipairs(Options.apply(self.env.options, self.inspector.exports)) do self.report:gave(what) end
   return code == 0
+end
+
+function Bot:opening()
+  local opening = self.story.opening
+  local play = type(opening) == "string" and function(game) return engineOpening(opening, game) end or opening
+  local passed = play(self.game)
+  -- Its battles were fought before the options were set.
+  self.inspector.battles = {}
+  for _, what in ipairs(Options.apply(self.env.options, self.inspector.exports)) do self.report:gave(what) end
+  return passed
 end
 
 -- One helper for every part, so a failure and a battle are counted once.
@@ -41,7 +50,7 @@ end
 
 function Bot:route()
   local parts = {}
-  for i, part in ipairs(self.story.parts) do parts[i] = EnginePart.stops(part.file, menuRows) end
+  for i, part in ipairs(self.story.parts) do parts[i] = part.stops or EnginePart.stops(part.file, menuRows) end
   return Route.join({ id = "opening", run = function() return self:opening() end }, parts)
 end
 

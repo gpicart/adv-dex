@@ -2,7 +2,7 @@
 
 A bot that plays a Gen 3 game's story by itself, on foot, from NEW GAME to the Hall of Fame, with the Advance mods installed. It is for finding what a check made at a hand-set state misses: a crash halfway, a scene that does not start, badges counted wrong, a clerk who never shows up.
 
-Status: approved by gpicart (2026-12-25). PRs 1 and 2 coded.
+Status: approved by gpicart (2026-12-25). PRs 1 to 3 coded.
 
 It does not say whether the game is fun or well balanced.
 
@@ -53,5 +53,7 @@ Marts and tutors are away from the story's path: once a badge the bot is taken t
 3. FireRed and LeafGreen: Kanto's route, written from zero. The longest one. It is also what the two-region mod needs.
 4. Ruby and Sapphire: Emerald's route with their own scenes (the Magma and Aqua parts, no Battle Frontier).
 5. The fair team, and its table of levels a badge.
+
+Kanto's route is one file a badge in `tools/story/kanto/`, over the engine's Hoenn helper with FireRed's names. Its puzzles: the bins and the gates by their switches, the arrow floors of the Rocket Hideout (`spinners.lua`), and Strength's boulders, whose pushes are searched for, not written down (`boulders.lua`). Celadon has no town mart, so the fourth badge has no mart check. The Sevii Islands are left out: the story does not need them.
 
 After each engine update, a run without mods first says whether a failure is the engine's or ours.
