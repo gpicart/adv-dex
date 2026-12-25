@@ -135,16 +135,17 @@ local function withGuests(header, fields, roll, ...)
 end
 
 -- `force.guests`: every encounter is with the guests' table (src/Tests.lua).
-local function wrapRolls(engine, atlas, mode, force)
+-- `hours` (src/HourTables.lua) then gives the slots their hour.
+local function wrapRolls(engine, atlas, mode, force, hours)
   local Encounters = engine.Encounters
   for _, name in ipairs(ROLLS) do
     local roll = Encounters[name]
     Encounters[name] = function(mapId, ...)
-      if mode() ~= "game" and (force.guests or engine.Rng.Random() % Wild.GUEST_ODDS == 0) then
-        local header = Encounters.tableFor(mapId)
-        local fields = atlas.of(header)
-        if fields then return withGuests(header, fields, roll, mapId, ...) end
-      end
+      local header = Encounters.tableFor(mapId)
+      local guests = mode() ~= "game" and atlas.of(header) or nil
+      local fields = guests and (force.guests or engine.Rng.Random() % Wild.GUEST_ODDS == 0) and guests or nil
+      if hours then fields = hours.fields(mapId, header, guests, fields) end
+      if fields then return withGuests(header, fields, roll, mapId, ...) end
       return roll(mapId, ...)
     end
   end
@@ -187,10 +188,11 @@ end
 
 -- `mod`'s modules `m` (Guests and the guests' tables), the engine's Bridge,
 -- Encounters, Map, Pokemon, Profile and Rng, `mode()`, WILD's value, and
--- `force`, what a test asks for (optional).  Answers the atlas, for the Pokedex.
-function Wild.install(m, engine, mode, force)
+-- `force`, what a test asks for, and `hours`, TIME OF DAY's slots (both
+-- optional).  Answers the atlas, for the Pokedex.
+function Wild.install(m, engine, mode, force, hours)
   local atlas = newAtlas(m, engine, mode)
-  wrapRolls(engine, atlas, mode, force or {})
+  wrapRolls(engine, atlas, mode, force or {}, hours)
   wrapBattle(engine, atlas, mode)
   return atlas
 end

@@ -8,11 +8,11 @@ local check = t.check
 
 local labels = {}
 for _, row in ipairs(Settings.ROWS) do labels[#labels + 1] = row.label end
-check(table.concat(labels, ",") == "WILD,TRADE EVOS,SHINY ODDS,DEXNAV,DEXNAV CALL,DEXNAV CHAIN,DEX STYLE",
+check(table.concat(labels, ",") == "WILD,TIME OF DAY,TRADE EVOS,SHINY ODDS,DEXNAV,DEXNAV CALL,DEXNAV CHAIN,DEX STYLE",
   "rows in order: " .. table.concat(labels, ","))
 
 local s = Kit.bucket()
-local want = { wild = "region", tradeEvos = "on", shinyOdds = "512", dexnav = "on", dexnavCall = "on",
+local want = { wild = "region", timeOfDay = "on", tradeEvos = "on", shinyOdds = "512", dexnav = "on", dexnavCall = "on",
   dexnavChain = "on", dexStyle = "device" }
 for key, value in pairs(Settings.all(s)) do check(value == want[key], key .. " defaults to " .. tostring(want[key])) end
 check(next(s.data) == nil, "reading never writes the save")

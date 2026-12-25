@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- OPTIONS has an ADVANCE DEX page (WILD, TRADE EVOS, SHINY ODDS, DEXNAV, DEXNAV CALL, DEXNAV CHAIN, DEX STYLE), kept per save.
+- OPTIONS has an ADVANCE DEX page (WILD, TIME OF DAY, TRADE EVOS, SHINY ODDS, DEXNAV, DEXNAV CALL, DEXNAV CHAIN, DEX STYLE), kept per save.
 - TRADE EVOS: Kadabra, Machoke, Graveler and Haunter evolve at level 37; the evolutions by trade with an item take that item from the bag like a stone. In FireRed and LeafGreen Eevee takes a Sun Stone (Espeon) or a Moon Stone (Umbreon), and Feebas evolves at 37.
 - SHINY ODDS: an extra shiny roll for every wild, scripted and roaming Pokemon, gift, starter, prize, fossil and Egg. 1 in 512 by default.
 - WILD on REGION: one encounter in four is a Pokemon that lives on that map in another version of the region. The starters, fossils and Hitmons you did not choose appear around the middle of the game, and the Pokedex's AREA page shows all of it.
@@ -17,3 +17,4 @@
 - Beside Advance Challenge, its WILD SCALING also raises WILD's guests, and a chain's egg move is kept on a raised Pokemon.
 - NOTEBOOK: the gym leader of your fourth badge gives you a key item that turns the Pokedex into a field notebook, with photos of the Pokemon where they live. Using it again goes back. If your bag was full, or your save already had the badges, the professor keeps it for you in the lab.
 - DARK CASE: the leader of your eighth badge gives you another one, a dark Pokedex in the colours of each Pokemon's types, with its picture twice the size. A on INFO shows the game's text.
+- TIME OF DAY: on towns, routes and the sea, some Pokemon come out more at night and others by day, by Advance Day's clock or, in Ruby, Sapphire and Emerald, by the game's own. On by default; none ever disappears. WILD on NATIONAL gets Hoothoot, Spinarak, Gligar and Houndour on six more maps.

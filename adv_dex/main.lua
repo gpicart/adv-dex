@@ -13,6 +13,8 @@
 --     page (src/DexAreas.lua); on NATIONAL the other regions' too
 --     (src/national/), with the National Pokedex from the start
 --     (src/NationalDex.lua);
+--   * TIME OF DAY: which of them come out by day and by night (src/Hours.lua,
+--     src/HourTables.lua), by Advance Day's clock or Hoenn's;
 --   * the evolution items at the department store (src/EvoShop.lua);
 --   * the legendaries (src/legends/): on the map (src/Legends.lua,
 --     src/LegendArt.lua), the event islands' tickets (src/Tickets.lua), and
@@ -29,7 +31,7 @@
 
 local MODULES = {
   "Settings", "OptionsPage", "TradeEvos", "Shiny", "Guests", "guests.Hoenn", "guests.Kanto",
-  "national.Hoenn", "national.Kanto", "Wild", "DexAreas", "NationalDex", "EvoShop",
+  "national.Hoenn", "national.Kanto", "Wild", "Hours", "HourTables", "DexAreas", "NationalDex", "EvoShop",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "ScriptRows", "Tickets", "Beasts", "ItemArt",
   "nav.Ways", "nav.Cursor", "nav.Icons", "nav.Paint", "nav.AreaView", "nav.CardView", "nav.DexNav",
   "nav.Call", "nav.Field", "nav.Chain", "nav.PokeNav",
@@ -85,6 +87,8 @@ local function installOptions(app)
     if type(rows) ~= "table" then return rows end
     return m.OptionsPage.append(rows, m.Settings, mod.save, function(key, value)
       return key ~= "dexStyle" or not app.models or m["dex.Models"].owns(app.models, value)
+    end, function(key)
+      if key == "timeOfDay" and app.option(key) == "on" and not app.hasClock() then return "NO CLOCK" end
     end)
   end)
 end
@@ -177,6 +181,51 @@ local function installLegends(app)
   function app.legends() return m.Legends.spots(app.spots(), env.state()), env.mapId end
 end
 
+-- The clock of TIME OF DAY: Advance Day's; without it Hoenn's own, with the
+-- same hours of night.  FireRed and LeafGreen have none.
+local function installClock(app)
+  local parts = engineParts({
+    Profile = "core.game3.profile", Rtc = "core.game3.rtc", Runtime = "core.game3.runtime",
+  })
+  local function advDay()
+    local other = app.mod.find("adv_day")
+    return other and other.exports and other.exports.isNight and other.exports
+  end
+  local function hoenn() return parts and parts.Profile.active().family == "rse" end
+  function app.hasClock() return (advDay() or hoenn()) and true or false end
+  function app.isNight()
+    local day, session = advDay(), parts and parts.Runtime.getSession()
+    if day then return day.isNight() end
+    if not (session and hoenn()) then return nil end
+    local hour = parts.Rtc.calcLocalTime(session).hours
+    return hour >= 20 or hour < 4
+  end
+end
+
+-- What TIME OF DAY asks the game for (src/HourTables.lua).
+local function hoursEnv(app, parts)
+  local env, sides = {}, nil
+  -- Towns, cities, routes and the sea, by pret's MAP_TYPE_*.
+  local OPEN_SKY = { [1] = true, [2] = true, [3] = true, [6] = true }
+  function env.hour()
+    if app.option("timeOfDay") == "off" then return nil end
+    local night = app.isNight()
+    if night == nil then return nil end
+    return night and "night" or "day"
+  end
+  function env.sides()
+    sides = sides or app.m.Hours.sides(parts.Pokemon.speciesFromName)
+    return sides
+  end
+  function env.outdoors(mapId)
+    local game = parts.Runtime._game
+    local def = game and game.data.maps[mapId]
+    return def ~= nil and OPEN_SKY[tonumber(def.mapType)] == true
+  end
+  function env.random(n) return parts.Rng.Random() % n end
+  return env
+end
+
 -- The guests in the wild, and them and the legendaries in the Pokedex.
 local function installWild(app)
   local parts = engineParts({
@@ -191,11 +240,13 @@ local function installWild(app)
     Sections = "import.gba.map_sections_extract",
     Area = "ui.game3.rse.pokedex_area",
     Catalog = "import.gba.map_catalog",
+    Runtime = "core.game3.runtime",
   })
   if not parts then return end
   local function mode() return app.option("wild") end
   local function enabled() return mode() ~= "game" end
-  app.atlas = app.m.Wild.install(app.m, parts, mode, app.force)
+  app.hours = app.m.HourTables.new(app.m, hoursEnv(app, parts))
+  app.atlas = app.m.Wild.install(app.m, parts, mode, app.force, app.hours)
   app.m.DexAreas.installHoenn(parts, app.atlas, enabled, app.legends)
   app.m.DexAreas.installKanto(parts, app.atlas, enabled, app.legends)
 end
@@ -452,6 +503,7 @@ return function(mod)
   installEvoShop(app)
   installShiny(app)
   installLegends(app)
+  installClock(app)
   installWild(app)
   installNationalDex(app)
   installChain(app)
