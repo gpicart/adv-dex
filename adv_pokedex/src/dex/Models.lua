@@ -4,7 +4,7 @@
 -- from before the mod had the badges for.
 local Models = {}
 
-Models.OWNER = "adv_dex:models"
+Models.OWNER = "adv_pokedex:models"
 
 -- The numbers are fixed and the same in the five games: a save holds an item
 -- by its number, so a row never changes its own.  adv_moves has 700 to

@@ -1,11 +1,11 @@
 -- The new Pokedex's data (src/dex/: Scripted, Family, Where, Facts, Marks):
--- run from the repository's root with luajit adv_dex/tests/dex_test.lua.
+-- run from the repository's root with luajit adv_pokedex/tests/dex_test.lua.
 package.path = "./?.lua;" .. package.path
-local Scripted = require("adv_dex.src.dex.Scripted")
-local Family = require("adv_dex.src.dex.Family")
-local Where = require("adv_dex.src.dex.Where")
-local Facts = require("adv_dex.src.dex.Facts")
-local Marks = require("adv_dex.src.dex.Marks")
+local Scripted = require("adv_pokedex.src.dex.Scripted")
+local Family = require("adv_pokedex.src.dex.Family")
+local Where = require("adv_pokedex.src.dex.Where")
+local Facts = require("adv_pokedex.src.dex.Facts")
+local Marks = require("adv_pokedex.src.dex.Marks")
 local Icons = require("shared.Icons")
 local Kit = require("shared.tests.kit")
 local t = Kit.new()

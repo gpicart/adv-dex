@@ -1,14 +1,14 @@
 -- The Pokedex's models: their items, who gives them, the option's row and
 -- what the notebook decides (src/dex/Models.lua, Notebook.lua,
 -- Family.lua, Skins.lua): run from the repository's root with
--- luajit adv_dex/tests/models_test.lua.
+-- luajit adv_pokedex/tests/models_test.lua.
 package.path = "./?.lua;" .. package.path
-local Models = require("adv_dex.src.dex.Models")
-local Notebook = require("adv_dex.src.dex.Notebook")
-local Family = require("adv_dex.src.dex.Family")
+local Models = require("adv_pokedex.src.dex.Models")
+local Notebook = require("adv_pokedex.src.dex.Notebook")
+local Family = require("adv_pokedex.src.dex.Family")
 local R = require("shared.ScriptRows")
-local ItemArt = require("adv_dex.src.ItemArt")
-local Settings = require("shared.Settings").new(require("adv_dex.src.Options"))
+local ItemArt = require("adv_pokedex.src.ItemArt")
+local Settings = require("shared.Settings").new(require("adv_pokedex.src.Options"))
 local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
@@ -70,7 +70,7 @@ local function enter() handlers["map.entered"]() end
 Models.install(R, env, { on = function(_, name, fn) handlers[name] = fn end })
 enter()
 enter()
-local LEADER = "adv_dex:models:leader"
+local LEADER = "adv_pokedex:models:leader"
 check(scripts.flannery[2].target == LEADER and scripts.flannery[3].op == "release" and #scripts.flannery == 4,
   "a leader calls it once, before letting go")
 check(scripts.tm[2].target == LEADER and #scripts.roxanne == 3, "after the TM, when that is another script")
@@ -88,7 +88,7 @@ check(not Models.owns(env, "notebook") and Models.owns(env, "device") and Models
 state.badges = 4
 enter()
 gift = scripts[scripts.birch[1].target]
-check(gift[3].target == "adv_dex:models:own" and scripts[gift[3].target] == own, "missed it: the professor has it")
+check(gift[3].target == "adv_pokedex:models:own" and scripts[gift[3].target] == own, "missed it: the professor has it")
 check(scripts[LEADER][1].op == "return", "the fifth leader does not give the fourth's")
 check(Models.news(env) == "PROF. BIRCH HAS A GIFT FOR YOU", "and the Pokedex tells")
 
@@ -107,8 +107,8 @@ check(gift[1][1] == 901 and scripts.birch == own, "the eighth gives the dark one
 env.save:set("model.notebook", false)
 state.badges = 8
 enter()
-check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_dex:models:professor.notebook"
-  and scripts["adv_dex:models:professor.notebook"][3].target == "adv_dex:models:professor.dark",
+check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_pokedex:models:professor.notebook"
+  and scripts["adv_pokedex:models:professor.notebook"][3].target == "adv_pokedex:models:professor.dark",
   "a save with the eight: the professor has both, one after the other")
 
 -- What a test asks for.

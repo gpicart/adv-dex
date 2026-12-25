@@ -3,7 +3,7 @@
 -- its model's (Skins.lua).
 local Pokedex = {}
 
-Pokedex.LAYER = "adv_dex_pokedex"
+Pokedex.LAYER = "adv_pokedex"
 
 -- Frames a direction is held before it repeats, and between repeats.
 local WAIT, AGAIN = 16, 4

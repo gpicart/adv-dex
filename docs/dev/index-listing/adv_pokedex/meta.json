@@ -1,0 +1,13 @@
+{
+  "id": "adv_pokedex",
+  "title": "Advance Pokedex",
+  "author": "gpicart",
+  "summary": "A new Pokedex for Gen 3 that says how to get each Pokemon in your save: where, at what levels and how often. With stats, family, moves, and two more looks to win.",
+  "categories": ["UI", "QOL"],
+  "tags": ["gen3", "emerald", "ruby", "sapphire", "firered", "leafgreen", "pokedex", "wild pokemon", "evolutions"],
+  "repo": "https://github.com/gpicart/adv-dex",
+  "github": "gpicart/adv-dex",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

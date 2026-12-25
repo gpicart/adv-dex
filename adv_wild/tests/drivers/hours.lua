@@ -158,7 +158,7 @@ return function(game)
     require("src.core.game3.party").giveMon(session, 25, 5)
     families()
     hours()
-    if game.mods.exports.adv_dex then where(game.mods.exports.adv_dex) end
+    if game.mods.exports.adv_pokedex then where(game.mods.exports.adv_pokedex) end
     walk()
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end

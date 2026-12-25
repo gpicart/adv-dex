@@ -1,9 +1,9 @@
 -- The closed Pokedex's list, its filters and its cursor (src/dex/Roster.lua),
 -- and the swipe's pace (src/dex/Swipe.lua): run from the repository's root
--- with luajit adv_dex/tests/roster_test.lua.
+-- with luajit adv_pokedex/tests/roster_test.lua.
 package.path = "./?.lua;" .. package.path
-local Roster = require("adv_dex.src.dex.Roster")
-local Swipe = require("adv_dex.src.dex.Swipe")
+local Roster = require("adv_pokedex.src.dex.Roster")
+local Swipe = require("adv_pokedex.src.dex.Swipe")
 local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
