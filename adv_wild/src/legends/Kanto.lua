@@ -1,7 +1,7 @@
 -- The legendaries FireRed and LeafGreen cannot give in one save, and where
 -- each one stands (docs/dev/dex-plan.md, "Legendaries").  The fields are
 -- src/legends/Hoenn.lua's; Raikou, Entei and Suicune roam (src/Beasts.lua).
-local Kanto = {}
+local Kanto = { ID = "kanto" }
 
 Kanto.SPOTS = {
   { name = "MEW", level = 30, map = "POKEMON_MANSION_B1F", x = 31, y = 4, when = "league" },
@@ -29,7 +29,7 @@ Kanto.AFTER = "Show the %s with a\\nRAINBOW PASS at the ferry, and\\lyou'll sail
 local TICKETS = {
   { item = 370, name = "MYSTIC TICKET", place = "NAVEL ROCK", flag = "FLAG_ENABLE_SHIP_NAVEL_ROCK", national = true },
   { item = 371, name = "AURORA TICKET", place = "BIRTH ISLAND", flag = "FLAG_ENABLE_SHIP_BIRTH_ISLAND",
-    national = true },
+    national = true, species = "DEOXYS" },
 }
 Kanto.TICKETS = { firered = TICKETS, leafgreen = TICKETS }
 

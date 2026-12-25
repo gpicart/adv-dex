@@ -41,7 +41,7 @@ The gym leader of your fourth badge, whoever it is, gives you a key item, the **
 - **Advance Wild**: WHERE counts its guests, its legendaries and its tickets, with both shares of the Pokemon that come out more by day or at night. On NATIONAL the National Pokedex is there from the start; without it, when the game gives it.
 - **Advance Evolutions**: EVO and WHERE say how each trade evolution goes with TRADE EVOS on. Without it they say TRADE, as in the game.
 - **Advance Moves**: the MOVES tab, the types and the filters use its learnsets, its moves and the Fairy type.
-- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: a book for each region, the one you are in first, and WHERE with each region's places apart. A book is there once you have been to its region or seen a Pokemon of its own.
+- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: a book for each region, the one you are in first, and WHERE with each region's places apart. A book is there once you have been to its region or seen a Pokemon of its own. The badges of both regions count for the other models, and either region's leader or professor gives them.
 - **Advance Challenge**: WHERE shows the levels before WILD SCALING raises them.
 
 None of them is needed. Other mods read the option with `mod.find("adv_pokedex").exports.option("dexStyle")`, and a species' WHERE rows with `exports.where(species)`. A mod that adds regions to a game gives their books in its own `exports.pokedexBooks()` (src/dex/Books.lua).

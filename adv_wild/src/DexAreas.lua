@@ -26,10 +26,9 @@ end
 
 -- Calls `fn(group, num)` for each map where a legendary of `species` stands.
 local function eachLegendMap(species, engine, legends, fn)
-  local spots, mapId = legends()
-  for _, spot in ipairs(spots) do
+  for _, spot in ipairs(legends()) do
     if engine.Pokemon.speciesFromName(spot.name) == species then
-      local group, num = engine.Catalog.groupNumFor(mapId(spot.map))
+      local group, num = engine.Catalog.groupNumFor(spot.map)
       if group then fn(group, num) end
     end
   end
@@ -43,7 +42,7 @@ local function addLegends(tables, species, engine, legends)
 end
 
 -- `engine`: its modules Area, Catalog and Pokemon.  `legends()` answers the
--- spots of the running game and what turns their map's name into its id.
+-- spots of the running game (Legends.spots).
 function DexAreas.installHoenn(engine, atlas, enabled, legends)
   local Area = engine.Area
   local find = Area.findMapsWithMon

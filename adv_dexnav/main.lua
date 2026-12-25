@@ -16,11 +16,12 @@
 local MODULES = {
   "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.Icons", "shared.Paint",
   "shared.Places", "shared.Screens", "shared.ShinyRoll", "shared.Ways", "shared.WildLink",
+  "shared.Regions",
   "Options", "Cursor", "AreaView", "CardView", "DexNav", "Call", "Field", "Chain", "ChainShiny", "PokeNav", "Select",
 }
 
 -- What the steps below share: `mod`, the modules `m`, `option(key)`,
--- `find(id)` and `wild`, what Advance Wild answers.
+-- `find(id)`, `wild`, what Advance Wild answers, and `regions`.
 local function newApp(mod)
   local src, m = mod.path:gsub("[/\\]", ".") .. ".src.", {}
   for _, name in ipairs(MODULES) do m[name] = require(src .. name) end
@@ -33,6 +34,7 @@ local function newApp(mod)
     return other and other.exports
   end
   app.wild = m["shared.WildLink"].new(function() return app.find("adv_wild") end)
+  app.regions = m["shared.Regions"].forMod(mod, app.engine)
   return app
 end
 
@@ -110,6 +112,7 @@ local function installDexNav(app)
     RubyNav = "ui.game3.rs.pokenav.init",
   })
   if not parts then return end
+  parts.regions = app.regions
   local function on() return app.option("dexnav") == "on" end
   local env = dexNavEnv(app, parts)
   app.dexNav = { env = env, open = app.m.DexNav.install(app.m, env, app.mod.hooks, on) }

@@ -15,9 +15,11 @@ return function(mod)
   local function on() return Settings.get(mod.save, "tradeEvos") == "on" end
 
   require(src .. "shared.OptionsPage").add(mod, Engine.module("ui.game3.option_rows"), Settings)
+  local Regions = require(src .. "shared.Regions")
   local parts = Engine.parts({
     Evolution = "core.game3.evolution",
     Items = "core.game3.items_data",
+    Map = "core.game3.map",
     Marts = "core.game3.marts",
     Pokemon = "core.game3.pokemon",
     Profile = "core.game3.profile",
@@ -25,6 +27,7 @@ return function(mod)
   if parts then
     TradeEvos.install(parts, on)
     mod.content.items:patch("MOON_STONE", EvoShop.MOON_STONE)
+    parts.regions = Regions.forMod(mod, Engine)
     EvoShop.install(parts, on)
   end
 

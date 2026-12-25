@@ -21,8 +21,10 @@ end
 local function savedKey(spot) return "legend." .. spot.name end
 local function scriptKey(spot) return Legends.OWNER .. ":" .. spot.name end
 
--- Whether it stands there now.  `state` = { game, wild, badges, league }.
+-- Whether it stands there now.  `state` = { game, wild, badges, league }, and
+-- `across(name)` in a game with two regions: whether it lives in the other.
 function Legends.present(spot, state)
+  if state.across and state.across(spot.name) then return false end
   if state.wild == "game" or (spot.national and state.wild ~= "national") then return false end
   if spot.only and not spot.only[state.game] then return false end
   if state.league then return true end
@@ -69,7 +71,7 @@ end
 -- drawn too.
 function Legends.refresh(env, spots)
   local bundle, state = env.bundle(), env.state()
-  if not bundle or not bundle.events then return end
+  if not state or not bundle or not bundle.events then return end
   for _, spot in ipairs(spots) do
     local mapId = env.mapId(spot.map)
     if bundle.events[mapId] then
@@ -81,12 +83,16 @@ function Legends.refresh(env, spots)
   end
 end
 
--- The spots the running game can have with this WILD value, for the Pokedex.
-function Legends.spots(spots, state)
-  local all = { game = state.game, wild = state.wild, badges = 8, league = true }
-  local out = {}
+-- The spots a region can have with this WILD value, for the Pokedex.  Their
+-- `map` is its id.
+function Legends.spots(env, spots)
+  local now, out = env.state(), {}
+  if not now then return out end
+  local state = setmetatable({ badges = 8, league = true }, { __index = now })
   for _, spot in ipairs(spots) do
-    if Legends.present(spot, all) then out[#out + 1] = spot end
+    if Legends.present(spot, state) then
+      out[#out + 1] = setmetatable({ map = env.mapId(spot.map) }, { __index = spot })
+    end
   end
   return out
 end
@@ -105,8 +111,9 @@ function Legends.forget(env, spots)
   for _, spot in ipairs(spots) do env.save:set(savedKey(spot), nil) end
 end
 
--- env = { Objects, save, bundle(), state(), species(name), mapId(name),
---         graphicsId(species), called (names a test has called) }
+-- env = { Objects, save, bundle(), species(name), mapId(name),
+--         graphicsId(species), called (names a test has called),
+--         state() (nil when the game has not got the spots' region) }
 function Legends.install(env, events, spots)
   local fighting
   local function refresh() Legends.refresh(env, spots) end

@@ -68,7 +68,8 @@ local function placeGuests(slots, odds, rows)
 end
 
 -- The guest slots of one area: `guests` and `choices` are parsed rows, with
--- `species` set.  A slot neither fills is nil: the game's own stays there.
+-- `species` set.  A slot neither fills is nil: the game's own stays there, as
+-- it does where the row is `away` (the others keep the odds they have with it).
 -- Nil when there is nobody to place.
 function Guests.slots(area, guests, choices)
   if #guests + #choices == 0 then return nil end
@@ -76,9 +77,9 @@ function Guests.slots(area, guests, choices)
   placeChoices(slots, area.odds, choices)
   if #guests > 0 then placeGuests(slots, area.odds, guests) end
   for i, row in pairs(slots) do
-    out[i] = { species = row.species, minLevel = row.min, maxLevel = row.max }
+    if not row.away then out[i] = { species = row.species, minLevel = row.min, maxLevel = row.max } end
   end
-  return out
+  return next(out) and out or nil
 end
 
 return Guests

@@ -6,13 +6,15 @@ local t = require("shared.tests.kit").new()
 local check = t.check
 
 local vitamins, potions = { 64, 67, 65, 70, 66, 63 }, { 13, 22 }
-local id = "emerald"
+local id = "hoenn"
 local Marts = { itemsFor = function(key) return key == "v" and vitamins or key == "p" and potions or nil end }
 local on = true
-EvoShop.install({ Marts = Marts, Profile = { active = function() return { id = id } end } }, function() return on end)
+EvoShop.install({
+  Marts = Marts, Map = {}, regions = { of = function() return { id = id } end },
+}, function() return on end)
 check(#Marts.itemsFor("v") == 18 and #vitamins == 6, "Hoenn: twelve more, and the game's list untouched")
 check(Marts.itemsFor("p") == potions and Marts.itemsFor("x") == nil, "the other clerks as they were")
-id = "firered"
+id = "kanto"
 check(#Marts.itemsFor("v") == 14, "Kanto: without the stones Celadon already sells")
 on = false
 check(Marts.itemsFor("v") == vitamins, "off: the game's list")

@@ -15,39 +15,48 @@ local TEXT = {
   full = "Your BAG is full.\\nCome back when there's room.",
 }
 
-local function key(name) return Tickets.OWNER .. ":" .. name end
+-- Two joined regions have a giver each, so the keys say whose they are.
+local function keysOf(region)
+  return function(name) return ("%s:%s:%s"):format(Tickets.OWNER, region, name) end
+end
 
-local function talk(R, name) return R.append(R.say(key(name)), R.finish()) end
+local function talk(R, id) return R.append(R.say(id), R.finish()) end
 
 -- One ticket: on to the next one if the player has had it.
-local function ticketRows(R, ticket, flag, name, after)
+local function ticketRows(R, key, ticket, flag, name, after)
   local rows = R.append(R.ifFlag(flag, after), R.say(key("give")))
   R.append(rows, R.give(ticket.item, key("full")))
   rows[#rows + 1] = { op = "setflag", flag, flag = flag }
-  return R.append(rows, talk(R, name))
+  return R.append(rows, talk(R, key(name)))
 end
 
--- The scripts and texts by key; talking starts at key("start").
--- `R`: ScriptRows; `afterText`: what follows a ticket, when it is not Hoenn's.
-function Tickets.build(R, tickets, flagId, afterText)
-  local scripts, texts = {}, {}
+-- The scripts and texts by key, and the key where talking starts.
+-- `R`: ScriptRows; `region`: src/legends/'s, for its ID and its AFTER, what
+-- follows a ticket when it is not Hoenn's.
+function Tickets.build(R, region, tickets, flagId)
+  local scripts, texts, key = {}, {}, keysOf(region.ID)
   for _, name in ipairs({ "give", "done", "full" }) do texts[key(name)] = TEXT[name] end
-  scripts[key("done")], scripts[key("full")] = talk(R, "done"), talk(R, "full")
+  scripts[key("done")], scripts[key("full")] = talk(R, key("done")), talk(R, key("full"))
   local after = key("done")
   for i = #tickets, 1, -1 do
     local ticket, name = tickets[i], "ticket" .. i
-    texts[key(name)] = (afterText or TEXT.after):format(ticket.name, ticket.place)
-    scripts[key(name)] = ticketRows(R, ticket, flagId(ticket.flag), name, after)
+    texts[key(name)] = (region.AFTER or TEXT.after):format(ticket.name, ticket.place)
+    scripts[key(name)] = ticketRows(R, key, ticket, flagId(ticket.flag), name, after)
     after = key(name)
   end
   scripts[key("start")] = R.append({ { op = "lock" }, { op = "faceplayer" } }, R.jump(after))
-  return scripts, texts
+  return scripts, texts, key("start")
 end
 
-local function ticketsFor(list, wild)
+-- In a game with two regions each keeps the tickets for its own.
+local function leftOut(env, ticket)
+  return (ticket.species and env.across(ticket.species)) or (ticket.alone and env.joined()) or false
+end
+
+local function ticketsFor(env, region, state)
   local out = {}
-  for _, ticket in ipairs(list) do
-    if not ticket.national or wild == "national" then out[#out + 1] = ticket end
+  for _, ticket in ipairs(region.TICKETS[state.game] or {}) do
+    if (not ticket.national or state.wild == "national") and not leftOut(env, ticket) then out[#out + 1] = ticket end
   end
   return out
 end
@@ -58,10 +67,12 @@ local function giver(env, mapId)
   end
 end
 
-local function installScripts(env, bundle, list, afterText)
-  local scripts, texts = Tickets.build(env.ScriptRows, list, env.flagId, afterText)
+-- Answers where talking starts.
+local function installScripts(env, bundle, region, list)
+  local scripts, texts, start = Tickets.build(env.ScriptRows, region, list, env.flagId)
   for name, rows in pairs(scripts) do bundle.scripts[name] = rows end
   for name, text in pairs(texts) do bundle.text[name] = env.toText(text) end
+  return start
 end
 
 local function refreshGiver(env, region, state)
@@ -73,11 +84,12 @@ local function refreshGiver(env, region, state)
     if there then env.Objects.removeRuntimeObject(there.id, Tickets.OWNER) end
     return
   end
-  installScripts(env, bundle, ticketsFor(region.TICKETS[state.game] or {}, state.wild), region.AFTER)
+  local start = installScripts(env, bundle, region, ticketsFor(env, region, state))
   if there then return end
+  local picture = env.sprite(spot.graphicsId)
   env.Objects.addRuntimeObject(mapId, {
-    x = spot.x, y = spot.y, graphicsId = spot.graphicsId, graphics = spot.graphicsId,
-    movementType = FACE_DOWN, rangeX = 0, rangeY = 0, scriptKey = key("start"),
+    x = spot.x, y = spot.y, graphicsId = picture, graphics = picture, region = env.region,
+    movementType = FACE_DOWN, rangeX = 0, rangeY = 0, scriptKey = start,
   }, Tickets.OWNER)
 end
 
@@ -92,12 +104,14 @@ end
 
 function Tickets.refresh(env, region)
   local state = env.state()
+  if not state then return end
   refreshGiver(env, region, state)
   bringBack(env, region, state)
 end
 
 -- env = Legends' and { ScriptRows, toText(ascii), flagId(name), getFlag(id),
---         clearFlag(id), caught(speciesName) }
+--         clearFlag(id), caught(speciesName), sprite(id), region,
+--         across(speciesName), joined() } (shared/Story.lua)
 function Tickets.install(env, events, region)
   local function refresh() Tickets.refresh(env, region) end
   events:on("map.entered", refresh)

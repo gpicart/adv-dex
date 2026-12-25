@@ -36,6 +36,15 @@ check(odds("land", mixed).BULBASAUR == 10 and odds("land", mixed).ODDISH == 90, 
 local only = Guests.slots(AREA.super, {}, rows("OMANYTE 15 25-30"))
 check(only[3].species == "OMANYTE" and only[1] == nil and only[5] == nil, "a choice alone leaves the rest to the game")
 check(Guests.slots(AREA.land, {}, {}) == nil, "nobody to place")
+local both = rows("ONIX 40 36-40, DITTO 20 36-40, PUPITAR 20 36-40")
+local full = Guests.slots(AREA.land, both, {})
+both[1].away = true
+local left = Guests.slots(AREA.land, both, {})
+for i, slot in pairs(full) do
+  local now = left[i] and left[i].species
+  check(now == (slot.species ~= "ONIX" and slot.species or nil), "one that is away leaves its slots to the game: " .. i)
+end
+check(Guests.slots(AREA.land, { both[1] }, {}) == nil, "only one that is away: nobody")
 
 -- Every line of the two tables reads whole, and fits its area.
 local function checkMaps(label, maps)
@@ -80,6 +89,8 @@ local Encounters = {
   tableFor = function(id) return ({ r5 = route, town = town })[id] end,
   onStep = read, rollSweetScent = read, rollRocks = function() error("broken roll") end, rollFishing = read,
 }
+local function all() return true end
+local regions = { { id = "kanto", game = "firered", owns = all } }
 local seen
 local Bridge = { startWild = function(_, _, _, extra) seen = route.land.slots[1].species; return extra end }
 local atlas = Wild.install({ Guests = Guests, ["shared.Areas"] = AREAS,
@@ -89,6 +100,10 @@ local atlas = Wild.install({ Guests = Guests, ["shared.Areas"] = AREAS,
   Pokemon = { speciesFromName = function(name) return name end },
   Profile = { active = function() return { id = "firered" } end },
   Rng = { Random = function() return roll end },
+  regions = {
+    list = function() return regions end,
+    across = function(id, name) return #regions > 1 and id == "hoenn" and name == "ONIX" end,
+  },
 }, function() return wild end, force)
 
 local own = route.land.slots
@@ -119,5 +134,42 @@ wild = "national"
 check(Encounters.onStep("r5") == "PIDGEOTTO", "NATIONAL: its own guests beside the region's")
 wild = "game"
 check(Encounters.onStep("r5") == "ODDISH", "GAME: no guests")
+
+-- Kanto inside Emerald: two maps with the same number, each with its own region's guests.
+local hoennRoad = { mapGroup = 3, mapNum = 23, land = land("GOLBAT") }
+local hoennCave = { mapGroup = 24, mapNum = 7, land = land("ZUBAT") }
+local here = { r5 = route, road = hoennRoad, cave = hoennCave }
+Encounters._tables = { FR_ROUTE5 = route, EM_ROUTE114 = hoennRoad, EM_RUSTURF_TUNNEL = hoennCave }
+Encounters.tableFor = function(id) return here[id] end
+local function kantos(id) return id:find("^FR_") ~= nil end
+regions = {
+  { id = "hoenn", game = "emerald", owns = function(id) return not kantos(id) end },
+  { id = "kanto", game = "firered", owns = kantos },
+}
+local joined = Wild.install({ Guests = Guests, ["shared.Areas"] = AREAS,
+  ["guests.Kanto"] = Kanto, ["guests.Hoenn"] = Hoenn, ["national.Kanto"] = { MAPS = {} },
+  ["national.Hoenn"] = { MAPS = { RUSTURF_TUNNEL = { land = "ONIX 50 5-8, DUNSPARCE 50 5-8" } } } }, {
+  Bridge = Bridge, Encounters = Encounters, Map = { current = "r5" },
+  Pokemon = { speciesFromName = function(name) return name end },
+  Profile = { active = function() return { id = "emerald" } end },
+  Rng = { Random = function() return 0 end },
+  regions = {
+    list = function() return regions end,
+    across = function(id, name) return id == "hoenn" and name == "ONIX" end,
+  },
+}, function() return wild end)
+wild = "national"
+local function has(header, name)
+  for _, slot in ipairs(joined.of(header).land) do if slot.species == name then return true end end
+  return false
+end
+check(has(route, "BELLSPROUT") and not has(route, "ZANGOOSE"), "Kanto's Route 5 has Kanto's")
+check(has(hoennRoad, "ZANGOOSE") and not has(hoennRoad, "BELLSPROUT"), "Hoenn's map of the same number, Hoenn's")
+check(joined.maps()["3:23"] == joined.of(hoennRoad) and joined.maps()["kanto:3:23"] == joined.of(route),
+  "Emerald's go by their number, as ever")
+check(has(hoennCave, "DUNSPARCE") and has(hoennCave, "ZUBAT") and not has(hoennCave, "ONIX"),
+  "NATIONAL: one that lives in the other region is left to it")
+check(joined.mapsWith("BELLSPROUT")[1] == "FR_ROUTE5" and #joined.mapsWith("GOLBAT") == 0,
+  "the maps where one is a guest")
 
 t.finish()

@@ -15,7 +15,9 @@ function WildLink.new(find)
   -- The guests of a map by its encounter table: their slots by field, or nil.
   function link.guests(header)
     if not (header and header.mapGroup) or link.mode() == "game" then return nil end
-    return find().guests()[header.mapGroup .. ":" .. header.mapNum]
+    local wild = find()
+    if wild.guestsOf then return wild.guestsOf(header) end
+    return wild.guests()[header.mapGroup .. ":" .. header.mapNum]  -- Advance Wild before two regions
   end
 
   -- One encounter in this many is a guest.

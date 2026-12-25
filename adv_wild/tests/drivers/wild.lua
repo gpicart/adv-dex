@@ -10,6 +10,7 @@
 -- screenshot to SHOT_DIR.  Prints PASS/FAIL lines and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
+local HERE = debug.getinfo(1, "S").source:match("^@(.*/)")
 local KANTO = VERSION == "firered" or VERSION == "leafgreen"
 
 -- A map with guests in this version, its guest and the rod's.
@@ -58,6 +59,7 @@ return function(game)
   local Pokemon = require("src.core.game3.pokemon")
   local Encounters = require("src.core.game3.encounters")
   local AREAS = require("mods.adv_wild.src.shared.Areas")
+  local Coverage = dofile(HERE .. "coverage.lua")
   local id = Pokemon.speciesFromName
   local session, exports
   local sample = SAMPLE[VERSION]
@@ -203,57 +205,6 @@ return function(game)
     file:close()
   end
 
-  -- Altering Cave's other tables only come with an event of the time.
-  local function eachSlot(node, found)
-    if type(node) ~= "table" then return end
-    if type(node.species) == "number" and node.minLevel then found[node.species] = true; return end
-    for key, child in pairs(node) do
-      if key ~= "variants" then eachSlot(child, found) end
-    end
-  end
-
-  -- Everything one save meets or is given, before evolving and breeding.
-  local function sources()
-    local found = {}
-    eachSlot(Encounters._tables, found)
-    eachSlot(exports.guests(), found)
-    local islands, national = ISLANDS[VERSION], exports.option("wild") == "national"
-    local given = GIVEN .. " " .. islands[1] .. " " .. (national and islands[2] or "")
-    for name in given:gmatch("%S+") do found[id(name)] = true end
-    for _, spot in ipairs(exports.legends()) do found[id(spot.name)] = true end
-    for _, rows in pairs(require("src.core.game3.scripting.space").ensureBundle().scripts) do
-      for _, row in ipairs(type(rows) == "table" and rows or {}) do
-        if type(row) == "table" and (row.op == "givemon" or row.op == "giveegg" or row.op == "setwildbattle") then
-          local sp = tonumber(row.species or row[1])
-          if sp and Pokemon.keyName(sp) then found[sp] = true end
-        end
-      end
-    end
-    return found
-  end
-
-  -- Evolutions (TRADE EVOS on) and breeding, until nothing new comes out.
-  local function closure(found)
-    local parents = {}
-    for sp = 1, 411 do
-      for _, row in ipairs(Pokemon.evolutions(sp)) do parents[row.target] = sp end
-    end
-    local grew = true
-    while grew do
-      grew = false
-      for sp = 1, 411 do
-        if found[sp] then
-          local near = { parents[sp] }
-          for _, row in ipairs(Pokemon.evolutions(sp)) do near[#near + 1] = row.target end
-          for _, other in ipairs(near) do
-            if other > 0 and not found[other] then found[other], grew = true, true end
-          end
-        end
-      end
-    end
-    return found
-  end
-
   local function inDex(sp, wild)
     if wild == "national" then return true end
     if KANTO then return sp <= 151 end
@@ -264,7 +215,9 @@ return function(game)
   local function coverage(wild)
     exports.setOption("wild", wild)
     report(wild)
-    local found, missing, all = closure(sources()), {}, 0
+    local islands = ISLANDS[VERSION]
+    local given = GIVEN .. " " .. islands[1] .. " " .. (wild == "national" and islands[2] or "")
+    local found, missing, all = Coverage.closure(Coverage.sources(exports, given)), {}, 0
     for sp = 1, 411 do
       -- 252 to 276 are the ROM's empty slots.
       local name = (sp < 252 or sp > 276) and Pokemon.keyName(sp)
