@@ -193,13 +193,13 @@ check(standing("VICTORY_ROAD_B2F") == 0 and standing("LILYCOVE_CITY_HARBOR") == 
 
 -- Kanto's beasts, one after the other.
 local BEASTS, had, begun = { ENTEI = 244, RAIKOU = 243, SUICUNE = 245 }, {}, {}
-local session, world = {}, { family = "frlg", wild = "region" }
+local session, world, isHere = {}, { wild = "region" }, true
 local Roamer = { init = function(s, starter)
   begun[#begun + 1] = starter
   s.roamer = { active = true, species = ({ [0] = 244, 243, 245 })[starter] }
 end }
 Beasts.install({
-  state = function() return world end, session = function() return session end,
+  state = function() return world end, isHere = function() return isHere end, session = function() return session end,
   species = function(name) return BEASTS[name] end, caught = function(name) return had[name] == true end,
 }, events, Roamer)
 local function roams()
@@ -219,8 +219,10 @@ session.roamer.active, had.SUICUNE = false, true
 check(not roams(), "the three caught: no more")
 had.SUICUNE, world.wild = nil, "game"
 check(not roams(), "GAME: only the game's")
-world.wild, world.family = "region", "rse"
-check(not roams(), "Hoenn's roamer is left alone")
+world.wild, isHere = "region", false
+check(not roams(), "with the player in Hoenn, its roamer is left alone")
+world, isHere = nil, true
+check(not roams(), "nor in a game without Kanto")
 
 -- Their look.
 local now, asked = 0, {}

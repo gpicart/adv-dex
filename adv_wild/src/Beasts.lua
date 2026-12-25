@@ -1,4 +1,4 @@
--- Raikou, Entei and Suicune in FireRed and LeafGreen: the game lets loose
+-- Raikou, Entei and Suicune in Kanto: the game lets loose
 -- only the one that goes with the starter.  Once that one is out of the way
 -- the next starts to roam, until the three are caught; one that fainted
 -- roams again.
@@ -22,10 +22,12 @@ function Beasts.due(roamer, species, caught)
   return free
 end
 
--- env = { state(), species(name), caught(name), session() }
+-- env = { state(), isHere(), species(name), caught(name), session() }: Kanto's
+-- state, nil in a game without it, and whether the player is there.  Where
+-- Hoenn is in the same game, the session's roamer is of the player's region.
 function Beasts.refresh(env, Roamer)
   local state = env.state()
-  if state.family ~= "frlg" or state.wild == "game" then return end
+  if not state or state.wild == "game" or not env.isHere() then return end
   local session = env.session()
   local starter = session and Beasts.due(session.roamer, env.species, env.caught)
   if starter then Roamer.init(session, starter) end

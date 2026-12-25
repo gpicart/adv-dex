@@ -185,4 +185,26 @@ local function sailors()
   tickets("EM_LILYCOVE_CITY_HARBOR", AURORA .. " " .. EON, "Hoenn")
 end
 
-return Kit.run("wild", { start, guests, area, apart, coverage, rolls, legends, sailors })
+-- Kanto's roam one after the other, and leave Hoenn's alone.
+local function beasts()
+  local Roamer, Dex = require("src.core.game3.roamer"), require("src.core.game3.dex")
+  local function species() local one = Kit.session().roamer return one and one.active and one.species end
+  local latias = Pokemon.speciesFromName("LATIAS")
+  Kit.go("EM_ROUTE101", 8, 8)
+  Roamer.initRse(Kit.session(), false)
+  Kit.go("FR_ROUTE_1", 8, 8)
+  check(not species(), "none roams in Kanto before the story's")
+  Roamer.init(Kit.session(), 1)
+  for _, name in ipairs({ "RAIKOU", "ENTEI", "SUICUNE" }) do
+    equal(species(), Pokemon.speciesFromName(name), name .. " roams")
+    check(Kit.session().roamer.map:find("^FR_"), "in Kanto: " .. Kit.session().roamer.map)
+    Dex.setCaught(Kit.session().dex, species())
+    Kit.session().roamer.active = false
+    Kit.go("EM_ROUTE101", 8, 8)
+    equal(species(), latias, "and LATIAS in Hoenn")
+    Kit.go("FR_ROUTE_1", 8, 8)
+  end
+  check(not species(), "the three caught: none roams")
+end
+
+return Kit.run("wild", { start, guests, area, apart, coverage, rolls, beasts, legends, sailors })
