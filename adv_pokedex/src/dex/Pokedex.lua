@@ -29,7 +29,7 @@ end
 
 local function coverView(m, env, roster, skin)
   local view = { device = m["dex.Device"], icons = m["shared.Icons"], roster = roster, state = env.state,
-    theme = skin.theme(env.game().id), typesOf = env.Pokemon.types, look = skin.look,
+    typesOf = env.Pokemon.types, look = skin.look,
     sceneOf = env.scene, filters = {} }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
   for _, filter in ipairs(m["dex.Roster"].FILTERS) do
@@ -38,12 +38,16 @@ local function coverView(m, env, roster, skin)
   return view
 end
 
-local function newRoster(m, env, skin)
+-- The dex on the cover, and the game whose colours it has.
+local function onCover(screen) return screen.dexes[screen.roster.pick.dex] end
+local function gameOf(env, dex) return dex.book and dex.book.game or env.game().id end
+
+local function newRoster(m, env, skin, dexes)
   local names = {}
   for id = 0, 18 do
     if id ~= 9 and (id < 18 or env.hasFairy()) then names[#names + 1] = { id, m["dex.Device"].TYPES[id][1] } end
   end
-  return m["dex.Roster"].new({ dexes = env.dexes(), state = env.state, types = env.Pokemon.types,
+  return m["dex.Roster"].new({ dexes = dexes, state = env.state, types = env.Pokemon.types,
     name = env.Pokemon.name, typeNames = names, columns = skin.columns, rows = skin.lines })
 end
 
@@ -67,6 +71,7 @@ local function filterInput(screen, env, input)
 end
 
 local function drawCover(env, screen)
+  screen.view.theme = screen.skin.theme(gameOf(env, onCover(screen)))
   screen.skin.cover(env.ui, screen.view)
   love.graphics.setColor(1, 1, 1, 1)
 end
@@ -82,13 +87,17 @@ local function open(m, env, screen)
   local roster = screen.roster
   local species, at = roster:known()
   if not at then return env.sound("SE_FAILURE") end
-  local list = { species = species, at = at }
+  local dex = onCover(screen)
+  local list = { species = species, at = at, game = gameOf(env, dex) }
   function list.number(id) return roster:number(id) end
   function list.back(i)
     roster:find(species[i])
     swipe(m, env, screen, false)
   end
-  function list.original(i) env.originalEntry(species[i], roster.pick.dex == 2) end
+  function list.original(i)
+    if dex.book then dex.book.open() end
+    env.originalEntry(species[i], dex.national)
+  end
   screen.entry = m["dex.Entry"].screen(m, env, list, screen.skin)
   swipe(m, env, screen, true)
 end
@@ -104,7 +113,11 @@ local function coverInput(m, env, screen, input)
   local roster = screen.roster
   if input:wasPressed("b") then return close(env, screen) end
   if input:wasPressed("a") then return open(m, env, screen) end
-  if input:wasPressed("select") then return env.original() end
+  if input:wasPressed("select") then
+    local dex = onCover(screen)
+    if dex.book then dex.book.open() end
+    return env.original()
+  end
   if input:wasPressed("start") then
     screen.filter = 1
     return env.sound("SE_SELECT")
@@ -118,12 +131,13 @@ end
 -- The whole of it as one layer of the engine's menus.
 function Pokedex.screen(m, env, onClose)
   local skin = m["dex.Skins"].of(m, env.style())
-  local roster = newRoster(m, env, skin)
+  local dexes = env.dexes()
+  local roster = newRoster(m, env, skin, dexes)
   local species, dex = env.recall()
   if dex and roster.values.dex[dex] then roster:turn("dex", dex - 1) end
   if species then roster:find(species) end
-  local screen = { roster = roster, view = coverView(m, env, roster, skin), onClose = onClose, skin = skin,
-    news = env.news() }
+  local screen = { roster = roster, dexes = dexes, view = coverView(m, env, roster, skin),
+    onClose = onClose, skin = skin, news = env.news() }
 
   function screen.draw()
     if screen.swipe then return m["dex.Swipe"].draw(screen.swipe) end

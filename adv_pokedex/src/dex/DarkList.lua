@@ -31,9 +31,10 @@ end
 
 local function foot(ui, view)
   local roster, x = view.roster, 0
+  local room = #roster.values.dex > 2 and 9 or 14
   ui.box(view.look.BLACK, 0, 145, 240, 15)
   for i, name in ipairs(roster.values.dex) do
-    local w = ui.width(name, true) + 14
+    local w = ui.width(name, true) + room
     view.look.word(ui, view, name, x, w, i == roster.pick.dex and view.accent.main)
     x = x + w
   end

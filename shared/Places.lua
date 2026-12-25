@@ -23,6 +23,8 @@ function Places.wildTable(parts, id)
   local header = parts.Encounters.tableFor(id)
   if not (header and header.mapNum) then return header end
   local group, num = parts.Catalog.groupNumFor(id)
+  -- A map another mod adds has no number, but its table goes by its name.
+  if not group then return parts.Encounters._tables[id] == header and header or nil end
   return group == header.mapGroup and num == header.mapNum and header or nil
 end
 
