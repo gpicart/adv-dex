@@ -21,13 +21,19 @@ local function openRow(t, id)
   return false
 end
 
--- Its row in Emerald's PokeNav: the last but one, below MAP, CONDITION and
--- whichever of MATCH CALL and RIBBONS the player has.
+-- Emerald's MATCH CALL comes with its lesson; Ruby and Sapphire have
+-- TRAINER'S EYES in its place from the start.
+local function hasThirdRow(t)
+  return t.places.version ~= "emerald" or t.S.flag("FLAG_ADDED_MATCH_CALL_TO_POKENAV")
+end
+
+-- Its row in the PokeNav: the last but one, below MAP, CONDITION, the third
+-- row and RIBBONS, when the player has them.
 local function throughPokeNav(t)
   if not openRow(t, "pokenav") then return end
   t.U.wait(260)
   local above = 2
-  if t.S.flag("FLAG_ADDED_MATCH_CALL_TO_POKENAV") then above = above + 1 end
+  if hasThirdRow(t) then above = above + 1 end
   if t.S.flag("FLAG_SYS_RIBBON_GET") then above = above + 1 end
   t:press("down", above, 40)
   t:press("a", 1, 60)

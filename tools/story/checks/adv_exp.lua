@@ -3,7 +3,9 @@ local Exp = {}
 
 -- The aces of the leaders and the champion, by badges held.
 local KANTO = { 14, 21, 24, 29, 43, 43, 47, 50, 63 }
-Exp.CAPS = { emerald = { 15, 19, 24, 29, 31, 33, 42, 46, 58 }, firered = KANTO, leafgreen = KANTO }
+local HOENN = { 15, 18, 23, 28, 31, 33, 42, 43, 58 }
+Exp.CAPS = { emerald = { 15, 19, 24, 29, 31, 33, 42, 46, 58 }, ruby = HOENN, sapphire = HOENN, firered = KANTO,
+  leafgreen = KANTO }
 
 function Exp.stop(t, own)
   if own.option("levelCap") ~= "on" then

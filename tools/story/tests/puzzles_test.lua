@@ -1,4 +1,4 @@
--- The route's pieces that need no game: boulders, arrow floors, the parts.
+-- The routes' pieces that need no game: boulders and arrow floors.
 local t = dofile("tools/story/tests/kit.lua").new()
 local Boulders = require("tools.story.boulders")
 
@@ -24,6 +24,11 @@ t.equal(told(Boulders.solve({ 2, 2 }, { 1, 2 }, { 3, 1 }, room)):match("right fr
 t.equal(Boulders.solve({ 1, 1 }, { 3, 3 }, { 3, 1 }, room), nil, "a boulder in a corner stays there")
 local corridor = floor("######", "#....#", "######")
 t.equal(Boulders.solve({ 3, 1 }, { 1, 1 }, { 2, 1 }, corridor), nil, "nobody walks through the boulder")
+
+t.equal(Boulders.open({ { 2, 1 } }, { 1, 1 }, { 4, 1 }, corridor), nil, "a boulder shuts a corridor for good")
+local rows = floor("#######", "#..#..#", "#.....#", "#..#..#", "#######")
+t.equal(told(Boulders.open({ { 3, 2 } }, { 1, 2 }, { 5, 1 }, rows)), "right from 2,2, right from 3,2", "out of the way")
+t.equal(Boulders.open({ { 2, 1 }, { 3, 1 } }, { 1, 1 }, { 4, 1 }, corridor), nil, "two in a row do not move")
 
 local Spinners = require("tools.story.spinners")
 local arrows, stop = { ["1,1"] = "right", ["3,1"] = "down" }, { ["3,3"] = true }
