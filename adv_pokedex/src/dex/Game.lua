@@ -22,7 +22,8 @@ local function eachMap(own, fn)
     if wild then
       local guests = own.wild.guests(header)
       local land = Ways.landOf(tonumber(def.mapType))
-      fn(own.placeName(id, def), Ways.of(header, guests, areas, own.wild.guestOdds(), land, own.wild.marker(id)))
+      fn(own.placeName(id, def), Ways.of(header, guests, areas, own.wild.guestOdds(), land, own.wild.marker(id)),
+        own.shelf:regionOf(id))
     end
   end
 end
@@ -32,8 +33,9 @@ local function whereEnv(parts, own, game)
   function env.eachMap(fn) eachMap(own, fn) end
   function env.placeOf(map)
     local id = own.maps()[map] and map or own.mapId(map)
-    return own.placeName(id, own.maps()[id])
+    return own.placeName(id, own.maps()[id]), own.shelf:regionOf(id)
   end
+  function env.regions() return own.shelf:all() end
   function env.scripted()
     local bundle = parts.Space.bundle
     return own.m["dex.Scripted"].scan(bundle and bundle.scripts or {}, own.maps(), function(species)
@@ -41,6 +43,31 @@ local function whereEnv(parts, own, game)
     end)
   end
   return env
+end
+
+-- The game's own regional Pokedex, as a book of Books.lua.
+local function ownBook(parts, game)
+  local family = game().family
+  return { id = "own", name = family == "rse" and "HOENN" or "KANTO", game = game().id, family = family,
+    numberOf = parts.Dex.regionalNumber, owns = function() return true end, open = function() end }
+end
+
+-- Every regional Pokedex, and the National one once the save has it: each
+-- { name, book, species = { ... } } by its numbers.
+local function dexes(parts, own)
+  local out = {}
+  for i, book in ipairs(own.shelf:list()) do out[i] = { name = book.name, book = book, species = {} } end
+  local national = own.national() and { name = #out > 1 and "NAT'L" or "NATIONAL", national = true, species = {} }
+  for number = 1, 386 do
+    local species = parts.Pokemon.speciesFromNational(number)
+    for _, dex in ipairs(out) do
+      local regional = dex.book.numberOf(species)
+      if regional then dex.species[regional] = species end
+    end
+    if national then national.species[number] = species end
+  end
+  if national then out[#out + 1] = national end
+  return out
 end
 
 local function newFamily(parts, own, game)
@@ -56,7 +83,7 @@ local function newFamily(parts, own, game)
 end
 
 -- `own`: m, option(key), evos() (Advance Evolutions' exports, or nil), wild (WildLink's), maps(),
--- wildTable(id), mapId(name), placeName(id, def), national(), news(), and screens
+-- books(all) (Books.lua's `foreign`), wildTable(id), mapId(name), placeName(id, def), national(), news(), and screens
 -- (src/shared/Screens.lua), which it completes.
 function Game.new(parts, own)
   local env = own.screens
@@ -65,7 +92,8 @@ function Game.new(parts, own)
     local profile = parts.Profile.active()
     return { id = profile.id, family = profile.family, wild = own.wild.mode() }
   end
-  env.family = newFamily(parts, own, env.game)
+  own.shelf = own.m["dex.Books"].new(own.books, function() return ownBook(parts, env.game) end)
+  env.family, env.shelf = newFamily(parts, own, env.game), own.shelf
   function env.where(species)
     local of = own.wild.mode() .. (own.wild.hour() and " by the hour" or "")
     if indexOf ~= of then index, indexOf = own.m["dex.Where"].index(whereEnv(parts, own, env.game)), of end
@@ -85,26 +113,18 @@ function Game.new(parts, own)
     if env.game().family == "rse" then return hoennText(parts, species) end
     return parts.PokedexData.getEntry(parts.Pokemon.national(species)).description
   end
-  -- The region's Pokedex, and the National one once the save has it.
-  function env.dexes()
-    local dexes = { { name = env.game().family == "rse" and "HOENN" or "KANTO", species = {} } }
-    if own.national() then dexes[2] = { name = "NATIONAL", species = {} } end
-    for number = 1, 386 do
-      local species = parts.Pokemon.speciesFromNational(number)
-      local regional = parts.Dex.regionalNumber(species)
-      if regional then dexes[1].species[regional] = species end
-      if dexes[2] then dexes[2].species[number] = species end
-    end
-    return dexes
-  end
+  function env.dexes() return dexes(parts, own) end
   -- Advance Fairy brings the Fairy type.
   function env.hasFairy()
     local clefairy = parts.Pokemon.types(35)
     return clefairy[1] == 18 or clefairy[2] == 18
   end
+  -- The last one seen and in which dex, while the player is in that region.
   local last = {}
-  function env.remember(species, dex) last.species, last.dex = species, dex end
-  function env.recall() return last.species, last.dex end
+  function env.remember(species, dex) last = { species = species, dex = dex, home = own.shelf:list()[1].name } end
+  function env.recall()
+    if last.home == own.shelf:list()[1].name then return last.species, last.dex end
+  end
   function env.cry(species) parts.Audio.playCry(species) end
   return env
 end

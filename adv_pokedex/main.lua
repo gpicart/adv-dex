@@ -18,7 +18,7 @@ local MODULES = {
   "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.Icons", "shared.Paint",
   "shared.Places", "shared.Screens", "shared.ScriptRows", "shared.Story", "shared.Ways", "shared.WildLink",
   "Options", "ItemArt",
-  "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
+  "dex.Books", "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
   "dex.StatsPage", "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe",
   "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Dark", "dex.DarkPages", "dex.DarkList",
   "dex.Skins", "dex.Models",
@@ -95,6 +95,11 @@ local function pokedexOwn(app, parts)
     m = app.m, option = app.option, evos = function() return app.find("adv_evos") end,
     screens = screens,
     wild = app.wild, mapId = app.models.mapId,
+    -- A mod that joins several regions in one game (src/dex/Books.lua).
+    books = function(all)
+      local sea = app.find("adv_across_the_sea")
+      return sea and sea.pokedexBooks and sea.pokedexBooks(all)
+    end,
     maps = function() return parts.Runtime._game.data.maps end,
     wildTable = function(id) return Places.wildTable(parts, id) end,
     placeName = function(id, def) return Places.name(parts, id, def) end,

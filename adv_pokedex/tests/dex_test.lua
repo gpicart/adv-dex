@@ -66,6 +66,7 @@ local env = {
   species = function(name) return NUMBERS[name] end,
   placeOf = function(map) return map .. "!" end,
   game = function() return { id = "emerald", family = "rse", wild = wild } end,
+  regions = function() return { { id = "own", game = "emerald", family = "rse" } } end,
   scripted = function() return found end,
   legends = function() return { { name = "KYOGRE", level = 45, map = "SEA", when = "league" } } end,
   eachMap = function(fn)
@@ -106,6 +107,22 @@ local byHour = rows(1)
 check(byHour[1].name == "TUNNEL" and Where.best(byHour[1]) == 60, "the likeliest at its best hour first")
 check(byHour[1].day == 20 and byHour[1].share == 30 and byHour[1].side == "night", "each hour's best floor")
 check(byHour[2].side == nil and Where.best(byHour[2]) == 40, "one for any hour: its share")
+-- Two regions in one game: a place of each is a row, and each one's tickets.
+env.eachMap = function(fn)
+  local function land(share)
+    return { { key = "cave", rows = { { species = 1, share = share, min = 5, max = 5 } } } }
+  end
+  fn("CAVE", land(20), "kanto")
+  fn("CAVE", land(40), "hoenn")
+end
+local oneRegion = env.regions
+env.regions = function()
+  return { { id = "kanto", game = "firered", family = "frlg" }, { id = "hoenn", game = "emerald", family = "rse" } }
+end
+local both = rows(1)
+check(#both == 2 and both[1].region == "hoenn" and both[2].region == "kanto", "two caves of one name, one a region")
+check(rows(20)[1].region == "hoenn", "roams in its region")
+env.regions = oneRegion
 found[9] = nil
 check(rows(9)[1].name == "EGG OF #8", "nothing else: the egg")
 

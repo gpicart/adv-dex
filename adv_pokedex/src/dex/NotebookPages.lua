@@ -23,8 +23,13 @@ local function eachRow(ui, view, rows, fn)
   local fit = Pages.ROWS[view.tab]
   for i = 1, math.min(fit, #rows - view.top) do
     local y = TOP + (i - 1) * STEP
-    fn(rows[view.top + i], y)
-    ui.box(RULE, LEFT, y + 15, 186, 1)
+    local row = rows[view.top + i]
+    if row.title then
+      view.banner(ui, view, row, LEFT, y - 1, 186, 15)
+    elseif not row.blank then
+      fn(row, y)
+      ui.box(RULE, LEFT, y + 15, 186, 1)
+    end
   end
   if #rows > fit then ui.arrow(MIDDLE - 3, 148, 1) end
 end

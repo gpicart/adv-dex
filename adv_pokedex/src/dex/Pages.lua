@@ -6,6 +6,7 @@ local Pages = {}
 -- Rows on a page.
 Pages.ROWS = { WHERE = 5, MOVES = 8 }
 
+local BANNER_SHADE = { 0, 0, 0, 0.4 }
 local X, W, RIGHT, Y, MIDDLE = 88, 148, 233, 22, 162
 
 local function stripe(ui, view, i, y, h)
@@ -19,10 +20,25 @@ local function eachRow(ui, view, rows, h, fn)
   local fit = Pages.ROWS[view.tab]
   for i = 1, math.min(fit, #rows - view.top) do
     local y = Y + (i - 1) * h
-    stripe(ui, view, i, y, h)
-    fn(rows[view.top + i], y)
+    local row = rows[view.top + i]
+    if row.title then
+      Pages.banner(ui, view, row, X, y + 2, W, h - 5)
+    elseif not row.blank then
+      stripe(ui, view, i, y, h)
+      fn(row, y)
+    end
   end
   if #rows > fit then ui.text("{A_BUTTON} MORE", 163, 146, ui.WHITE, true) end
+end
+
+-- The region the rows under it are of, in its game's colour.
+function Pages.banner(ui, view, row, x, y, w, h)
+  local theme = view.device.theme(row.game)
+  ui.box(theme.dark, x, y, w, h, 3)
+  ui.box(row.game and theme.shell or theme.dark, x + 1, y + 1, w - 2, h - 2, 2)
+  local text = y + math.floor((h - 15) / 2)
+  ui.text(row.title, x + 7, text, ui.WHITE, false, BANNER_SHADE)
+  if row.pages > 1 then ui.textTo(x + w - 7, ("%d/%d"):format(row.page, row.pages), text, ui.WHITE) end
 end
 
 function Pages.INFO(ui, view, info)
