@@ -30,3 +30,11 @@ The clerk who sells the vitamins (Lilycove Department Store 3F, Celadon Departme
 With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn in one game, both clerks sell them, and the rules are Emerald's.
 
 Other mods read it with `mod.find("adv_evos").exports.option("tradeEvos")`: `"on"` or `"off"`.
+
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

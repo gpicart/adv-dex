@@ -10,5 +10,5 @@ The launcher reads the version from the Release's tag, and looks for each mod's 
        DRIVER_MODS=none tools/driver.sh <driver> <folder>/adv_dex <folder>/adv_wild <folder>/adv_dexnav <folder>/adv_pokedex <folder>/adv_shiny <folder>/adv_evos
 
 3. After the merge, from a fresh clone of `main`: `tools/release.sh --github dist/`. It writes the zips, `sha256sums.txt` and a `dist/index-listing/mods/gpicart@<id>/` each.
-4. The Release is created as a **draft**: tag `v<version>` on the merge commit, not a pre-release, with the zips and `sha256sums.txt`. The owner publishes it.
+4. The Release is created as a **draft**: tag `v<version>` on the merge commit, not a pre-release, with the zips and `sha256sums.txt`. The owner publishes it. It also takes `advance-dex-pictures.png`, the sheet of screenshots the README links: it is only in the Release, never in the repository.
 5. Once it is public, a pull request to the mod index sends the folders of `index-listing/mods/`. Their fixed fields and descriptions live in `docs/dev/index-listing/<id>/`.

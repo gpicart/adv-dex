@@ -35,7 +35,7 @@ GAME leaves the game's tables alone, and a change of the option counts from the 
 
 With TIME OF DAY on, on towns, routes and the sea some Pokemon come out more at night (from 20:00 to 4:00) and others by day. It works with any WILD, GAME too.
 
-- **Night**: Rattata, Oddish, Meowth, Zubat, Tentacool, Hoothoot, Murkrow, Houndour, Poochyena, Seedot, Shuppet and others. **Day**: Pidgey, Spearow, Bellsprout, Ponyta, Sentret, Ledyba, Wurmple, Taillow, Wingull, Lotad and others. The whole list, by family, is in [src/Hours.lua](src/Hours.lua); the rest come at any hour.
+- **Night**: Rattata, Oddish, Meowth, Zubat, Tentacool, Hoothoot, Murkrow, Houndour, Poochyena, Seedot, Shuppet and others. **Day**: Pidgey, Spearow, Bellsprout, Ponyta, Sentret, Ledyba, Wurmple, Taillow, Wingull, Lotad and others. The whole list, by family, is in [src/Hours.lua](https://github.com/gpicart/adv-dex/blob/main/adv_wild/src/Hours.lua); the rest come at any hour.
 - At the wrong hour a species comes half as often, and those of the right hour on that map take its place, up to three times what they had. None ever disappears.
 - Grass, surfing and the three rods. Not caves, buildings, Rock Smash, roaming Pokemon, outbreaks, Feebas's tiles or legendaries.
 - The hour is Advance Day's when it is installed; without it, the game's own clock in Ruby, Sapphire and Emerald. FireRed and LeafGreen have none: there the row says NO CLOCK and nothing changes.
@@ -111,3 +111,11 @@ With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) each
 - **Advance Challenge**: WILD SCALING raises the guests like the map's own Pokemon.
 
 Other mods read the options with `mod.find("adv_wild").exports.option(key)`: `wild` and `timeOfDay`.
+
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.
