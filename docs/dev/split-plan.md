@@ -4,7 +4,7 @@ Today adv_dex is one mod. This plan splits it into five that install, switch on 
 
 It is done before 1.0.0, while there are no saves of other people to look after.
 
-Status: approved. PR 1 is done.
+Status: approved. PRs 1 and 2 are done.
 
 ## The mods
 

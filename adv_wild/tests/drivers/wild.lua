@@ -1,7 +1,7 @@
 -- Driver: WILD on REGION in the real game (tools/driver.sh), and the
 -- coverage report.
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/wild.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_wild/tests/drivers/wild.lua
 --
 -- Rolls thousands of encounters through the engine (steps, Sweet Scent and
 -- rods) and counts the guests, checks the Pokedex's AREA page, and lists the
@@ -57,7 +57,7 @@ return function(game)
   local Runtime = require("src.core.game3.runtime")
   local Pokemon = require("src.core.game3.pokemon")
   local Encounters = require("src.core.game3.encounters")
-  local Guests = require("mods.adv_dex.src.Guests")
+  local AREAS = require("mods.adv_wild.src.shared.Areas")
   local id = Pokemon.speciesFromName
   local session, exports
   local sample = SAMPLE[VERSION]
@@ -179,7 +179,7 @@ return function(game)
       end
     end
     for key, fields in pairs(exports.guests()) do
-      for _, area in ipairs(Guests.AREAS) do
+      for _, area in ipairs(AREAS) do
         local slots, own = fields[area.field], byId[key].header[area.field]
         local odds, low, high = {}, {}, {}
         for i = area.from, area.from + #area.odds - 1 do
@@ -282,7 +282,7 @@ return function(game)
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end
     U.wait(120)
-    session, exports = Runtime.getSession(), game.mods.exports.adv_dex
+    session, exports = Runtime.getSession(), game.mods.exports.adv_wild
     session.party = {}
     require("src.core.game3.party").giveMon(session, 25, 5)
     local maps = 0

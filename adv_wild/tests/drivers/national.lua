@@ -1,14 +1,13 @@
--- Driver: the National Pokedex with WILD on NATIONAL, and the evolution items
--- on sale, in the real game (tools/driver.sh).
+-- Driver: the National Pokedex with WILD on NATIONAL, in the real game
+-- (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/national.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_wild/tests/drivers/national.lua
 --
 -- Prints PASS/FAIL lines, writes screenshots to SHOT_DIR and quits with the
 -- number of failures as the exit code.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 local KANTO = VERSION == "firered" or VERSION == "leafgreen"
-local VITAMINS = { 64, 67, 65, 70, 66, 63 }
 
 return function(game)
   local fails, checks = 0, 0
@@ -86,59 +85,22 @@ return function(game)
       wild .. ": Golbat into Crobat")
   end
 
-  local function vitaminList()
-    local Marts = require("src.core.game3.marts")
-    Marts.ensure()
-    for key, entry in pairs(Marts._byKey) do
-      local sold = {}
-      for _, item in ipairs(entry.items) do sold[item] = true end
-      local all = #entry.items == #VITAMINS
-      for _, item in ipairs(VITAMINS) do all = all and sold[item] end
-      if all then return Marts, key end
-    end
-  end
-
-  local function shop()
-    local Marts, key = vitaminList()
-    if not check(key ~= nil, "the vitamins' clerk") then return end
-    local items = Marts.itemsFor(key)
-    check(#items == (KANTO and 14 or 18), "sells " .. #items .. " items")
-    local Data, unpriced = require("src.core.game3.items_data"), 0
-    for _, item in ipairs(items) do
-      local info = Data.info(item)
-      if not info or (tonumber(info.price) or 0) < 1 then unpriced = unpriced + 1 end
-    end
-    check(unpriced == 0, "every one has a price")
-    session.money = 99999
-    local Shop = require("src.ui.game3.shop_menu")
-    Shop.show({ items = items, session = session })
-    U.wait(90)
-    U.tap(game, "a")
-    U.wait(120)
-    for _ = 1, 9 do U.tap(game, "down"); U.wait(20) end
-    shot("shop")
-    closeAll()
-    game.mods.exports.adv_evos.setOption("tradeEvos", "off")
-    check(#Marts.itemsFor(key) == #VITAMINS, "TRADE EVOS off: the game's list")
-    game.mods.exports.adv_evos.setOption("tradeEvos", "on")
-  end
-
   local ok, err = xpcall(function()
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end
     U.wait(120)
-    session, exports = Runtime.getSession(), game.mods.exports.adv_dex
+    session, exports = Runtime.getSession(), game.mods.exports.adv_wild
     for _, name in ipairs({ FOREIGN, KANTO and "PIDGEY" or "TREECKO" }) do
       Dex.setSeen(session.dex, id(name))
       Dex.setCaught(session.dex, id(name))
     end
     -- The game's own Pokedex is the one looked at here (pokedex.lua, ours).
-    exports.setOption("dexStyle", "game")
+    local pokedexMod = game.mods.exports.adv_dex
+    if pokedexMod then pokedexMod.setOption("dexStyle", "game") end
     pokedex("national")
     pokedex("region")
-    shop()
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   finish()

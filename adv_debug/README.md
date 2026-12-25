@@ -24,12 +24,12 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
   - *The same boss again*: the last one from here, under the same choices.
   - *What the AI thought*: every choice of the last trainer battle, with the score of each move, the Pokemon of both sides and the rules of Advance Challenge that spoke. The highest score is chosen, by lot when several tie. A double battle does not tell its scores.
   - *Level cap now*, and *Raise the party to it*: whoever is under it goes up; nobody goes down.
-- **Advance Dex** (when it, Advance Shiny or Advance Evolutions is installed), in two tabs, with what the installed ones have. **Options**: the mods' own, changed in place. **Tests**:
+- **Advance Dex** (when any part of the pack is installed), in two tabs, with what the installed ones have. **Options**: the mods' own, changed in place. **Tests**:
   - *Guests on every encounter*, instead of 1 in 4. Where a map's only guests are starters or fossils, some encounters are still its own. Off again when the game starts.
   - *Next wild one shiny*: once, whatever SHINY ODDS says.
   - *DexNav's chain*: its number for any species of this map; 0 ends it.
   - *Go to a legendary*: it is there even with no badges, or caught before. The list is the one of WILD's value: NATIONAL has them all.
-  - *Bring every legendary back*: the ones Advance Dex adds and the event islands', caught or fainted, from the next map on. They still wait for their badges or the League. The game's other legendaries and the ones that roam are left alone.
+  - *Bring every legendary back*: the ones Advance Wild adds and the event islands', caught or fainted, from the next map on. They still wait for their badges or the League. The game's other legendaries and the ones that roam are left alone.
   - *Pokedex models*: has it or not. Without it, the gym leader or the professor gives it again.
   - *Caught, from the first*: exactly that many caught, in the region's order; the rest are not. Those seen stay seen.
   - *Evolution items*: one of each that the bag lacks.

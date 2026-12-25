@@ -1,7 +1,7 @@
 -- Driver: the legendaries and the event islands' tickets in the real game
 -- (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/legends.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_wild/tests/drivers/legends.lua
 --
 -- Prints PASS/FAIL lines, writes a screenshot of each spot to SHOT_DIR and
 -- quits with the number of failures as the exit code.
@@ -18,7 +18,7 @@ local PLACES = KANTO and {
   early = { name = "Raikou", map = "ROUTE118", x = 52, y = 11 }, late = "MOSSDEEP_CITY",
   harbor = { map = "LILYCOVE_CITY_HARBOR", x = 13, y = 12 }, away = "PETALBURG_CITY",
 }
-local OWNER, SAILOR = "adv_dex:legends", "adv_dex:tickets"
+local OWNER, SAILOR = "adv_wild:legends", "adv_wild:tickets"
 
 return function(game)
   local fails, checks = 0, 0
@@ -210,7 +210,7 @@ return function(game)
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end
     U.wait(120)
-    session, exports = Runtime.getSession(), game.mods.exports.adv_dex
+    session, exports = Runtime.getSession(), game.mods.exports.adv_wild
     require("src.core.game3.party").giveMon(session, Pokemon.speciesFromName("METAGROSS"), 80, "METAGROSS")
     before()
     tickets()

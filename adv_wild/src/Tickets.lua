@@ -4,7 +4,7 @@
 -- the next visit.
 local Tickets = {}
 
-Tickets.OWNER = "adv_dex:tickets"
+Tickets.OWNER = "adv_wild:tickets"
 
 local FACE_DOWN = 8
 

@@ -170,24 +170,22 @@ end
 
 -- ---------------------------------------------------------------- the tab
 
--- Advance Dex's own, `rows` after the ones it is given.
-local function addDexRows(rows, env, exports)
-  local tests = exports.tests
-  for _, row in ipairs({
-    chainRow(env, exports),
-    { label = "Go to a legendary", value = #exports.legends(), action = function() openLegends(env, exports) end },
-    { label = "Bring every legendary back", action = function(list) bringBack(env, tests, list) end },
-    { label = "Pokedex models", action = function() openModels(env, tests) end },
-    caughtRow(env),
-  }) do rows[#rows + 1] = row end
+local function legendRows(env, exports)
+  return { label = "Go to a legendary", value = #exports.legends(), action = function() openLegends(env, exports) end },
+    { label = "Bring every legendary back", action = function(list) bringBack(env, exports.tests, list) end }
 end
 
+-- What each mod offers, in the page's order.
 function DexPage.rows(env, exports)
   local tests, rows = exports.tests or {}, {}
-  if tests.wild then rows[#rows + 1] = forceRow(tests.wild, "guests", "Guests on every encounter") end
-  if tests.shiny then rows[#rows + 1] = forceRow(tests.shiny, "shiny", "Next wild one shiny") end
-  if tests.wild then addDexRows(rows, env, exports) end
-  if tests.evoItems then rows[#rows + 1] = itemsRow(env, tests) end
+  local function add(...) for _, row in ipairs({ ... }) do rows[#rows + 1] = row end end
+  if tests.wild then add(forceRow(tests.wild, "guests", "Guests on every encounter")) end
+  if tests.shiny then add(forceRow(tests.shiny, "shiny", "Next wild one shiny")) end
+  if tests.chain then add(chainRow(env, exports)) end
+  if tests.callLegend then add(legendRows(env, exports)) end
+  if tests.models then add({ label = "Pokedex models", action = function() openModels(env, tests) end }) end
+  if next(tests) then add(caughtRow(env)) end
+  if tests.evoItems then add(itemsRow(env, tests)) end
   return rows
 end
 

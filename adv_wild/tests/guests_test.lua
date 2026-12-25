@@ -1,18 +1,19 @@
 -- WILD's guests: the slots built from a line, the region's tables, and the
 -- roll with the engine's modules stood in for: run from the repository's
--- root with luajit adv_dex/tests/guests_test.lua.
+-- root with luajit adv_wild/tests/guests_test.lua.
 package.path = "./?.lua;" .. package.path
-local Guests = require("adv_dex.src.Guests")
-local Wild = require("adv_dex.src.Wild")
-local Hoenn = require("adv_dex.src.guests.Hoenn")
-local Kanto = require("adv_dex.src.guests.Kanto")
-local NationalKanto = require("adv_dex.src.national.Kanto")
-local NationalHoenn = require("adv_dex.src.national.Hoenn")
+local Guests = require("adv_wild.src.Guests")
+local Wild = require("adv_wild.src.Wild")
+local Hoenn = require("adv_wild.src.guests.Hoenn")
+local Kanto = require("adv_wild.src.guests.Kanto")
+local NationalKanto = require("adv_wild.src.national.Kanto")
+local NationalHoenn = require("adv_wild.src.national.Hoenn")
+local AREAS = require("shared.Areas")
 local t = require("shared.tests.kit").new()
 local check = t.check
 
 local AREA = {}
-for _, area in ipairs(Guests.AREAS) do AREA[area.key] = area end
+for _, area in ipairs(AREAS) do AREA[area.key] = area end
 
 local function rows(line)
   local out = Guests.parse(line)
@@ -81,7 +82,8 @@ local Encounters = {
 }
 local seen
 local Bridge = { startWild = function(_, _, _, extra) seen = route.land.slots[1].species; return extra end }
-local atlas = Wild.install({ Guests = Guests, ["guests.Kanto"] = Kanto, ["guests.Hoenn"] = Hoenn,
+local atlas = Wild.install({ Guests = Guests, ["shared.Areas"] = AREAS,
+  ["guests.Kanto"] = Kanto, ["guests.Hoenn"] = Hoenn,
   ["national.Kanto"] = { MAPS = { ROUTE5 = { land = "PIDGEOTTO 900 13-15" } } } }, {
   Bridge = Bridge, Encounters = Encounters, Map = { current = "r5" },
   Pokemon = { speciesFromName = function(name) return name end },

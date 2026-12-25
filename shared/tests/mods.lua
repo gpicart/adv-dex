@@ -1,7 +1,7 @@
 -- The options of every mod of the pack, for the suites of shared/.
 local Mods = {}
 
-Mods.IDS = { "adv_shiny", "adv_dex", "adv_evos" }
+Mods.IDS = { "adv_shiny", "adv_wild", "adv_dex", "adv_evos" }
 
 function Mods.settings(id) return require("shared.Settings").new(require(id .. ".src.Options")) end
 

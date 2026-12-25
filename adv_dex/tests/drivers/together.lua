@@ -63,7 +63,8 @@ return function(game)
       return
     end
     local header = Encounters.tableFor(name)
-    local guests, native = dex.guests()[header.mapGroup .. ":" .. header.mapNum].land, header.land.slots
+    local guests, native = game.mods.exports.adv_wild.guests()[header.mapGroup .. ":" .. header.mapNum].land,
+      header.land.slots
     local own = native[1]
     local guest
     for i = 1, 12 do if guests[i].species ~= native[i].species then guest = guest or guests[i] end end
@@ -88,7 +89,7 @@ return function(game)
       Dex.setSeen(session.dex, species)
       Dex.setCaught(session.dex, species)
     end
-    dex.setOption("wild", "national")
+    game.mods.exports.adv_wild.setOption("wild", "national")
     Screens.get("pokedex", session).show(session.dex, { session = session })
     U.wait(5)
     local top = Stack.top()

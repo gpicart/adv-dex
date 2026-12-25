@@ -210,7 +210,7 @@ return function(game)
   end
 
   local function long()
-    exports.setOption("wild", "national")
+    game.mods.exports.adv_wild.setOption("wild", "national")
     if not check(goTo(MAPS.long) and openNav(), "NATIONAL: opens on " .. MAPS.long) then return end
     local view = screen().view
     shot("national")
@@ -221,7 +221,7 @@ return function(game)
   end
 
   local function noGuests()
-    exports.setOption("wild", "game")
+    game.mods.exports.adv_wild.setOption("wild", "game")
     goTo(MAPS.route[1])
     openNav()
     local guests = 0

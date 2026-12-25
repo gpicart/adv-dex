@@ -140,7 +140,7 @@ return function(game)
   end
 
   local function national()
-    exports.setOption("wild", "national")
+    game.mods.exports.adv_wild.setOption("wild", "national")
     open()
     check(#roster().values.dex == 2, "WILD on NATIONAL: two Pokedexes")
     if KANTO then
@@ -161,7 +161,7 @@ return function(game)
     press("b")
     check(untilTrue(onEntry, 900), "and comes back")
     Stack.clear()
-    exports.setOption("wild", "region")
+    game.mods.exports.adv_wild.setOption("wild", "region")
   end
 
   -- The boot: a new game, on the field.
@@ -235,7 +235,7 @@ return function(game)
   -- WHERE knows something about each species the mode gives.
   local Font = require("src.ui.game3.frlg_font")
   for _, mode in ipairs({ "region", "national" }) do
-    exports.setOption("wild", mode)
+    game.mods.exports.adv_wild.setOption("wild", mode)
     local missing, wide = {}, {}
     for nat = 1, 386 do
       local species = Pokemon.speciesFromNational(nat)

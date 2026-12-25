@@ -3,16 +3,6 @@
 -- for what waits for its moment, a mark that goes when the game is closed.
 local Tests = {}
 
-local function legendTests(app, tests)
-  local Legends = app.m.Legends
-  -- The map's id of one of `exports.legends()`.
-  function tests.legendMap(spot) return app.legendsEnv.mapId(spot.map) end
-  -- It stands there when the map is entered next, caught before or not.
-  function tests.callLegend(name) return Legends.call(app.legendsEnv, app.spots(), name) end
-  -- Those that were caught stand on their spots again.
-  function tests.forgetLegends() Legends.forget(app.legendsEnv, app.spots()) end
-end
-
 local function navTests(app, tests)
   -- The species of this map, by the DexNav.
   function tests.species()
@@ -39,9 +29,7 @@ end
 -- `app` as main.lua makes it.  A part the running game does not have is left
 -- out, and its tests with it.
 function Tests.new(app)
-  -- wild.guests: every encounter is with the guests' table.
-  local tests = { wild = app.force }
-  if app.legendsEnv then legendTests(app, tests) end
+  local tests = {}
   if app.dexNav and app.chain then navTests(app, tests) end
   if app.models then modelTests(app, tests) end
   return tests
