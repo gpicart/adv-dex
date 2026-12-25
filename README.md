@@ -50,6 +50,8 @@ Other mods read them with `mod.find(id).exports.option(key)`: `wild` and `timeOf
 - **Advance Challenge**: WILD SCALING raises WILD's guests like the map's own Pokemon, and a chain's egg move and IVs stay on the raised one. DexNav and WHERE show the levels before the raise.
 - **Advance Moves**: the Pokedex's MOVES tab, types and filters use its learnsets, its moves and the Fairy type.
 
+- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: each region has its own guests, legendaries and Pokedex, and what lives in the other is left to it. [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md#kanto-and-hoenn-in-one-game) says who is where.
+
 None of them is needed.
 
 ## What the license does not cover

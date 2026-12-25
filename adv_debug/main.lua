@@ -1,13 +1,14 @@
 -- Advance Debug: a debug menu to test Advance Moves, Advance Challenge,
--- Advance Dex and Advance Day by hand (docs/dev/debug-plan.md).  A
+-- Advance Dex, Advance Day and A Tale Across the Sea by hand
+-- (docs/dev/debug-plan.md).  A
 -- development tool: it changes the save and is never part of a Release.
 --
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
   "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengeMods", "ChallengePage", "Clock", "DayPage", "DexMods",
-  "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "MovesPage", "Pack", "Party", "Story", "Switches", "Warp",
-  "World",
+  "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "MovesPage", "Pack", "Party", "SeaPage", "Story",
+  "Switches", "Warp", "World", "shared.Regions",
 }
 
 local ENGINE = {
@@ -104,10 +105,17 @@ local function installModPages(mod, m, ctx)
   for _, page in ipairs(pages) do m.ModPage.install(ctx.menu, mod.find, ctx.world.touch, page) end
 end
 
+-- What another mod exports, nil when it is not there.
+local function exportsOf(mod, id)
+  local other = mod.find(id)
+  return other and other.exports
+end
+
 return function(mod)
   local m = load(MODULES, mod.path:gsub("[/\\]", ".") .. ".src.")
   local parts = load(ENGINE, "src.")
-  local world = m.World.new(parts)
+  local regions = m["shared.Regions"].new(parts, function() return exportsOf(mod, "adv_across_the_sea") end)
+  local world = m.World.new(parts, regions)
   world.touch = newTouch(mod, m, parts)
   local menu, catalog = newMenu(m, parts, world), m.Catalog.new(parts)
   m.Warp.install(menu, world)
@@ -118,12 +126,10 @@ return function(mod)
   local switches = m.Switches.install(menu, parts)
   local story = m.Story.install(menu, parts, world.touch)
   ctx.marks = story.marks
-  m.Clock.install(menu, parts, world.touch, function()
-    local other = mod.find("adv_day")
-    return other and other.exports
-  end)
+  m.Clock.install(menu, parts, world.touch, function() return exportsOf(mod, "adv_day") end)
   m.Heal.install(menu, parts, world.touch)
   installModPages(mod, m, ctx)
+  m.SeaPage.install(menu, parts, world, function() return exportsOf(mod, "adv_across_the_sea") end)
   menu:install(mod.hooks)
   mod.exports = mod.exports or {}
   local exports = mod.exports

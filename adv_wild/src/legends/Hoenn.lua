@@ -4,7 +4,7 @@
 --   when      "badges" = with the eight badges, "league" = after it;
 --   national  only with WILD on NATIONAL;
 --   only      the games that get it.
-local Hoenn = {}
+local Hoenn = { ID = "hoenn" }
 
 local RUBY, SAPPHIRE = { ruby = true }, { sapphire = true }
 local NOT_EMERALD = { ruby = true, sapphire = true }
@@ -37,15 +37,16 @@ Hoenn.TICKET_GIVER = { map = "LILYCOVE_CITY_HARBOR", x = 13, y = 11, graphicsId 
 local EON = { item = 275, name = "EON TICKET", place = "SOUTHERN ISLAND" }
 local function eon(flag) return setmetatable({ flag = flag }, { __index = EON }) end
 
--- `flag` is what lets the ferry sail there.
+-- `flag` is what lets the ferry sail there.  With Kanto in the same game its
+-- sailor has the MYSTIC TICKET (`alone`), and MEW (`species`) is left to it.
 Hoenn.TICKETS = {
   emerald = {
     eon("FLAG_ENABLE_SHIP_SOUTHERN_ISLAND"),
     { item = 371, name = "AURORA TICKET", place = "BIRTH ISLAND", flag = "FLAG_ENABLE_SHIP_BIRTH_ISLAND" },
     { item = 370, name = "MYSTIC TICKET", place = "NAVEL ROCK", flag = "FLAG_ENABLE_SHIP_NAVEL_ROCK",
-      national = true },
+      national = true, alone = true },
     { item = 376, name = "OLD SEA MAP", place = "FARAWAY ISLAND", flag = "FLAG_ENABLE_SHIP_FARAWAY_ISLAND",
-      national = true },
+      national = true, species = "MEW" },
   },
   ruby = { eon("FLAG_SYS_HAS_EON_TICKET") },
   sapphire = { eon("FLAG_SYS_HAS_EON_TICKET") },

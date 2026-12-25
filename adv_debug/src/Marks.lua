@@ -61,7 +61,12 @@ end
 function Marks:badge(i) return self.parts.Flags.hasBadge(self.parts.Space.getStore(), i) end
 function Marks:setBadge(i, on) self.parts.Flags.setBadge(self.parts.Space.getStore(), i, on) end
 function Marks:badgeName(i) return self.parts.Flags.badgeInfo(i).name end
-function Marks:badgeCount() return self.parts.Flags.countBadges(self.parts.Space.getStore()) end
+-- Not the engine's count, which has every region's badges with two of them.
+function Marks:badgeCount()
+  local count = 0
+  for i = 1, Marks.BADGES do count = count + (self:badge(i) and 1 or 0) end
+  return count
+end
 
 -- ------------------------------------------------ League and National Dex
 

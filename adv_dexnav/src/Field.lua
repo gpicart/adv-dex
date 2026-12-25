@@ -11,8 +11,14 @@ local function canFight(party)
   return false
 end
 
+-- The number of the rocks' picture on this map.
+local function rockPicture(parts)
+  local added = parts.regions.added(parts.Map.current)
+  return added and added.sprite("OBJ_EVENT_GFX_ROCK_SMASH_ROCK") or parts.FieldMoves.GFX_IDS.ROCK_SMASH_ROCK
+end
+
 local function rockAhead(parts)
-  local Player, wanted = parts.Player, parts.FieldMoves.GFX_IDS.ROCK_SMASH_ROCK
+  local Player, wanted = parts.Player, rockPicture(parts)
   local step = AHEAD[Player.facing] or AHEAD.down
   local object = parts.Objects.at(Player.cellX + step[1], Player.cellY + step[2])
   local def = object and object.def
@@ -20,8 +26,8 @@ local function rockAhead(parts)
 end
 
 -- Around the player, as Call.refusal reads it.  `parts`: the engine's
--- Bag, FieldMoves, ItemUse, Objects, Player, Runtime and Space; `rods`: the
--- rods' items by key.
+-- Bag, FieldMoves, ItemUse, Map, Objects, Player, Runtime and Space, and
+-- `regions` (shared/Regions.lua); `rods`: the rods' items by key.
 function Field.around(parts, rods)
   local session = parts.Runtime.getSession()
   local asked = { party = session.party, store = parts.Space.getStore(), session = session }

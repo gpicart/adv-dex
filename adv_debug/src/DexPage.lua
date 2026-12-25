@@ -91,10 +91,11 @@ end
 local function bringBack(env, tests, list)
   env.touch()
   tests.forgetLegends()
-  local parts = env.parts
-  local store = parts.Space.getStore()
-  for _, flag in ipairs(DexPage.ISLANDS[parts.Profile.active().id]) do
-    parts.Flags.setFlag(store, nil, tonumber(flag) or assert(parts.Flags.active().IDS[flag], flag), false)
+  local store = env.parts.Space.getStore()
+  for _, region in ipairs(env.world.regions.list()) do
+    for _, flag in ipairs(DexPage.ISLANDS[region.game]) do
+      env.parts.Flags.setFlag(store, nil, assert(region.flag(flag), flag), false)
+    end
   end
   list:say("They are back from the next map on")
 end

@@ -21,6 +21,9 @@ local COL = Look.COL
 
 Look.CURSOR = { "#...", "##..", "###.", "####", "###.", "##..", "#..." }
 Look.DOWN = { "#######", ".#####.", "..###..", "...#..." }
+Look.PIP = { "..###..", ".#####.", "#######", "#######", "#######", ".#####.", "..###.." }
+Look.PIP_OFF = { "..###..", ".#...#.", "#.....#", "#.....#", "#.....#", ".#...#.", "..###.." }
+Look.PIP_STEP = 9
 Look.UP = { "...#...", "..###..", ".#####.", "#######" }
 
 -- `text` cut to `max` pixels of the small font, with ".." at its end when
@@ -54,6 +57,16 @@ end
 
 function Look.glyph(out, rows, x, y)
   out[#out + 1] = { glyph = rows, x = x, y = y, colour = COL.ink }
+end
+
+-- A mark for each of `marks`, gold when it is true, in a row that ends at
+-- `right`.
+function Look.pips(out, marks, right, y)
+  local x = right - #marks * Look.PIP_STEP + Look.PIP_STEP - #Look.PIP[1]
+  for i, on in ipairs(marks) do
+    out[#out + 1] = { glyph = on and Look.PIP or Look.PIP_OFF, x = x + (i - 1) * Look.PIP_STEP, y = y - 1,
+      colour = COL[on and "gold" or "grey"] }
+  end
 end
 
 -- The picked row: the highlight across the screen and the cursor.

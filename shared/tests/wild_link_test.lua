@@ -25,6 +25,8 @@ check(link.guests(header) == slots and link.guestOdds() == 4, "a map's guests")
 check(link.guests({ mapGroup = 1, mapNum = 1 }) == nil and link.guests({}) == nil and link.guests(nil) == nil,
   "none on the others")
 check(link.hour() == "night" and link.marker("ROUTE", true) == "ROUTEtrue" and link.legends()[1] == "MEW", "the rest")
+wild.guestsOf = function(asked) return asked == header and "by its table" or nil end
+check(link.guests(header) == "by its table", "asked by the table, since two regions number their maps alike")
 mode = "game"
 check(link.guests(header) == nil, "WILD on GAME: no guests")
 

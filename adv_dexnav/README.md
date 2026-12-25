@@ -47,4 +47,6 @@ The rolls are made at the game's odds. With [Advance Shiny](https://github.com/g
 - **Advance Challenge**: WILD SCALING raises the one you call like any other, and a chain's egg move and IVs stay on the raised one. The DexNav shows the levels before the raise.
 - **Advance Moves**: the types it shows are its own, Fairy included.
 
+- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: it works on the maps of both, with each one's guests and rocks.
+
 None of them is needed. Other mods read the options with `mod.find("adv_dexnav").exports.option(key)`: `dexnav`, `dexnavCall` and `dexnavChain`.

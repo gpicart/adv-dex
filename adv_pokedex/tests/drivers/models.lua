@@ -91,7 +91,9 @@ return function(game)
   local function leaders()
     local calls = 0
     for _, rows in pairs(Space.bundle.scripts) do
-      for _, row in ipairs(rows) do if row.target == "adv_pokedex:models:leader" then calls = calls + 1 end end
+      for _, row in ipairs(rows) do
+        if tostring(row.target):find("^adv_pokedex:models:%a+:leader$") then calls = calls + 1 end
+      end
     end
     check(calls >= 7, "the leaders have it: " .. calls)
     badges(2)
