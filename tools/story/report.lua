@@ -7,6 +7,35 @@ function Report.new(path, title)
   return setmetatable({ path = path, title = title, rows = {}, seconds = 0, passes = 0, failures = 0 }, Report)
 end
 
+-- The table as Lua source and back, for a run that goes on in another one.
+function Report:keep(path)
+  local file = assert(io.open(path, "w"))
+  file:write("return {\n")
+  for _, row in ipairs(self.rows) do
+    file:write("  {")
+    for key, value in pairs(row) do
+      if type(value) == "table" then
+        file:write(key, " = {")
+        for _, item in ipairs(value) do file:write(("%q, "):format(item)) end
+        file:write("}, ")
+      else
+        file:write(key, " = ", type(value) == "string" and ("%q"):format(value) or tostring(value), ", ")
+      end
+    end
+    file:write("},\n")
+  end
+  file:write("}\n")
+  file:close()
+end
+
+function Report:recall(path)
+  self.rows = dofile(path)
+  for _, row in ipairs(self.rows) do
+    self.passes, self.failures = self.passes + row.passes, self.failures + #row.failed
+    self.seconds = self.seconds + row.seconds
+  end
+end
+
 function Report:open(id)
   self.row = { id = id, passes = 0, failed = {}, given = {} }
   self.rows[#self.rows + 1] = self.row

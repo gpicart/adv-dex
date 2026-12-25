@@ -2,7 +2,7 @@
 
 A bot that plays a Gen 3 game's story by itself, on foot, from NEW GAME to the Hall of Fame, with the Advance mods installed. It is for finding what a check made at a hand-set state misses: a crash halfway, a scene that does not start, badges counted wrong, a clerk who never shows up.
 
-Status: approved by gpicart (2026-12-25). PR 1 coded.
+Status: approved by gpicart (2026-12-25). PRs 1 and 2 coded.
 
 It does not say whether the game is fun or well balanced.
 
@@ -40,9 +40,11 @@ At every stop of the story (about 70 in Emerald), each mod's own checks, from on
 | adv_scaling, adv_difficulty | badges counted; the level and team of the boss just fought |
 | adv_items, adv_moves | the marts' new rows and the tutors, at each town |
 | adv_wild, adv_dexnav | the map's wild table answers; the DexNav opens after its call |
-| adv_day, adv_pokedex, adv_shiny | the clock moves; the Pokedex opens and its count is right |
+| adv_day, adv_pokedex, adv_shiny | the clock moves; the Pokedex opens and its count is right; SHINY ODDS over thousands of battles |
 
-The game is saved, closed and continued once a badge, so what a mod keeps in the save is tried too.
+The game is saved, closed and continued once a badge, so what a mod keeps in the save is tried too. What was in the save is compared with what comes back.
+
+Marts and tutors are away from the story's path: once a badge the bot is taken to them and back to its save. `adv_split`, `adv_fairy`, `adv_learn` and `adv_evos` have no check of their own yet: they are only there while the story is played.
 
 ## Pull requests
 

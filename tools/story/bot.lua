@@ -1,5 +1,8 @@
 -- The bot: plays a game's stops one after another in one game.
 local EnginePart = require("tools.story.engine_part")
+local Inspector = require("tools.story.inspector")
+local Options = require("tools.story.options")
+local Reopen = require("tools.story.reopen")
 local Route = require("tools.story.route")
 local Bot = {}
 Bot.__index = Bot
@@ -19,6 +22,7 @@ function Bot:opening()
   love.event.quit = function(exit) code = exit or 0 end
   assert(loadfile(self.story.opening))()(self.game)
   love.event.quit = quit
+  for _, what in ipairs(Options.apply(self.env.options, self.inspector.exports)) do self.report:gave(what) end
   return code == 0
 end
 
@@ -27,7 +31,10 @@ function Bot:prepare()
   local S, U = self.S, self.U
   local d = S.new("story", self.env.out)
   S.new = function() return d end
-  require("tools.story.battles").install(S, U)
+  self.inspector = Inspector.new(self.game, S, U, self.story)
+  require("tools.story.battles").install(S, U, function(record)
+    table.insert(self.inspector.battles, record)
+  end)
   require("tools.story.answers").install(S, U)
   require("tools.story.gifts").watch(S, self.report)
 end
@@ -67,27 +74,47 @@ function Bot:enter(number)
   self.S.canSurf = part.surf or false
 end
 
-function Bot:resume(id)
-  for _ = 1, 900 do
-    if self.game.phase == "boot" and self.game.boot then break end
-    self.U.wait(1)
-  end
+function Bot:load(id)
   assert(self.S.loadCheckpoint(self.game, id), "no save after " .. id .. " in " .. self.env.saves)
 end
 
-function Bot:badges()
-  local n = 0
-  for i = 1, 8 do
-    if self.S.flag(("FLAG_BADGE%02d_GET"):format(i)) then n = n + 1 end
+-- Goes on after the stop `id`: from the bot's own save, or, when the game
+-- was closed on purpose, with CONTINUE.
+function Bot:resume(id)
+  self.inspector:waitFor(function() return self.game.phase == "boot" and self.game.boot end, 900)
+  if self.env.reopened then self:continue() else self:load(id) end
+  self.S.canSurf = self.S.hasItem("ITEM_HM03")
+  self.badges = self.inspector:badges()
+end
+
+local function snapshot(self) return Reopen.snapshot(self.S.session(), self.game.mods and self.game.mods.modSave) end
+
+-- What was saved has to be there; what moves by itself (the clock) may not be.
+function Bot:continue()
+  self.report:open("continue")
+  local started = os.time()
+  Reopen.continue(self.game, self.S, self.U)
+  local lost = Reopen.missing(Reopen.read(self.env.out .. "/before-closing.txt"), snapshot(self))
+  for _, line in ipairs(lost) do
+    if not line:find("^mods/adv_day/") then self.report:fail("not there after CONTINUE: " .. line) end
   end
-  return n
+  if #lost == 0 or #self.report.row.failed == 0 then self.report:pass() end
+  print("[story] " .. self.report:close(os.time() - started, self:state()))
+end
+
+-- Saves the game and leaves word for the run that opens it again.
+function Bot:closeGame(nextStop)
+  assert(self.game:saveGame(), "the game did not save")
+  Reopen.write(self.env.out .. "/before-closing.txt", snapshot(self))
+  Reopen.write(self.env.out .. "/next-stop.txt", { nextStop })
+  self.report:keep(self.env.out .. "/report.lua")
 end
 
 function Bot:state()
   local state = { memory = math.floor(collectgarbage("count") / 1024) }
   local session = self.S.session()
   if not session then return state end
-  state.map, state.badges = session.map, self:badges()
+  state.map, state.badges = session.map, self.inspector:badges()
   state.level = session.party[1] and session.party[1].level
   return state
 end
@@ -97,6 +124,20 @@ function Bot:readLogs()
   local logs = self.S.d.vmLogs
   for i = (self.logsRead or 0) + 1, #logs do self.report:fail("log: " .. logs[i]) end
   self.logsRead = #logs
+end
+
+-- The mods' own checks where the story stopped.  A new badge also takes the
+-- bot to the marts and tutors, and back to its save.
+function Bot:inspect(stop)
+  if self.story.unsaved[stop.id] or not self.S.session() then return end
+  self.S.saveCheckpoint(self.game, stop.id)
+  self.inspector:stop()
+  local badges = self.inspector:badges()
+  self.newBadge = badges > (self.badges or 0)
+  self.badges = badges
+  if not self.newBadge then return end
+  self.inspector:visit(badges)
+  self:load(stop.id)
 end
 
 -- Plays one stop; false when the story cannot go on after it.
@@ -110,23 +151,26 @@ function Bot:play(stop)
   if not ok then report:fail(tostring(result)) end
   local goesOn = ok and result ~= false
   if ok and not goesOn then report:fail("the story stopped here; script " .. tostring(self.S.vmWhere())) end
+  self.newBadge = false
+  if goesOn then self:inspect(stop) end
   self:readLogs()
-  if goesOn and not self.story.unsaved[stop.id] then self.S.saveCheckpoint(self.game, stop.id) end
   if #report.row.failed > 0 then self.U.shot(self.game, self.env.out .. "/failed-" .. stop.id .. ".png") end
   print("[story] " .. report:close(os.time() - started, self:state()))
   return goesOn
 end
 
+-- True when all went well, "again" to be opened again, or false.
 function Bot:run()
   self:prepare()
   local stops = self:route()
   local first, last = Route.range(stops, self.env.from, self.env.to, self.story.unsaved)
-  if first > 1 then
-    self:resume(stops[first - 1].id)
-    self.S.canSurf = self.S.hasItem("ITEM_HM03")
-  end
+  if first > 1 then self:resume(stops[first - 1].id) end
   for i = first, last do
     if not self:play(stops[i]) then return false end
+    if self.newBadge and self.env.reopen and i < last then
+      self:closeGame(stops[i + 1].id)
+      return "again"
+    end
   end
   return self.report.failures == 0
 end
