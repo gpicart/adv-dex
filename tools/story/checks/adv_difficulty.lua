@@ -1,6 +1,17 @@
 -- The bosses' teams: the game's on NORMAL, six with something to hold on ULTRA.
 local Difficulty = {}
 
+-- Battles that keep the game's count on ULTRA too, on purpose: Wally's lone
+-- Ralts, and Maxie with Tabitha against you and Steven.
+local AS_THE_GAME = { "TRAINER_WALLY_MAUVILLE", "TRAINER_MAXIE_MOSSDEEP", "TRAINER_TABITHA_MOSSDEEP" }
+
+local function asTheGame(t, trainer)
+  for _, name in ipairs(AS_THE_GAME) do
+    if t.S.C():id("trainers", name) == trainer then return true end
+  end
+  return false
+end
+
 local function holding(foes)
   local n = 0
   for _, mon in ipairs(foes) do if mon.item > 0 then n = n + 1 end end
@@ -10,8 +21,8 @@ end
 local function checkBoss(t, mode, battle, native)
   local count = #battle.foes
   local name = "boss " .. battle.trainer
-  if mode == "normal" then
-    return t:check(count == native, ("%s on NORMAL: %d Pokemon, the game's %d"):format(name, count, native))
+  if mode == "normal" or asTheGame(t, battle.trainer) then
+    return t:check(count == native, ("%s, the game's team: %d Pokemon, %d due"):format(name, count, native))
   end
   t:check(count >= native, ("%s: %d Pokemon, the game's %d"):format(name, count, native))
   if mode ~= "ultra" then return end

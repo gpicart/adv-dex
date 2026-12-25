@@ -53,7 +53,8 @@ function DexNav.stop(t, own)
   local map = t.S.mapNow()
   t:check(open(t), map .. ": the DexNav opens")
   t:check(close(t), map .. ": and closes")
-  local header = require("src.core.game3.encounters").tableFor(map)
+  -- The map's own table: tableFor answers the route's for a building on it.
+  local header = require("src.core.game3.encounters")._tables[map]
   if header and header.land then
     t:check(#own.tests.species() > 0, ("%s: %d species in the DexNav"):format(map, #own.tests.species()))
   end
