@@ -59,7 +59,14 @@ function Hours.plan(rows, sides, hour)
     end
   end
   if wrong == 0 or right == 0 then return nil end
-  return { chance = math.min(1 / 2, (Hours.CAP - 1) * right / wrong), takers = takers, total = right }
+  return { chance = math.min(1 / 2, (Hours.CAP - 1) * right / wrong), takers = takers, total = right, lost = wrong }
+end
+
+-- What `weight` of a species becomes under `plan`, at `hour`.
+function Hours.weight(plan, side, hour, weight)
+  if not (plan and side) then return weight end
+  if side ~= hour then return weight * (1 - plan.chance) end
+  return weight * (1 + plan.lost * plan.chance / plan.total)
 end
 
 -- The slot that takes them this time; `at` from 0 to 1.

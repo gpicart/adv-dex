@@ -51,7 +51,7 @@ With TIME OF DAY on, on towns, routes and the sea some Pokemon come out more at 
 - At the wrong hour a species comes half as often, and those of the right hour on that map take its place, up to three times what they had. None ever disappears.
 - Grass, surfing and the three rods. Not caves, buildings, Rock Smash, roaming Pokemon, outbreaks, Feebas's tiles or legendaries.
 - The hour is Advance Day's when it is installed; without it, the game's own clock in Ruby, Sapphire and Emerald. FireRed and LeafGreen have none: there the row says NO CLOCK and nothing changes.
-- The DexNav and the Pokedex show the shares of the whole day, not yet those of the hour.
+- The DexNav marks them with a sun or a moon and shows the shares of the hour, with the hour's own mark in its header. The Pokedex's WHERE tab shows both shares, by day and at night; as a notebook or in the dark case, the better one.
 
 ## Legendaries
 

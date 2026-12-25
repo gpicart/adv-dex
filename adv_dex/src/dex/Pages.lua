@@ -56,6 +56,14 @@ end
 local function wild(ui, view, row, y)
   local theme = view.theme
   ui.text(view.levels(row), 112, y + 11, theme.mid, true)
+  if row.side then
+    for i, hour in ipairs({ "day", "night" }) do
+      local x = 163 + (i - 1) * 37
+      ui.drawing(view.icons.HOURS[hour], x, y + 15)
+      ui.text(view.percent(row[hour]), x + 10, y + 11, hour == row.side and ui.INK or theme.mid, true)
+    end
+    return
+  end
   ui.box(theme.rim, 164, y + 16, 40, 5, 2)
   ui.box(theme.shell, 164, y + 16, math.max(2, math.floor(40 * math.min(100, row.share) / 100)), 5, 2)
   ui.textTo(RIGHT, view.percent(row.share), y + 11, ui.INK)

@@ -91,6 +91,27 @@ return function(game)
     dex.setOption("timeOfDay", "on")
   end
 
+  -- The Pokedex's WHERE: the same shares, for each half of the day.
+  local function where()
+    local clock, place = day or not KANTO, map:match("ROUTE_?%d+"):gsub("ROUTE_?", "ROUTE ")
+    for column, hour in ipairs({ "share", "day", "night" }) do
+      local got = {}
+      for name in pairs(want) do
+        for _, row in ipairs(dex.where(Pokemon.speciesFromName(name))) do
+          if row.name == place and row.icon == "land" then got[name] = row[hour] or row.share end
+        end
+      end
+      compare("WHERE, " .. hour, got, clock and column or 1, 1)
+    end
+    dex.setOption("timeOfDay", "off")
+    local marked = 0
+    for name in pairs(want) do
+      for _, row in ipairs(dex.where(Pokemon.speciesFromName(name))) do if row.side then marked = marked + 1 end end
+    end
+    check(marked == 0, "OFF: WHERE has no marks")
+    dex.setOption("timeOfDay", "on")
+  end
+
   -- What the lists say of a family's first, they say of all of it.
   local function families()
     local Hours = require("mods.adv_dex.src.Hours")
@@ -134,6 +155,7 @@ return function(game)
     require("src.core.game3.party").giveMon(session, 25, 5)
     families()
     hours()
+    where()
     walk()
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end

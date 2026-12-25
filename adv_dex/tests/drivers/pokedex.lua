@@ -246,6 +246,9 @@ return function(game)
         for _, text in ipairs({ row.name, row.note or "" }) do
           if Font.measure(text, { small = true }) > 124 then wide[text] = true end
         end
+        -- Beside a sun or a moon: the notebook's and the dark case's lines.
+        local levels = row.side and ("LV %d-%d"):format(row.min, row.max)
+        if levels and Font.measure(row.name .. levels, { small = true }) > 125 then wide[row.name .. levels] = true end
       end
     end
     check(#missing == 0, mode .. ": every species has a way: " .. table.concat(missing, " "))

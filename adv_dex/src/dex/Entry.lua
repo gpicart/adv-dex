@@ -32,7 +32,7 @@ function Entry.view(m, env, numberOf, skin)
     skin = skin, look = skin.look, tile = m["dex.Pages"].tile, sceneOf = env.scene,
     shape = m["dex.Family"].shape,
     device = m["dex.Device"], icons = m["nav.Icons"], marks = m["dex.Marks"], tabs = Entry.TABS, tab = "INFO",
-    top = 0, theme = skin.theme(env.game().id), state = env.state,
+    best = m["dex.Where"].best, top = 0, theme = skin.theme(env.game().id), state = env.state,
     percent = m["nav.DexNav"].percent, levels = m["nav.DexNav"].levels,
   }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end

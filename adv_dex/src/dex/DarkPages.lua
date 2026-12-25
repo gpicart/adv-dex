@@ -52,10 +52,12 @@ function Pages.INFO(ui, view, info)
 end
 
 local function wild(ui, view, row, y)
-  ui.textTo(167, view.levels(row), y, view.look.SOFT)
-  view.look.pane(172, y + 6, 34, 4, ui.WHITE, 0.16)
-  ui.box(view.accent.light, 172, y + 6, math.max(1, math.floor(0.34 * math.min(100, row.share))), 4)
-  ui.textTo(RIGHT, view.percent(row.share), y, ui.WHITE)
+  local best = view.best(row)
+  ui.textTo(165, view.levels(row), y, view.look.SOFT)
+  view.look.pane(170, y + 6, 34, 4, ui.WHITE, 0.16)
+  ui.box(view.accent.light, 170, y + 6, math.max(1, math.floor(0.34 * math.min(100, best))), 4)
+  if row.side then ui.drawing(view.icons.HOURS[row.side], RIGHT - 10 - ui.width(view.percent(best), true), y + 4) end
+  ui.textTo(RIGHT, view.percent(best), y, ui.WHITE)
 end
 
 function Pages.WHERE(ui, view, rows)

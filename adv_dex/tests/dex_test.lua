@@ -92,6 +92,20 @@ wild = "national"
 check(rows(22)[1].name == "FARAWAY ISLAND", "and there it is")
 wild = "game"
 check(#rows(20) == 1, "GAME: no tickets")
+-- By the hour: 1 comes more at night in the tunnel's first floor only.
+env.eachMap = function(fn)
+  local function land(row)
+    row.species, row.min, row.max = 1, 5, 5
+    return { { key = "cave", rows = { row } } }
+  end
+  fn("ROAD", land({ share = 40 }))
+  fn("TUNNEL", land({ share = 30, day = 15, night = 60, side = "night" }))
+  fn("TUNNEL", land({ share = 20 }))
+end
+local byHour = rows(1)
+check(byHour[1].name == "TUNNEL" and Where.best(byHour[1]) == 60, "the likeliest at its best hour first")
+check(byHour[1].day == 20 and byHour[1].share == 30 and byHour[1].side == "night", "each hour's best floor")
+check(byHour[2].side == nil and Where.best(byHour[2]) == 40, "one for any hour: its share")
 found[9] = nil
 check(rows(9)[1].name == "EGG OF #8", "nothing else: the egg")
 

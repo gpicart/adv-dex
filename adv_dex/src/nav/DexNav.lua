@@ -18,7 +18,7 @@ function DexNav.view(m, env)
   local ways, Pokemon = env.ways(), env.Pokemon
   local view = { title = env.title(), icons = m["nav.Icons"], cursor = m["nav.Cursor"].new(ways),
     ways = ways, state = env.state, percent = DexNav.percent, levels = DexNav.levels, types = Pokemon.types }
-  view.onSelect = env.select.get
+  view.onSelect, view.hour = env.select.get, env.hour()
   view.calls, view.chain, view.marks = env.calls, env.chain, m["nav.Chain"].MARKS
   view.own, view.all = m["nav.Ways"].count(ways, function(sp) return env.state(sp) == "caught" end)
   function view.name(species) return env.state(species) == "unseen" and "?????" or Pokemon.name(species) end

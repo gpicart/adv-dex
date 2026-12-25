@@ -62,11 +62,20 @@ local function mergeWild(byKey, index, place, way, row)
     add(index, row.species, own)
   end
   own.min, own.max = math.min(own.min, row.min), math.max(own.max, row.max)
+  for _, hour in ipairs({ "day", "night" }) do
+    local share = row[hour] or (own[hour] and row.share)
+    if share then own[hour] = math.max(own[hour] or own.share, share) end
+  end
+  own.side = own.side or row.side
   own.share, own.guest = math.max(own.share, row.share), own.guest or row.guest
 end
 
+-- A place's share at the hour that Pokemon comes out more, or all day.
+function Where.best(row) return row.side and row[row.side] or row.share end
+
 local function byShare(a, b)
-  if math.abs(a.share - b.share) > 1e-6 then return a.share > b.share end
+  local first, second = Where.best(a), Where.best(b)
+  if math.abs(first - second) > 1e-6 then return first > second end
   if a.name ~= b.name then return a.name < b.name end
   return a.icon < b.icon
 end

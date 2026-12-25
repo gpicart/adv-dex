@@ -57,6 +57,11 @@ local function who(ui, view, row)
   if state ~= "unseen" then types(ui, view.types(row.species)) end
   ui.text(view.levels(row), X, 54, ui.INK, true)
   ui.text(STATES[state], X, 66, state == "caught" and ui.GREEN or ui.GREY, true)
+  if row.side then
+    local text = row.side == "night" and "MORE AT NIGHT" or "MORE BY DAY"
+    ui.textTo(234, text, 66, ui.INK)
+    ui.drawing(view.icons.HOURS[row.side], 224 - ui.width(text, true), 70)
+  end
   if row.guest then ui.textTo(234, "GUEST: ADDED BY WILD", 54, ui.ORANGE) end
   chain(ui, view, row)
 end

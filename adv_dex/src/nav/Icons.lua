@@ -173,4 +173,32 @@ Icons.BALL = {
   },
 }
 
+-- The half of the day a Pokemon comes out more in.
+Icons.HOURS = {
+  day = {
+    ink = { o = { 224, 72, 24 }, y = { 255, 152, 40 } },
+    rows = {
+      "o..o..o",
+      "..ooo..",
+      ".oyyyo.",
+      "ooyyyoo",
+      ".oyyyo.",
+      "..ooo..",
+      "o..o..o",
+    },
+  },
+  night = {
+    ink = { o = { 40, 44, 88 }, y = { 255, 228, 72 } },
+    rows = {
+      "..ooo..",
+      ".oyyo..",
+      "oyyo...",
+      "oyyo...",
+      "oyyyooo",
+      ".oyyyyo",
+      "..oooo.",
+    },
+  },
+}
+
 return Icons

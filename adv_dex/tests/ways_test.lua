@@ -41,6 +41,18 @@ check(near(by[10].share, 40) and not by[10].guest, "the game's own in a guest's 
 check(by[11].max == 14 and by[10].max == 30, "levels take the guests' slots in")
 check(near(ways[2].rows[1].share, 70), "a way without guests is the game's")
 
+local marked = {}
+local turned = Ways.of(header, nil, Guests.AREAS, 4, nil, function(key, list)
+  marked[#marked + 1] = key
+  for _, row in ipairs(list) do row.share = 100 - row.share end
+end)
+check(table.concat(marked, " ") == "land old good super", "the marks, a way at a time")
+check(turned[1].rows[1].species == 10, "and the order is by the marked shares")
+for hour, drawing in pairs(Icons.HOURS) do
+  check(#drawing.rows == 7, hour .. " has 7 rows")
+  for i, row in ipairs(drawing.rows) do check(#row == 7, hour .. " row " .. i) end
+end
+
 check(#Ways.meeting(ways, 118) == 3 and Ways.meeting(ways, 118)[1].way.key == "old", "every way of meeting one")
 local own, all = Ways.count(ways, function(species) return species == 129 end)
 check(own == 1 and all == 5, "a species counts once")
