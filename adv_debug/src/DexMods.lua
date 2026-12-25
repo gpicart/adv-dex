@@ -5,7 +5,7 @@ local Pack = require(MODULE:gsub("DexMods$", "Pack"))
 
 local DexMods = {}
 
-DexMods.IDS = { "adv_wild", "adv_dex", "adv_evos", "adv_shiny" }
+DexMods.IDS = { "adv_wild", "adv_dexnav", "adv_dex", "adv_evos", "adv_shiny" }
 
 function DexMods.exports(find) return Pack.exports(find, DexMods.IDS) end
 

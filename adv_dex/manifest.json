@@ -10,9 +10,9 @@
   "category": "GAMEPLAY",
   "games": ["gen3"],
   "priority": 100,
-  "dependencies": ["adv_wild@>=0.2.0#gpicart/adv-dex", "adv_shiny@>=0.2.0#gpicart/adv-dex", "adv_evos@>=0.2.0#gpicart/adv-dex"],
+  "dependencies": ["adv_wild@>=0.2.0#gpicart/adv-dex", "adv_dexnav@>=0.2.0#gpicart/adv-dex", "adv_shiny@>=0.2.0#gpicart/adv-dex", "adv_evos@>=0.2.0#gpicart/adv-dex"],
   "optional_dependencies": ["adv_moves", "adv_challenge", "adv_scaling"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "The whole Pokedex in one save, without trades, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen), picked per save on the ADVANCE DEX page of OPTIONS. It needs Advance Wild, Advance Shiny and Advance Evolutions. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "The whole Pokedex in one save, without trades, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen), picked per save on the ADVANCE DEX page of OPTIONS. It needs Advance Wild, Advance DexNav, Advance Shiny and Advance Evolutions. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

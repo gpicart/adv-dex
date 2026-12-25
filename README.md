@@ -8,17 +8,18 @@ It needs gen1recomp 0.4.20 or later, and works beside [Advance Moves](https://gi
 
 ## Its parts
 
-Advance Dex asks for three mods of this repository. Each of them also works alone, and its page has all the details:
+Advance Dex asks for four mods of this repository. Each of them also works alone, and its page has all the details:
 
 | Mod | What it does | Options |
 | --- | --- | --- |
 | [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md) (`adv_wild`) | The Pokemon your version lacks, in the wild: those of its region or of all of them, by day and by night, and every legendary | WILD, TIME OF DAY |
+| [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md) (`adv_dexnav`) | What lives on the map you are on, a call to battle one, and a chain that makes the next one better | DEXNAV, DEXNAV CALL, DEXNAV CHAIN |
 | [Advance Evolutions](https://github.com/gpicart/adv-dex/blob/main/adv_evos/README.md) (`adv_evos`) | Trade evolutions by level or with an item, and those items on sale | TRADE EVOS |
 | [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) (`adv_shiny`) | One more shiny roll for every Pokemon created for you | SHINY ODDS |
 
-The DexNav and the new Pokedex, below, are Advance Dex's own.
+The new Pokedex, below, is Advance Dex's own.
 
-The launcher finds the three when you install Advance Dex; if it says they are missing, "Check dependencies" brings them.
+The launcher finds the four when you install Advance Dex; if it says they are missing, "Check dependencies" brings them.
 
 ## Options
 
@@ -35,7 +36,7 @@ OPTIONS has an ADVANCE DEX page, after BATTLE OPTIONS. Its values belong to the 
 | DEXNAV CHAIN | OFF / ON | ON |
 | DEX STYLE | GAME / DEVICE / NOTEBOOK / DARK (the last two once won) | DEVICE |
 
-Other mods read them with `mod.find(id).exports.option(key)`: `wild` and `timeOfDay` from `adv_wild`, `tradeEvos` from `adv_evos`, `shinyOdds` from `adv_shiny`, and `dexnav`, `dexnavCall`, `dexnavChain` and `dexStyle` from `adv_dex`. `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
+Other mods read them with `mod.find(id).exports.option(key)`: `wild` and `timeOfDay` from `adv_wild`, `tradeEvos` from `adv_evos`, `shinyOdds` from `adv_shiny`, `dexnav`, `dexnavCall` and `dexnavChain` from `adv_dexnav`, and `dexStyle` from `adv_dex`. `shinyOdds` answers `"game"` or the one in how many: `"512"`, `"1"` for ALWAYS.
 
 ## Pokedex
 
@@ -64,29 +65,6 @@ Other mods get a species' rows from `exports.where(species)`.
 ### Other models
 
 The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live; use it again to go back. The leader of your eighth badge gives you the **DARK CASE**: a dark Pokedex in the colours of each Pokemon's types, with its picture twice the size; there, A on INFO shows and hides the game's text. Everything else works the same, and DEX STYLE has each one from then on. If your bag was full, or your save already had the badges, the professor has them in the lab, and the Pokedex says so when you open it.
-
-## DexNav
-
-With DEXNAV on, the START menu has a DEXNAV row once you have the Pokedex. It opens on the wild Pokemon of the map you are standing on. In Hoenn the row moves into the PokeNav's menu, above SWITCH OFF, as soon as you are given one.
-
-**On SELECT**: SELECT inside the DexNav assigns it to that button, and its SELECT mark lights up green; from then on SELECT on the map opens it. The button holds one thing, as in the game: the DexNav takes the registered item's place, registering an item takes it back, and SELECT inside the DexNav frees the button.
-
-- A line for each way of meeting them: grass, cave or inside a building, SURF, ROCK SMASH and the three rods. The likeliest come first; the ones you have never seen are grey shapes, the caught ones carry a ball, and WILD's guests an orange corner.
-- At the foot, the one under the cursor: its levels and how often it appears that way, guests counted in.
-- A opens its card, with every way of meeting it on that map. Left and right go to the next one.
-
-It lists what the map's tables give: not Feebas's own tiles, outbreaks, roaming Pokemon or the legendaries that stand on the map.
-
-**DEXNAV CALL**: A on the card starts a battle with that Pokemon, at one of the levels shown, as often as you like. You have to be where it is met, and the card's foot says what is missing: on foot for the grass, caves and buildings, surfing for the water, facing the water with that rod in the bag, or facing a rock with Rock Smash and its badge.
-
-**DEXNAV CHAIN**: beat or catch the same species again and again on one map, called or not, and the next one is better. Running away, losing, another species or leaving the map ends the chain; the card shows it.
-
-| Chain | The next one has |
-| --- | --- |
-| 5 | one IV of 31 |
-| 10 | two IVs of 31 |
-| 20 | three IVs of 31 and one of its egg moves |
-| every 10 | one more shiny roll, at the game's odds and at SHINY ODDS', up to seven more |
 
 ## With other mods
 

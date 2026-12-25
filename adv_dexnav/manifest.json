@@ -1,0 +1,18 @@
+{
+  "id": "adv_dexnav",
+  "name": "Advance DexNav",
+  "version": "0.2.0",
+  "github": "gpicart/adv-dex",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["gen3"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["adv_moves", "adv_challenge", "adv_scaling", "adv_shiny", "adv_wild"],
+  "conflicts": ["adv_dex@<0.2.0"],
+  "permissions": ["engine_internals"],
+  "description": "A DexNav: what lives on the map, how often and at what levels, a call to battle one, and a chain of the same species for better IVs, an egg move and shiny rolls, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Set per save on the ADVANCE DEX page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

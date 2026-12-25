@@ -1,6 +1,6 @@
 -- Driver: the DexNav's call and chain in the real game (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/dexnav_call.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dexnav/tests/drivers/call.lua
 --
 -- Calls from the card with the pad: on foot, surfing, with a rod and at a
 -- rock, and each refusal; then a chain on the called species, its prizes and
@@ -67,7 +67,7 @@ return function(game)
     U.wait(200)
     return there
   end
-  local function chain() return game.mods.modSave.adv_dex.chain end
+  local function chain() return game.mods.modSave.adv_dexnav.chain end
 
   -- The card of the first Pokemon of `way`, from the START menu.
   local function openCard(way)
@@ -219,21 +219,32 @@ return function(game)
     check(chain() == nil, "another map ends it")
   end
 
-  -- With the chain at 500 and SHINY ODDS at 1/2, one in two alone would be
-  -- 50 of 100: with seven more rolls, almost every one.
-  local function shinyRolls()
-    game.mods.exports.adv_shiny.setOption("shinyOdds", "2")
+  -- How many of `n` battles at a chain of 500 are with a shiny one.
+  local function countShinies(n)
     local start, shiny = Bridge.start, 0
     Bridge.start = function(_, _, encounter)
       if Pokemon.isShiny({ personality = encounter.personality or 1, otId = session.trainerId,
         otSecretId = Pokemon.playerSecretId(session) }) then shiny = shiny + 1 end
       return true
     end
-    game.mods.modSave.adv_dex.chain = { species = SQUIRTLE, count = 500, map = Map.current }
-    for _ = 1, 100 do Bridge.startWild(Runtime._mod, game, { species = SQUIRTLE, level = 5 }, {}) end
+    game.mods.modSave.adv_dexnav.chain = { species = SQUIRTLE, count = 500, map = Map.current }
+    for _ = 1, n do Bridge.startWild(Runtime._mod, game, { species = SQUIRTLE, level = 5 }, {}) end
     Bridge.start = start
+    return shiny
+  end
+  -- With SHINY ODDS at 1/2, one in two alone would be 50 of 100: with seven
+  -- more rolls, almost every one.  Without Advance Shiny the seven are at 1 in
+  -- 8192: about 34 of 40000.
+  local function shinyRolls()
+    local odds = game.mods.exports.adv_shiny
+    if not odds then
+      local shiny = countShinies(40000)
+      return check(shiny >= 12 and shiny <= 62, ("a long chain alone: %d shinies of 40000"):format(shiny))
+    end
+    odds.setOption("shinyOdds", "2")
+    local shiny = countShinies(100)
     check(shiny > 90, ("a long chain: %d shinies of 100 with 1/2"):format(shiny))
-    game.mods.exports.adv_shiny.setOption("shinyOdds", "game")
+    odds.setOption("shinyOdds", "game")
   end
 
   local function off()
@@ -253,7 +264,7 @@ return function(game)
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     untilTrue(function() session = Runtime.getSession(); return session ~= nil end)
     untilTrue(function() return game.phase == "field" end)
-    exports = game.mods.exports.adv_dex
+    exports = game.mods.exports.adv_dexnav
     setFlag("FLAG_SYS_POKEDEX_GET")
     setFlag("FLAG_SYS_POKEMON_GET")
     onLand()
