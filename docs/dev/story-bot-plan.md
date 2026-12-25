@@ -2,7 +2,7 @@
 
 A bot that plays a Gen 3 game's story by itself, on foot, from NEW GAME to the Hall of Fame, with the Advance mods installed. It is for finding what a check made at a hand-set state misses: a crash halfway, a scene that does not start, badges counted wrong, a clerk who never shows up.
 
-Status: approved by gpicart (2026-12-25). PRs 1 to 4 coded.
+Status: approved by gpicart (2026-12-25). Coded.
 
 It does not say whether the game is fun or well balanced.
 
@@ -22,7 +22,7 @@ About ten minutes a game with another one running beside it. Nothing that stoppe
 
 ## Decisions
 
-- **Two kinds of team.** *Sturdy*, the default: the bot's Pokemon do not faint and long battles are cut short, so the story is always covered, on ULTRA too. *Fair*: only what a player would have; it stops where it loses and writes the levels down. The second one says something about difficulty, and comes last.
+- **Two kinds of team.** *Sturdy*, the default: the bot's Pokemon do not faint and long battles are cut short, so the story is always covered, on ULTRA too. *Fair*: only what a player would have, and the levels its battles gave. Stopping at the first loss would never have gone past the first gym or two, so where it loses it trains and tries again, and the report counts the levels it took. The second one says something about difficulty, and comes last.
 - **Raising the bot's levels is not the way to be sturdy**: with LEVEL SCALING the trainers rise with it (a Lv 50 lead met Lv 45 on Route 102 before the first badge).
 - **It lives here**, in `tools/story/`, development only like `adv_debug`: no Release packs it. The other repositories run it with their mods as folders.
 - **It reads the engine's tests from `.upstream/`**, never a copy of them. What is behind the game is answered in our own layer.

@@ -20,6 +20,9 @@ t.equal(mon.pp[2], 20, "a full one keeps its PP")
 t.equal(early.foeParty[1].hp, 80, "the foe is left alone at first")
 t.equal(late.foeParty[1].hp, 1, "and cut short in a long battle")
 t.equal(late.foeParty[2].hp, 0, "one that fainted stays so")
+local wild = { hp = 70 }
+Sturdy.refresh({ turn = 5, battlers = { [0] = { mon = mon }, { mon = wild } } })
+t.equal(wild.hp, 1, "a wild one too, which is in no party")
 t.equal(pcall(Sturdy.refresh, {}), true, "a battle with no parties yet")
 
 local stats, healed = 0, false

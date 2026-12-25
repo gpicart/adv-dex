@@ -14,6 +14,10 @@
 #   STORY_TO     the last stop (default the end of the story).
 #   STORY_OPTIONS  the mods' options: default (as they come), all (each on its
 #                last value) or ultra (the hardest trainers).
+#   STORY_TEAM   sturdy (default; its Pokemon do not faint, so the story is
+#                covered whatever the difficulty) or fair (a team a player
+#                would have, at the levels its battles give): the report then says
+#                the levels at each badge, who beat it and what it took.
 #   STORY_REOPEN  off keeps the game open; otherwise it is saved, closed and
 #                continued from the title once a badge.
 #   STORY_OUT    where report.md, the pictures and the saves go (default
