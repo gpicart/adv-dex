@@ -12,6 +12,16 @@ return {
   opening = DRIVERS .. "em_story_opening.lua",
   -- The game goes back to the title after the Hall of Fame: no save of ours.
   unsaved = { hall_of_fame = true, post_game = true },
+  -- Where the mods' checks go: the town mart of each badge (Dewford has
+  -- none, so Slateport's for the second), and the tutors by the badge at
+  -- which they are visited.
+  marts = { "EM_RUSTBORO_CITY_MART", "EM_SLATEPORT_CITY_MART", "EM_MAUVILLE_CITY_MART", "EM_LAVARIDGE_TOWN_MART",
+    "EM_PETALBURG_CITY_MART", "EM_FORTREE_CITY_MART", "EM_MOSSDEEP_CITY_MART", "EM_SOOTOPOLIS_CITY_MART" },
+  tutors = {
+    [3] = { "EM_VERDANTURF_TOWN_POKEMON_CENTER_1F" },
+    [6] = { "EM_FORTREE_CITY_POKEMON_CENTER_1F", "EM_LILYCOVE_CITY_POKEMON_CENTER_1F" },
+    [8] = { "EM_SOOTOPOLIS_CITY_POKEMON_CENTER_1F", "EM_EVER_GRANDE_CITY_POKEMON_LEAGUE_1F" },
+  },
   parts = {
     {
       file = DRIVERS .. "em_story_seg1.lua",

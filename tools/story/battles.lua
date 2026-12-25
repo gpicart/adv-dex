@@ -1,6 +1,7 @@
 -- The engine's battle player, with the sturdy team and a way out of the two
 -- things it does not see: a line left waiting, and a battle that stands still.
 local Sturdy = require("tools.story.sturdy")
+local Witness = require("tools.story.witness")
 local Battles = { WAITING = 300, STILL = 8000 }
 
 -- Says how many frames nothing changed: same turn, no new line.
@@ -33,16 +34,19 @@ local function watcher(game, U)
   end
 end
 
-function Battles.install(S, U)
+-- `seen(record)` is told of each battle, once it ends.
+function Battles.install(S, U, seen)
   local fight = S.fight
   function S.fight(game, opts)
     opts = opts or {}
-    local watch, inner = watcher(game, U), opts.onFrame
+    local watch, inner, record = watcher(game, U), opts.onFrame, nil
     local function onFrame(state, phase)
+      if state and not record then record = Witness.before(state, S.session().party) end
       watch(state, phase)
       if inner then return inner(state, phase) end
     end
     local result, last = fight(game, setmetatable({ onFrame = onFrame }, { __index = opts }))
+    if record then seen(Witness.after(record, result)) end
     Sturdy.restore(S.session().party, require("src.core.game3.pokemon").applyStats, S.healParty)
     return result, last
   end
