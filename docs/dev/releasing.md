@@ -3,7 +3,7 @@
 The launcher reads the version from the Release's tag, and looks for each mod's `<id>-<version>.zip` in it: `adv_dex`, `adv_wild`, `adv_dexnav`, `adv_pokedex`, `adv_shiny` and `adv_evos` share one version and one Release.
 
 1. A pull request sets the version in the six `manifest.json`, and in adv_dex's dependencies, and turns the CHANGELOG's "Unreleased" heading into the version with the day's date.
-2. Before it merges: `scripts/preflight.sh`, and every driver in the mods' `tests/drivers/` on the five games (CONTRIBUTING.md), with the mods taken from the built zips:
+2. Before it merges: `scripts/preflight.sh`, and every driver in the mods' `tests/drivers/` on the five games (CONTRIBUTING.md), with the mods taken from the built zips. `tools/combinations.sh`, once a game, tries each mod alone and the five minus one:
 
        tools/release.sh dist/
        for zip in dist/*.zip; do unzip -o "$zip" -d <folder>; done

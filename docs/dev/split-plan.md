@@ -1,10 +1,10 @@
 # Advance Dex as a pack of five mods: plan
 
-Today adv_dex is one mod. This plan splits it into five that install, switch on and off and work alone, and leaves **Advance Dex** as the pack that brings the five at once. Nothing the player sees with the five installed changes.
+When this was written adv_dex was one mod. This plan splits it into five that install, switch on and off and work alone, and leaves **Advance Dex** as the pack that brings the five at once. Nothing the player sees with the five installed changes.
 
 It is done before 1.0.0, while there are no saves of other people to look after.
 
-Status: approved. PRs 1 to 4 are done.
+Status: done, the five PRs. After the first public Release, the owner still has to install the pack once from the launcher ("Tests").
 
 ## The mods
 
@@ -105,7 +105,7 @@ Before PR 1, the five ids are looked up in the mod index; a taken one changes he
 ## Tests
 
 - The unit suites and drivers move with their mod and keep passing.
-- A new driver, on the five games, with 11 sets of mods: the five together, each one alone, and the five minus one. It opens the options page, a wild battle, the DexNav and the Pokedex where they are, and checks the table of "Each one alone".
+- `tools/combinations.sh`: a new driver, on the five games, with 11 sets of mods: the five together, each one alone, and the five minus one. It opens the options page, a wild battle, the DexNav and the Pokedex where they are, and checks the table of "Each one alone".
 - With the five together, the coverage report still ends at 386 of 386 on NATIONAL.
 - The pack through the launcher's own code, as gleaming-crystal-mods does (`tests/packs_launcher_test.lua` there).
 - After the first public Release, the owner installs the pack once from the launcher: the real download cannot be tested before.
