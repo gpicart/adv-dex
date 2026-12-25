@@ -91,7 +91,9 @@ local function installLegends(app)
     homes[region.ID] = { env = home, spots = region.SPOTS }
     for _, spot in ipairs(region.SPOTS) do app.spots[#app.spots + 1] = spot end
   end
-  m.Beasts.install(addWild(app, env), events, parts.Roamer)
+  local kanto = homes[m["legends.Kanto"].ID].env
+  function kanto.isHere() return app.regions.list()[1].id == kanto.region end
+  m.Beasts.install(kanto, events, parts.Roamer)
   -- Every region's, the player's first.
   function app.legends()
     local out = {}

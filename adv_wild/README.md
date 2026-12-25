@@ -103,7 +103,7 @@ With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) each
 
 - With WILD on NATIONAL, the guests of Hoenn's maps are Johto's species and not Kanto's 151, and those of Kanto's maps are Johto's and not Hoenn's. The others come as often as they do without it. One save still reaches the 386.
 - Articuno, Zapdos, Moltres, Mewtwo and Mew are only in Kanto; Regirock, Regice, Registeel, Latias, Latios, Jirachi, Groudon, Kyogre, Rayquaza and Deoxys only in Hoenn. Celebi waits in both, until you catch one.
-- The Mystic Ticket is Vermilion's sailor's and the Aurora Ticket Lilycove's. Raikou, Entei and Suicune stand on Hoenn's map with WILD on NATIONAL; in Kanto only the game's own roams.
+- The Mystic Ticket is Vermilion's sailor's and the Aurora Ticket Lilycove's. Raikou, Entei and Suicune stand on Hoenn's map with WILD on NATIONAL; in Kanto they roam one after the other, along Kanto's routes.
 
 ## With other mods
 
