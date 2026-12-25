@@ -1,12 +1,12 @@
--- Advance Debug: a debug menu to test Advance Moves, Advance Challenge and
--- Advance Dex by hand (docs/dev/debug-plan.md).  A development tool: it
--- changes the save and is never part of a Release.
+-- Advance Debug: a debug menu to test Advance Moves, Advance Challenge,
+-- Advance Dex and Advance Day by hand (docs/dev/debug-plan.md).  A
+-- development tool: it changes the save and is never part of a Release.
 --
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengePage", "Clock", "DexMods", "DexPage", "Fight", "Heal",
-  "Items", "Menu", "ModPage", "MovesPage", "Party", "Story", "Switches", "Warp", "World",
+  "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengePage", "Clock", "DayPage", "DexMods", "DexPage",
+  "Fight", "Heal", "Items", "Menu", "ModPage", "MovesPage", "Party", "Story", "Switches", "Warp", "World",
 }
 
 local ENGINE = {
@@ -101,6 +101,7 @@ local function installModPages(mod, m, ctx)
     m.ChallengePage.new({ menu = ctx.menu, parts = ctx.parts, catalog = ctx.catalog, world = ctx.world,
       fight = ctx.fight, mons = ctx.party.mons, marks = ctx.marks, log = log, exports = challenge }),
     m.DexPage.new(ctx.menu, ctx.parts, ctx.world),
+    m.DayPage.new(ctx.menu, ctx.world.touch),
   }
   for _, page in ipairs(pages) do m.ModPage.install(ctx.menu, mod.find, ctx.world.touch, page) end
 end
@@ -119,7 +120,10 @@ return function(mod)
   local switches = m.Switches.install(menu, parts)
   local story = m.Story.install(menu, parts, world.touch)
   ctx.marks = story.marks
-  m.Clock.install(menu, parts, world.touch)
+  m.Clock.install(menu, parts, world.touch, function()
+    local other = mod.find("adv_day")
+    return other and other.exports
+  end)
   m.Heal.install(menu, parts, world.touch)
   installModPages(mod, m, ctx)
   menu:install(mod.hooks)

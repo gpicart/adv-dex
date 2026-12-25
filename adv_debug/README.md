@@ -1,6 +1,6 @@
 # Advance Debug
 
-A debug menu to test Advance Moves, Advance Challenge and Advance Dex by hand, in Ruby, Sapphire, Emerald, FireRed and LeafGreen. It is a development tool: it is in no Release and not in the mod index. The plan is [docs/dev/debug-plan.md](../docs/dev/debug-plan.md).
+A debug menu to test Advance Moves, Advance Challenge, Advance Dex and Advance Day by hand, in Ruby, Sapphire, Emerald, FireRed and LeafGreen. It is a development tool: it is in no Release and not in the mod index. The plan is [docs/dev/debug-plan.md](../docs/dev/debug-plan.md).
 
 It opens with the DEBUG row at the end of START. The buttons are on each page's last line; tabs change with SELECT (in Ruby, Sapphire and Emerald with L and R too: in FireRed and LeafGreen those open the game's HELP).
 
@@ -9,7 +9,7 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
 - **Items**: every item, a tab a pocket, with how many the bag holds; every TM and HM in one row. What another mod adds is there too.
 - **Money** and **Coins**.
 - **Story**: the marks of a save's progress. Badges, League won, the Pokedex, the National Dex, the event tickets (with the flag that lets the ferry sail), the Pokedex's seen and caught by groups, and the trainers beaten, this map's one by one or all of them reset. It sets marks and does not play the story: people stay where their own flags put them. In Hoenn the ferry asks for the League; in FireRed and LeafGreen the tickets page has a row that makes Vermilion's ferry sail.
-- **Clock**: the hour and the minute, on the same day, in Ruby, Sapphire and Emerald. It says which tide Shoal Cave has on entering, and whether Eevee evolves by friendship into Espeon or Umbreon.
+- **Clock**: the hour and the minute, on the same day, in Ruby, Sapphire and Emerald. It says which tide Shoal Cave has on entering, and whether Eevee evolves by friendship into Espeon or Umbreon. This is the game's clock, the one of berries and tides; the sky's is on Advance Day's page.
 - **Battle**: the bosses, every other trainer by class, or a wild Pokemon made to measure (species, level, moves, shiny). A fights and START shows the team without fighting, as the battle would build it now with the mods and options that are on; from there the team can be copied to the party, in place of what it had. A loss does not black out. The party, bag, money, Pokedex and flags come back after it, unless "After the battle" says to keep what changed; a Pokemon caught stays. The levels on the lists are the game's own.
 - **Switches**: no wild encounters (fishing and Rock Smash still find Pokemon), walk through walls, and trainers do not see you. They are off each time the game starts.
 - **Heal party**: HP, PP and status.
@@ -33,6 +33,7 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
   - *Pokedex models*: has it or not. Without it, the gym leader or the professor gives it again.
   - *Caught, from the first*: exactly that many caught, in the region's order; the rest are not. Those seen stay seen.
   - *Evolution items*: one of each that the bag lacks.
+- **Advance Day** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**: the *Hour* and the *Minute* of the sky, and a jump to the start of the morning, the day, the evening or the night. With DAY LENGTH on REAL they stay as they are.
 
 ## For the other pages
 
