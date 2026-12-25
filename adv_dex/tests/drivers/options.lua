@@ -48,8 +48,8 @@ return function(game)
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
 
     local mods = game.mods
-    local exports = mods and mods.exports and mods.exports.adv_dex
-    if not check(exports ~= nil and exports.option ~= nil, "adv_dex loaded, exports reachable") then return end
+    local pack = mods and mods.mods and mods.mods.adv_dex
+    if not check(pack and pack.state == "loaded", "adv_dex, the pack, loaded") then return end
 
     if PHASE == "2" then
       game:_handleBootAction({ action = "continue" })

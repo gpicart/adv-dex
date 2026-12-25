@@ -1,4 +1,4 @@
--- Driver: adv_dex beside adv_challenge and adv_moves in the real game
+-- Driver: the Advance Dex pack beside adv_challenge and adv_moves in the real game
 -- (tools/driver.sh, with both mods' folders from their own repositories):
 --
 --   VERSION=emerald tools/driver.sh adv_dex/tests/drivers/together.lua <adv_challenge> <adv_moves>
@@ -93,7 +93,7 @@ return function(game)
     Screens.get("pokedex", session).show(session.dex, { session = session })
     U.wait(5)
     local top = Stack.top()
-    if not check(top.id == "adv_dex_pokedex", "the new Pokedex opens") then return end
+    if not check(top.id == "adv_pokedex", "the new Pokedex opens") then return end
     local screen, types = top.mod, top.mod.roster.values.type
     check(types[#types] == "FAIRY", "FAIRY is one of the filter's types: " .. types[#types])
     screen.roster:find(Pokemon.speciesFromName(KANTO and "CLEFAIRY" or "RALTS"))
@@ -121,8 +121,8 @@ return function(game)
       return
     end
     U.wait(60)
-    session, dex, challenge = Runtime.getSession(), game.mods.exports.adv_dex, game.mods.exports.adv_challenge
-    if not check(dex and challenge and game.mods.exports.adv_moves, "the three mods are in") then return end
+    session, dex, challenge = Runtime.getSession(), game.mods.exports.adv_pokedex, game.mods.exports.adv_challenge
+    if not check(dex and challenge and game.mods.exports.adv_moves, "the Pokedex and both mods are in") then return end
     session.party = {}
     for _ = 1, 3 do Party.giveMon(session, Pokemon.speciesFromName("RATTATA"), 60) end
     challenge.setOption("wildScaling", "on")

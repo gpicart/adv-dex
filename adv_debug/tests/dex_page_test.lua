@@ -95,7 +95,7 @@ press("select")
 t.equal(#menu:top().rows, 2, "its test, and the count of those caught")
 press("select")
 press("b")
-installed.adv_dex, installed.adv_evos = exports, evos
+installed.adv_pokedex, installed.adv_evos = exports, evos
 menu:open()
 choose("Advance Dex")
 

@@ -97,7 +97,7 @@ return function(game)
       Dex.setCaught(session.dex, id(name))
     end
     -- The game's own Pokedex is the one looked at here (pokedex.lua, ours).
-    local pokedexMod = game.mods.exports.adv_dex
+    local pokedexMod = game.mods.exports.adv_pokedex
     if pokedexMod then pokedexMod.setOption("dexStyle", "game") end
     pokedex("national")
     pokedex("region")

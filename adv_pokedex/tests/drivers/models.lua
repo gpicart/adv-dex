@@ -1,7 +1,7 @@
 -- Driver: the Pokedex's models won in the real game (tools/driver.sh).
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen [ADV_PHASE=2|3] \
---     tools/driver.sh adv_dex/tests/drivers/models.lua
+--     tools/driver.sh adv_pokedex/tests/drivers/models.lua
 --
 -- Every leader's script gives nothing until the fourth badge; that one gives
 -- the notebook, after the badge and the TM.  The item used from the bag, the
@@ -91,7 +91,7 @@ return function(game)
   local function leaders()
     local calls = 0
     for _, rows in pairs(Space.bundle.scripts) do
-      for _, row in ipairs(rows) do if row.target == "adv_dex:models:leader" then calls = calls + 1 end end
+      for _, row in ipairs(rows) do if row.target == "adv_pokedex:models:leader" then calls = calls + 1 end end
     end
     check(calls >= 7, "the leaders have it: " .. calls)
     badges(2)
@@ -201,7 +201,7 @@ return function(game)
       return
     end
     U.wait(60)
-    session, dex = Runtime.getSession(), game.mods.exports.adv_dex
+    session, dex = Runtime.getSession(), game.mods.exports.adv_pokedex
     if os.getenv("ADV_PHASE") == "2" then return professor() end
     if os.getenv("ADV_PHASE") == "3" then return dark() end
     leaders()

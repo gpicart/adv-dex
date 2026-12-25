@@ -7,6 +7,6 @@ The whole Pokedex in one save, without trades, for Emerald, Ruby, Sapphire, Fire
 - **Shiny odds** from the game's own up to always, for wild Pokemon, gifts, Eggs and roamers.
 - **A new Pokedex** that says how to get each Pokemon in your save, with two more looks to win from the gym leaders.
 
-Needs Advance Wild, Advance DexNav, Advance Shiny and Advance Evolutions, from the same Release: after installing it, "Check dependencies" in the launcher brings them.
+A pack of five mods, each one also on its own: Advance Wild, Advance DexNav, Advance Pokedex, Advance Shiny and Advance Evolutions. After installing it, press "Check dependencies" and then "Pull All Available" in the launcher to bring them.
 
 Works beside Advance Moves and Advance Challenge. By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).

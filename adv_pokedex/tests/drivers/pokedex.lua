@@ -1,9 +1,10 @@
 -- Driver: the new Pokedex in the real game (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/pokedex.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_pokedex/tests/drivers/pokedex.lua
 --
 -- With the pad: the cover, its filters, the swipe, the entry's tabs, the next
--- Pokemon, SELECT and B; and asks WHERE about every species.  Prints
+-- Pokemon, SELECT and B; and asks WHERE about every species.  With
+-- DRIVER_MODS=adv_pokedex, what it knows without the other mods.  Prints
 -- PASS/FAIL lines, writes screenshots to SHOT_DIR and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
@@ -40,7 +41,10 @@ return function(game)
   local Screens = require("src.ui.game3.screens")
   local Stack = require("src.ui.game3.stack")
   local Native = require(KANTO and "src.ui.game3.pokedex" or "src.ui.game3.rse.pokedex")
-  local session, exports, closed
+  local Flags = require("src.core.game3.scripting.flags")
+  local Font = require("src.ui.game3.frlg_font")
+  local Space = require("src.core.game3.scripting.space")
+  local session, exports, wild, closed
   local ids = {}
 
   local function press(key, times)
@@ -49,7 +53,7 @@ return function(game)
   local function shot(name) U.still(game, ("%s/%s-dex-%s.png"):format(SHOTS, VERSION, name)) end
   local function layer() local top = Stack.top(); return top and top.id end
   local function screen() return Stack.top().mod end
-  local function isOurs() return layer() == "adv_dex_pokedex" end
+  local function isOurs() return layer() == "adv_pokedex" end
   local function resting() return isOurs() and not screen().swipe end
   local function onCover() return resting() and not screen().entry end
   local function onEntry() return resting() and screen().entry end
@@ -133,16 +137,33 @@ return function(game)
     press("b")
     if not check(untilTrue(onCover, 900) and roster():species() == ids[2], "B: the cover again") then return end
     press("b")
-    check(untilTrue(function() return closed end, 200) and not Stack.has("adv_dex_pokedex"), "B: closed")
+    check(untilTrue(function() return closed end, 200) and not Stack.has("adv_pokedex"), "B: closed")
     open()
     check(roster():species() == ids[2], "opened again, it is where it was")
     press("b")
   end
 
+  -- As the game's story does.
+  local function giveNational()
+    local profile = require("src.core.game3.profile").active()
+    local rule, C = profile.dex.national, require("src.core.game3.constants").of(profile.id)
+    Dex.enableNational(session)
+    Flags.setFlag(Space.getStore(), nil, C:require("flags", rule.flag), true)
+    Flags.setVar(Space.getStore(), nil, C:require("vars", rule.var), rule.value)
+  end
+
+  -- Two Pokedexes: with WILD on NATIONAL, or once the game gives the second.
   local function national()
-    game.mods.exports.adv_wild.setOption("wild", "national")
+    if wild then
+      wild.setOption("wild", "national")
+    else
+      open()
+      check(#roster().values.dex == 1, "without Advance Wild, one Pokedex")
+      Stack.clear()
+      giveNational()
+    end
     open()
-    check(#roster().values.dex == 2, "WILD on NATIONAL: two Pokedexes")
+    check(#roster().values.dex == 2, "with the National one: two Pokedexes")
     if KANTO then
       -- L and R are the help's there.
       press("start")
@@ -161,7 +182,7 @@ return function(game)
     press("b")
     check(untilTrue(onEntry, 900), "and comes back")
     Stack.clear()
-    game.mods.exports.adv_wild.setOption("wild", "region")
+    if wild then wild.setOption("wild", "region") end
   end
 
   -- The boot: a new game, on the field.
@@ -171,7 +192,7 @@ return function(game)
     return finish()
   end
   U.wait(60)
-  session, exports = Runtime.getSession(), game.mods.exports.adv_dex
+  session, exports, wild = Runtime.getSession(), game.mods.exports.adv_pokedex, game.mods.exports.adv_wild
   for i, name in ipairs(MONS) do ids[i] = Pokemon.speciesFromName(name) end
   for i = 1, 3 do Dex.setSeen(session.dex, ids[i]) end
   for i = 1, 2 do Dex.setCaught(session.dex, ids[i]) end
@@ -232,29 +253,59 @@ return function(game)
   exports.setOption("dexStyle", "device")
   Stack.clear()
 
-  -- WHERE knows something about each species the mode gives.
-  local Font = require("src.ui.game3.frlg_font")
-  for _, mode in ipairs({ "region", "national" }) do
-    game.mods.exports.adv_wild.setOption("wild", mode)
-    local missing, wide = {}, {}
+  -- Adds to `wide` the texts of `row` too long for the page.
+  local function measure(row, wide)
+    for _, text in ipairs({ row.name, row.note or "" }) do
+      if Font.measure(text, { small = true }) > 124 then wide[text] = true end
+    end
+    -- Beside a sun or a moon: the notebook's and the dark case's lines.
+    local levels = row.side and ("LV %d-%d"):format(row.min, row.max)
+    if levels and Font.measure(row.name .. levels, { small = true }) > 125 then wide[row.name .. levels] = true end
+  end
+
+  -- The species of the National Pokedex with no way (all of them, or only
+  -- the region's), how many rows say WILD or the hour put them there, and
+  -- whether every row fits.
+  local function readWhere(mode, all)
+    local missing, added, wide = {}, 0, {}
     for nat = 1, 386 do
       local species = Pokemon.speciesFromNational(nat)
       local rows = exports.where(species)
-      local due = mode == "national" or Dex.inRegional(species)
-      if #rows == 0 and due then missing[#missing + 1] = Pokemon.name(species) end
+      if #rows == 0 and (all or Dex.inRegional(species)) then missing[#missing + 1] = Pokemon.name(species) end
       for _, row in ipairs(rows) do
-        for _, text in ipairs({ row.name, row.note or "" }) do
-          if Font.measure(text, { small = true }) > 124 then wide[text] = true end
-        end
-        -- Beside a sun or a moon: the notebook's and the dark case's lines.
-        local levels = row.side and ("LV %d-%d"):format(row.min, row.max)
-        if levels and Font.measure(row.name .. levels, { small = true }) > 125 then wide[row.name .. levels] = true end
+        measure(row, wide)
+        if row.guest or row.side then added = added + 1 end
       end
     end
-    check(#missing == 0, mode .. ": every species has a way: " .. table.concat(missing, " "))
     local list = {}
     for text in pairs(wide) do list[#list + 1] = text end
     check(#list == 0, mode .. ": every row fits: " .. table.concat(list, " / "))
+    return missing, added
   end
+
+  -- WHERE knows something about each species the mode gives.
+  local function withWild()
+    for _, mode in ipairs({ "region", "national" }) do
+      wild.setOption("wild", mode)
+      local missing = readWhere(mode, mode == "national")
+      check(#missing == 0, mode .. ": every species has a way: " .. table.concat(missing, " "))
+    end
+  end
+
+  -- And alone, only what the game itself has.
+  local function withoutWild()
+    local missing, added = readWhere("alone", false)
+    check(added == 0, "without Advance Wild: no guests, legendaries of ours or hours")
+    check(#missing > 0 and #missing < 60, "the region's that this version lacks have none: " .. #missing)
+  end
+
+  local function evolving()
+    local rows = exports.where(Pokemon.speciesFromName("ALAKAZAM"))
+    local note = rows[#rows].note
+    check(note == (game.mods.exports.adv_evos and "LV 37" or "TRADE"), "KADABRA evolves: " .. note)
+  end
+
+  if wild then withWild() else withoutWild() end
+  evolving()
   finish()
 end
