@@ -80,6 +80,8 @@ def check_listing(where, meta, manifest):
         sys.exit(f"error: {where}: games differ from the manifest's {manifest['games']}")
     if len(meta.get("summary", "")) > 200:
         sys.exit(f"error: {where}: summary over 200 characters")
+    if len(meta.get("tags", [])) > 8:
+        sys.exit(f"error: {where}: more than 8 tags")
     bad = set(meta.get("categories", [])) - INDEX_CATEGORIES
     if bad:
         sys.exit(f"error: {where}: categories {sorted(bad)} are not the index's")
