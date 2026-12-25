@@ -17,6 +17,7 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
   - *Teach a new move*: any of them to anyone in the party, able to learn it or not.
   - *Every new TM* and *Every new item*: one of each that the bag lacks.
   - *Go to a tutor*: in front of any of the five, with the badges it asks for.
+  - *Meet Mr. EV's family*: in the Pokemon Center where they are, with three badges and as if for the first time, so their scene plays again. Beside A Tale Across the Sea, in either region.
   - *See animations*: a battle that plays a move from both sides and ends by itself, or every new move in a row; B ends it before. The game's own moves are on the second tab.
   - *Foe of high Defense*, *Foe of high Sp. Def* and *Double battle* (one of each): a Magikarp of the lead's level that only splashes. Its hard side takes several times less than the soft one, so a move's damage tells its category.
 - **Advance Challenge** (when any part of the pack is installed), in two tabs, with what the installed ones have. **Options**: the mods' own, changed in place. **Tests**:

@@ -107,6 +107,7 @@ local env = {
     Bag = { has = function(b, id) return b[id] ~= nil end, add = function(b, id) b[id] = 1 return true end },
     Space = { getStore = function() return flags end },
     Flags = { setBadge = function(store, badge, on) store[badge] = on end },
+    Map = {},
     Trainers = { foeFromId = function() return { trainerPic = 1 } end },
   },
   catalog = { move = function(_, id) return "M" .. id end,
@@ -117,7 +118,8 @@ local env = {
     mon.moves[slot] = id
     return true
   end },
-  world = { maps = function() return maps end, nameOf = tostring, tabKey = function() return "L/R" end,
+  world = { regions = { added = function() end }, maps = function() return maps end, nameOf = tostring,
+  tabKey = function() return "L/R" end,
     warp = function(...) warped = table.concat({ ... }, " ") end },
   fight = { start = function(_, foe, opts) fought = { foe = foe, opts = opts } return true end },
 }
@@ -174,6 +176,37 @@ press("a")
 t.equal(warped, "EM_LEAGUE 6 5 up", "in front of the one at the League")
 t.check(flags[1] and flags[3] and not flags[4], "with the badges it asks for and no more")
 t.equal(MovesPage.tutors(exports.Tutors, maps)[1].facing, "right", "beside the one in a Pokemon Center")
+
+-- Mr. EV's family: a place, and one more with another region.
+local forgot, own, regions = 0, {}, nil
+local family = { training = { forget = function() forgot = forgot + 1 end,
+  Family = { BADGES = 3, wallAt = function(id) return id:find("_FAMILY$") and 13 end } } }
+maps.EM_FAMILY, maps.FR_FAMILY = {}, {}
+env.world.regions.list = function() return regions end
+regions = { { owns = function(id) return id:find("^EM_") end } }
+flags = {}
+local function meet(row)
+  for _, there in ipairs(MovesPage.rows(env, family)) do
+    if there.label == "Meet Mr. EV's family" then there.action() end
+  end
+  local count = #menu:top().rows
+  menu:top():pick(row)
+  press("a")
+  return count
+end
+t.equal(meet(1), 1, "one place in a game of one region")
+t.equal(warped, "EM_FAMILY 7 8 up", "at the door")
+t.check(flags[3] and not flags[4] and forgot == 1, "with three badges, not met yet")
+env.parts.Map.current = "EM_FAMILY"
+warped = nil
+meet(1)
+t.check(not warped and forgot == 2 and menu:top().note:find("come in again"), "already there: for the next time in")
+press("b")
+regions[2] = { owns = function(id) return id:find("^FR_") end, setBadge = function(n, on) own[n] = on end }
+env.world.regions.added = function(id) return regions[2].owns(id) and regions[2] or nil end
+t.equal(meet(2), 2, "one in each region")
+t.equal(warped, "FR_FAMILY 7 8 up", "the other region's")
+t.check(own[3] and not own[4], "with badges of its own")
 
 local page = MovesPage.new(env)
 local function rowOf(label)

@@ -4,7 +4,8 @@
 --   VERSION=... tools/driver.sh adv_debug/tests/drivers/moves.lua <each mod's folder>
 --
 -- With the pad: an option now and one for the next start, a new move taught
--- over another, the TMs and items, every tutor gone to and spoken to, two
+-- over another, the TMs and items, every tutor gone to and spoken to,
+-- Mr. EV's family met, two
 -- animations seen, and the three foes hit from both sides of their stats.
 -- ADV_SHOW=1 also sees every new move's animation in a row.
 -- Screenshots go to SHOT_DIR.
@@ -111,6 +112,29 @@ return function(game)
   end
 
   -- Until a show ends by itself; answers how many animations it played.
+  local function goToFamily(picture)
+    openTests()
+    D.choose("Meet Mr. EV's family")
+    if picture then D.shot(picture) end
+    D.press("a")
+  end
+  local function family()
+    goToFamily("moves-family-list")
+    D.untilTrue(function() return not Warp.isBusy() and Message.open end, 900)
+    local there = moves.training.Family.wallAt(Map.current)
+    D.check(Message.open and there, Map.current .. ": the family comes to meet you")
+    U.wait(60)
+    D.shot("moves-family")
+    D.untilTrue(function()
+      U.tap(game, "a")
+      U.wait(8)
+      return not (Message.open or Field.isLocked() or Space.getVm():isRunning())
+    end, 300)
+    goToFamily()
+    D.check(D.menu:top() and D.menu:top().note ~= nil, "already there, it says to come in again")
+    D.press("b", 4)
+  end
+
   local function watch(picture, limit)
     local launch, count = Anim.launchMove, 0
     Anim.launchMove = function(...)
@@ -208,6 +232,7 @@ return function(game)
     teach()
     bag()
     tutors()
+    family()
     animations()
     dummies()
   end)
