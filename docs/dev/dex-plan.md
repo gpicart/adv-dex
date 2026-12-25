@@ -6,6 +6,8 @@ It lives in `gpicart/adv-dex`, as `adv_dex/` at the root, with the same layout a
 
 Status: approved 2026-12-24.
 
+The split into five mods and a pack is in [split-plan.md](split-plan.md).
+
 ## How much is missing
 
 Measured on the five ROMs. Approximate: wild, gifts, static battles, in-game trades, breeding and evolutions in one save; Pokemon given out at events are not counted.
