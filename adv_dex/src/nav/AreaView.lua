@@ -15,6 +15,8 @@ local function head(ui, view)
   ui.box(ui.DARK, 0, 0, 240, 19)
   ui.text(view.title, 6, 2, ui.WHITE)
   selectMark(ui, view)
+  local now = view.icons.HOURS[view.hour]
+  if now then ui.drawing(now, 139, 7) end
   ui.textTo(226, view.own .. "/" .. view.all, 4, ui.WHITE)
   ui.drawing(view.icons.BALL, 228, 6)
 end
@@ -29,6 +31,7 @@ local function cell(ui, view, row, x, y, chosen)
   if row.guest then ui.corner(x + PITCH - 2, y + 2) end
   local state = view.state(row.species)
   ui.icon(row.species, x - 3, y - 5, state == "unseen")
+  if row.side then ui.drawing(view.icons.HOURS[row.side], x + 2, y + 17) end
   if state == "caught" then ui.drawing(view.icons.BALL, x + 17, y + 17) end
 end
 
@@ -49,6 +52,7 @@ local function foot(ui, view)
   if not row then return end
   ui.text(view.name(row.species), 6, FOOT, ui.INK)
   ui.textTo(234, view.levels(row), FOOT + 2, ui.INK)
+  if row.side then ui.drawing(view.icons.HOURS[row.side], 97, FOOT + 18) end
   ui.text(way.label .. (row.guest and "  GUEST" or ""), 6, FOOT + 14, row.guest and ui.ORANGE or ui.GREY, true)
   ui.share(110, FOOT + 19, 70, row.share)
   ui.text(view.percent(row.share), 184, FOOT + 14, ui.INK, true)

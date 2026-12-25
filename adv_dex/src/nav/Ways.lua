@@ -37,8 +37,9 @@ end
 --   guests     its guests' slots by field, nil for none;
 --   areas      Guests.AREAS;
 --   guestOdds  one encounter in this many is a guest;
---   land       what the map's land is: "land", "cave" or "floor".
-function Ways.of(header, guests, areas, guestOdds, land)
+--   land       what the map's land is: "land", "cave" or "floor";
+--   mark       marks a way's rows by the hour (HourTables.marker), or nil.
+function Ways.of(header, guests, areas, guestOdds, land, mark)
   local out = {}
   for _, area in ipairs(areas) do
     local native = header and header[area.field] and header[area.field].slots
@@ -46,6 +47,7 @@ function Ways.of(header, guests, areas, guestOdds, land)
       local mine, found = guests and guests[area.field], { by = {}, list = {} }
       addSlots(found, native, area, mine and 1 - 1 / guestOdds or 1, false)
       if mine then addSlots(found, mine, area, 1 / guestOdds, true) end
+      if mark then mark(area.key, found.list) end
       table.sort(found.list, byShare)
       local key = area.key == "land" and land or area.key
       out[#out + 1] = { key = key, label = Ways.LABELS[key], rows = found.list }

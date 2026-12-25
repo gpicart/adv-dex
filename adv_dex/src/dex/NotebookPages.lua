@@ -51,11 +51,13 @@ end
 
 -- How often it is met, as a highlighter over the place's name.
 local function wild(ui, view, row, y)
+  local best = view.best(row)
   local mix, green = view.device.mix, { 72, 160, 88 }
   ui.box(mix(PAPER, green, 0.12), 42, y + 2, 166, 11)
-  ui.box(mix({ 255, 232, 96 }, green, 0.28), 42, y + 2, math.max(2, math.floor(1.66 * math.min(100, row.share))), 11)
-  ui.textTo(178, view.levels(row), y, PENCIL)
-  ui.textTo(RIGHT, view.percent(row.share), y, PEN)
+  ui.box(mix({ 255, 232, 96 }, green, 0.28), 42, y + 2, math.max(2, math.floor(1.66 * math.min(100, best))), 11)
+  ui.textTo(row.side and 172 or 178, view.levels(row), y, PENCIL)
+  if row.side then ui.drawing(view.icons.HOURS[row.side], RIGHT - 10 - ui.width(view.percent(best), true), y + 4) end
+  ui.textTo(RIGHT, view.percent(best), y, PEN)
 end
 
 function Pages.WHERE(ui, view, rows)

@@ -1,6 +1,6 @@
 -- Driver: the DexNav in the real game (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/dexnav.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/dexnav.lua [<adv_day>]
 --
 -- Opens it from the START menu with the pad on several maps, walks the area
 -- and the card, and compares what it says with thousands of the engine's own
@@ -123,24 +123,48 @@ return function(game)
     end
   end
 
-  -- Every species' share of the engine's own grass encounters there.  The
-  -- DexNav shows the whole day's, so TIME OF DAY is off meanwhile, until it
-  -- shows the hour's (docs/dev/day-night-plan.md, pull request 4).
+  -- Every species' share of the engine's own grass encounters there, now.
   local function matchesTheWild(ways, name)
     local count, total, worst = {}, 0, 0
     session.repelSteps = 0
-    exports.setOption("timeOfDay", "off")
     for _ = 1, ROLLS do
       local wild = Encounters.rollSweetScent(Map.current, "land")
       if wild then count[wild.species], total = (count[wild.species] or 0) + 1, total + 1 end
     end
-    exports.setOption("timeOfDay", "on")
     for _, row in ipairs(ways[1].rows) do
       worst = math.max(worst, math.abs(row.share - 100 * (count[row.species] or 0) / math.max(total, 1)))
       count[row.species] = nil
     end
     check(total > 0 and next(count) == nil and worst < 2,
       ("%s: %d encounters match its shares (worst %.1f)"):format(name, total, worst))
+  end
+
+  -- TIME OF DAY: by Advance Day when its folder is given, else Hoenn's clock.
+  local function setHour(hour)
+    local day = game.mods.exports.adv_day
+    if day then day.setTime(hour) end
+    if day or KANTO then return day ~= nil end
+    require("src.core.game3.rtc").calcLocalTimeOffset(session, 0, hour, 0, 0)
+    return true
+  end
+
+  local function byTheHour()
+    for hour, side in pairs({ [12] = "day", [22] = "night" }) do
+      local clock = setHour(hour)
+      openNav()
+      local view, sides = screen().view, {}
+      check(view.hour == (clock and side or nil), ("at %d:00 its header says %s"):format(hour, tostring(view.hour)))
+      for _, row in ipairs(view.ways[1].rows) do if row.side then sides[row.side] = true end end
+      check((sides.day and sides.night or false) == clock, "its Pokemon have their marks, with a clock")
+      matchesTheWild(view.ways, side)
+      shot(side)
+      local first = view.ways[1].rows[1]
+      check(not clock or first.side == side or not first.side, "the first one is of the hour")
+      press("a")
+      shot(side .. "-card")
+      press("b")
+      leave()
+    end
   end
 
   local function area(place, name)
@@ -233,6 +257,7 @@ return function(game)
       matchesTheWild(view.ways, "REGION")
       card(view)
       leave()
+      byTheHour()
     end
     for _, name in ipairs({ "cave", "building" }) do area(MAPS[name], name); leave() end
     long()

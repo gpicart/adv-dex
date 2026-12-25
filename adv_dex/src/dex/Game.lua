@@ -22,7 +22,7 @@ local function eachMap(own, fn)
     if wild then
       local guests = header.mapNum and own.guests(header) or nil
       local land = Ways.landOf(tonumber(def.mapType))
-      fn(own.placeName(id, def), Ways.of(header, guests, Guests.AREAS, own.m.Wild.GUEST_ODDS, land))
+      fn(own.placeName(id, def), Ways.of(header, guests, Guests.AREAS, own.m.Wild.GUEST_ODDS, land, own.mark(id)))
     end
   end
 end
@@ -55,8 +55,8 @@ local function newFamily(parts, own, game)
 end
 
 -- `own`: m, option(key), maps(), wildTable(id), guests(header), legends(),
--- mapId(name), placeName(id, def), ui, national(), news(), and state(species), sound(name), open
--- and close as the DexNav has them.
+-- mapId(name), placeName(id, def), mark(id) (HourTables.marker), byHour() (whether the hour counts), ui,
+-- national(), news(), and state(species), sound(name), open and close as the DexNav has them.
 function Game.new(parts, own)
   local env = { Pokemon = parts.Pokemon, ui = own.ui, state = own.state, sound = own.sound, open = own.open,
     close = own.close }
@@ -67,8 +67,8 @@ function Game.new(parts, own)
   end
   env.family = newFamily(parts, own, env.game)
   function env.where(species)
-    local wild = own.option("wild")
-    if indexOf ~= wild then index, indexOf = own.m["dex.Where"].index(whereEnv(parts, own, env.game)), wild end
+    local of = own.option("wild") .. (own.byHour() and " by the hour" or "")
+    if indexOf ~= of then index, indexOf = own.m["dex.Where"].index(whereEnv(parts, own, env.game)), of end
     return own.m["dex.Where"].rows(index, species, env.family, parts.Pokemon.name)
   end
   -- Where most of them live, for a photo: land, cave, floor or water.

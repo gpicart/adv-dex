@@ -66,6 +66,31 @@ function HourTables.new(m, env)
     return next(out) and out or nil
   end
 
+  -- Marks the species of one way ({ species, share } rows of Ways.of) that the
+  -- hour changes: `side`, and its shares by `day` and at `night`.  `share`
+  -- stays the whole day's.
+  function tables.mark(mapId, key, list)
+    if LEFT_OUT[key] or not (env.hour() and env.outdoors(mapId)) then return end
+    local sides, rows, plans = env.sides(), {}, {}
+    for i, row in ipairs(list) do rows[i] = { slot = row, weight = row.share } end
+    for _, hour in ipairs({ "day", "night" }) do plans[hour] = m.Hours.plan(rows, sides, hour) end
+    if not next(plans) then return end
+    for _, row in ipairs(list) do
+      row.side = sides[row.species]
+      for hour, plan in pairs(plans) do row[hour] = m.Hours.weight(plan, row.side, hour, row.share) end
+    end
+  end
+
+  -- For Ways.of, over the map's ways; with `now`, `share` is this hour's.
+  function tables.marker(mapId, now)
+    local hour = now and env.hour()
+    return function(key, list)
+      tables.mark(mapId, key, list)
+      for _, row in ipairs(hour and list or {}) do row.share = row[hour] or row.share end
+    end
+  end
+
+  tables.hour = env.hour
   return tables
 end
 

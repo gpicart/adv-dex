@@ -291,9 +291,10 @@ local function dexNavEnv(app, parts)
   function env.ways()
     local header, def = wildTable(parts, parts.Map.current), parts.Map.currentDef()
     local guests = app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil
-    local land = m["nav.Ways"].landOf(def and tonumber(def.mapType))
-    return m["nav.Ways"].of(header, guests, m.Guests.AREAS, m.Wild.GUEST_ODDS, land)
+    local land, mark = m["nav.Ways"].landOf(def and tonumber(def.mapType)), app.hours.marker(parts.Map.current, true)
+    return m["nav.Ways"].of(header, guests, m.Guests.AREAS, m.Wild.GUEST_ODDS, land, mark)
   end
+  env.hour = app.hours.hour
   function env.title() return placeName(parts, parts.Map.current, parts.Map.currentDef()) end
   function env.state(species)
     local dex = parts.Runtime.getSession().dex
@@ -440,6 +441,8 @@ local function pokedexOwn(app, parts)
     mapId = function(name) return select(2, app.legends())(name) end,
     maps = function() return parts.Runtime._game.data.maps end,
     guests = function(header) return app.option("wild") ~= "game" and app.atlas and app.atlas.of(header) or nil end,
+    mark = app.hours.marker,
+    byHour = function() return app.hours.hour() ~= nil end,
     wildTable = function(id) return wildTable(parts, id) end,
     placeName = function(id, def) return placeName(parts, id, def) end,
     news = function() return app.models and app.m["dex.Models"].news(app.models) end,

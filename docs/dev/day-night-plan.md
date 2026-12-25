@@ -88,7 +88,7 @@ A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with 
 - Grass, water and rods on outdoor maps. Not in caves or buildings, nor for roamers, outbreaks, Feebas's tiles, legendaries, Rock Smash or tutorials.
 - NATIONAL's guests get more night species where a map has none, so that the night is noticed from the first routes on.
 - **Which clock:** adv_day's when it is installed. Without it, the game's own in Hoenn; in FireRed and LeafGreen, where there is none, the row has no effect and says so.
-- DexNav: a sun or a moon beside those species, with the shares of that hour. The Pokedex's WHERE tab: the mark and both shares.
+- DexNav: a sun or a moon beside those species, with the shares of that hour. The Pokedex's WHERE tab: both marks and both shares; the notebook and the dark case, the mark and the better share.
 - adv_challenge's WILD SCALING acts after this, as it does with the guests.
 
 ## Pull requests
@@ -97,8 +97,8 @@ A new row on ADVANCE DEX: **TIME OF DAY**, OFF / ON, default ON. It counts with 
 | --- | --- | --- |
 | 1 | adv-day | Harness, mod skeleton, the clock, the options page, exports, this plan |
 | 2 | adv-day | The colours, with a picture of each part and each weather; the hour on START (picture first) |
-| 3 | adv-dex | TIME OF DAY: the list of species (table to gpicart first), the tables, NATIONAL's new night guests |
-| 4 | adv-dex | Sun and moon in the DexNav and the Pokedex (picture first) |
+| 3 | adv-dex | TIME OF DAY: the list of species (table to gpicart first), the tables, NATIONAL's new night guests. Done |
+| 4 | adv-dex | Sun and moon in the DexNav and the Pokedex (picture first). Done |
 | 5 | adv-day | Lights: the mechanism and Hoenn (pictures first) |
 | 6 | adv-day | Lights: Kanto and the Sevii Islands (pictures first) |
 | 7 | adv-day | The bed, Espeon and Umbreon |

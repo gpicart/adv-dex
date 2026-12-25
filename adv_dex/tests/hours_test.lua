@@ -69,6 +69,33 @@ for i = 1, 12 do guests.land[i] = slot("HOOTHOOT") end
 local current = tables.fields("route", route, guests, guests)
 check(current.land[1].species == "HOOTHOOT", "a guests' roll keeps the guests of the hour")
 
+-- The marks for the DexNav and the Pokedex.
+local function ways()
+  return { { species = "PIDGEY", share = 80 }, { species = "RATTATA", share = 15 },
+    { species = "ZIGZAGOON", share = 5 } }
+end
+local list = ways()
+tables.mark("route", "land", list)
+check(list[1].side == "day" and list[2].side == "night" and list[3].side == nil, "a side each, none for any hour")
+check(near(list[1].night, 50) and near(list[2].night, 45) and near(list[3].night, 5), "the shares at night")
+check(near(list[1].day, 87.5) and near(list[2].day, 7.5) and near(list[3].day, 5), "and by day")
+check(list[1].share == 80, "the share stays the whole day's")
+list = ways()
+tables.marker("route", true)("land", list)
+check(near(list[2].share, 45), "for the DexNav, this hour's")
+local function unmarked(id, key)
+  list = ways()
+  tables.marker(id, true)(key, list)
+  return list[1].side == nil and list[1].night == nil and list[1].share == 80
+end
+check(unmarked("house", "land") and unmarked("route", "rocks"), "no marks indoors nor at the rocks")
+now = nil
+check(unmarked("route", "land"), "nor with it OFF or no clock")
+now = "night"
+list = { { species = "PIDGEY", share = 100 } }
+tables.mark("route", "land", list)
+check(list[1].side == nil, "nor where the hour changes nothing")
+
 -- Through the roll, over a whole table: shares, and the table back.
 local function lcg() random = (random * 1103515245 + 12345) % 2147483648; return math.floor(random / 65536) end
 env.random = function(n) return lcg() % n end
