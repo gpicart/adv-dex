@@ -35,7 +35,13 @@ local function numberRow(menu, touch, opts)
   end }
 end
 
-local function rows(menu, parts, touch)
+-- Advance Day has Eevee go by its own hour, but on REAL.
+local function evolution(hour, day)
+  if not day or day.length() == "real" then return Clock.evolution(hour) end
+  return (day.isNight() and "Umbreon" or "Espeon") .. ", by Advance Day"
+end
+
+local function rows(menu, parts, touch, day)
   local now = parts.Rtc.calcLocalTime(parts.Runtime.getSession())
   return {
     numberRow(menu, touch, { label = "Hour", value = now.hours, max = 23, big = 6,
@@ -43,17 +49,18 @@ local function rows(menu, parts, touch)
     numberRow(menu, touch, { label = "Minute", value = now.minutes, max = 59, big = 10,
       set = function(minute) Clock.set(parts, now.hours, minute) end }),
     { label = "Shoal Cave, on entering", value = Clock.highTide(now.hours) and "High tide" or "Low tide" },
-    { label = "Eevee, by friendship", value = Clock.evolution(now.hours) },
+    { label = "Eevee, by friendship", value = evolution(now.hours, day) },
   }
 end
 
-function Clock.install(menu, parts, touch)
+-- `advDay()` answers adv_day's exports, nil without it.
+function Clock.install(menu, parts, touch, advDay)
   local function session() return parts.Runtime.getSession() end
   menu:add({ order = Clock.ORDER, label = "Clock",
     shown = function() return parts.Rtc.enabled(session()) end,
     value = function() return Clock.text(parts.Rtc.calcLocalTime(session())) end,
     action = function()
-      menu:push(List.new({ title = "Clock", rows = function() return rows(menu, parts, touch) end }))
+      menu:push(List.new({ title = "Clock", rows = function() return rows(menu, parts, touch, advDay()) end }))
     end })
 end
 
