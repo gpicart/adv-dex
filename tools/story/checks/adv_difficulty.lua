@@ -2,8 +2,9 @@
 local Difficulty = {}
 
 -- Battles that keep the game's count on ULTRA too, on purpose: Wally's lone
--- Ralts, and Maxie with Tabitha against you and Steven.
-local AS_THE_GAME = { "TRAINER_WALLY_MAUVILLE", "TRAINER_MAXIE_MOSSDEEP", "TRAINER_TABITHA_MOSSDEEP" }
+-- Ralts (WALLY_2 in Ruby and Sapphire), and Maxie with Tabitha against you and Steven.
+local AS_THE_GAME = { "TRAINER_WALLY_MAUVILLE", "TRAINER_WALLY_2", "TRAINER_MAXIE_MOSSDEEP",
+  "TRAINER_TABITHA_MOSSDEEP" }
 
 local function asTheGame(t, trainer)
   for _, name in ipairs(AS_THE_GAME) do

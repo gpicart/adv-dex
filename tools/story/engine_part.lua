@@ -38,14 +38,45 @@ local function upvalue(fn, wanted)
   end
 end
 
+-- What Emerald calls the script of a boulder and of a rock, and the others.
+local SCRIPTS = { EventScript_StrengthBoulder = "S_PushableBoulder", EventScript_RockSmash = "S_BreakableRock" }
+
+-- A test written for Emerald, as Lua source for another game: its map names
+-- and its flags are asked of that game instead.
+function EnginePart.translate(source, prefix, version)
+  source = source:gsub('"EM_(%u)', function(first) return '"' .. prefix .. "_" .. first end)
+  source = source:gsub('"(EventScript_%w+)"', function(name) return '"' .. (SCRIPTS[name] or name) .. '"' end)
+  source = source:gsub('"' .. prefix .. "_STORY_", '"EM_STORY_')
+  return (source:gsub('"emerald"', '"' .. version .. '"'))
+end
+
+-- Reads a test as it is, or translated for `game` ({ prefix, version }).
+function EnginePart.load(path, game)
+  if not game then return assert(loadfile(path)) end
+  local file = assert(io.open(path))
+  local source = file:read("*a")
+  file:close()
+  return assert(loadstring(EnginePart.translate(source, game.prefix, game.version), "@" .. path))
+end
+
 -- The test's stops, in order: { id = , run = function(game) }.
-function EnginePart.stops(path, menuRows)
-  local chunk = assert(loadfile(path))
+function EnginePart.stops(path, menuRows, game)
+  local chunk = EnginePart.load(path, game)
   setfenv(chunk, EnginePart.globals(menuRows))
   local stops = upvalue(chunk(), "BEATS")
   assert(type(stops) == "table" and stops[1], path .. ": no list of stops (BEATS); did the engine change its tests?")
   assert(stops[1].id == "start", path .. ": its first stop is " .. tostring(stops[1].id) .. ", not \"start\"")
   return stops
+end
+
+local function partyRows() return require("src.ui.game3.party_menu").ACTIONS end
+
+-- A helper of the test's own, by its name: `stop` is one that uses it.
+function EnginePart.tool(path, stop, name, game)
+  for _, one in ipairs(EnginePart.stops(path, partyRows, game)) do
+    if one.id == stop then return assert(upvalue(one.run, name), path .. ": no " .. name .. " in " .. stop) end
+  end
+  error(path .. ": no stop " .. stop)
 end
 
 return EnginePart

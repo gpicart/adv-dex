@@ -57,16 +57,6 @@ local function eliteFour(game)
   return true
 end
 
--- Presses A while the screen `isOpen` says is up; true once it has closed.
-local function sitThrough(game, isOpen)
-  for _ = 1, 40000 do
-    if not isOpen() then return true end
-    U.tap(game, "a")
-    U.wait(5)
-  end
-  return false
-end
-
 -- The champion waits up the stairs; the scene after him ends on the title.
 local function hallOfFame(game)
   local Hall, Credits = require("src.ui.game3.hall_of_fame"), require("src.ui.game3.credits")
@@ -74,10 +64,10 @@ local function hallOfFame(game)
   S.settle(game, { limit = 60000, until_ = Hall.isOpen })
   S.d.check(Hall.isOpen(), "the Hall of Fame opens")
   Steps.flag("FLAG_SYS_GAME_CLEAR")
-  S.d.check(sitThrough(game, Hall.isOpen), "the team is shown in the Hall of Fame")
+  S.d.check(Steps.sitThrough(game, Hall.isOpen), "the team is shown in the Hall of Fame")
   S.settle(game, { limit = 60000, until_ = Credits.isOpen })
   S.d.check(Credits.isOpen(), "outside the League the credits start")
-  S.d.check(sitThrough(game, Credits.isOpen), "the credits roll to their end")
+  S.d.check(Steps.sitThrough(game, Credits.isOpen), "the credits roll to their end")
   U.wait(600)
   return S.d.check(game.phase == "boot", "the credits end on the title")
 end

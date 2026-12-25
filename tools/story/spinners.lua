@@ -33,6 +33,13 @@ function Spinners.slide(x, y, turn, stops, free)
   return x, y
 end
 
+-- The gym in Mossdeep has arrows of another kind, called slides.
+function Spinners.installSlides(S)
+  local _, slideEnd = upvalue(S.path, "slideEnd")
+  local _, ways = upvalue(slideEnd, "SLIDE_DIR")
+  ways.SlideNorth, ways.SlideSouth, ways.SlideWest, ways.SlideEast = "up", "down", "left", "right"
+end
+
 function Spinners.install(S)
   local Collision = require("src.core.game3.collision")
   local index, original = upvalue(S.path, "slideEnd")

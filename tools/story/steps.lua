@@ -189,6 +189,49 @@ function Steps.push(game, id, x, y, mat)
   for _, push in ipairs(path) do Steps.must(pushOnce(game, id, push, way), "push boulder " .. id) end
 end
 
+local function boulders(script)
+  local Objects, labels = require("src.core.game3.objects"), require("src.core.game3.scripting.space").bundle.labels
+  local out = {}
+  for _, id in ipairs(Objects.listActive()) do
+    local object = Objects.find(id)
+    if standing(id) and object.scriptKey == labels[script] then out[#out + 1] = object end
+  end
+  return out
+end
+
+local function floorUnder(game, objects, doors)
+  local at, floors = {}, {}
+  for i, object in ipairs(objects) do
+    at[object.cellX .. "," .. object.cellY] = i
+    floors[i] = floorWithout(game, object, doors)
+  end
+  -- Asked thousands of times, and the floor does not change.
+  local known = {}
+  return function(x, y, tx, ty, dir)
+    local cell, key = tx .. "," .. ty, tx .. "," .. ty .. dir
+    if known[key] == nil then known[key] = floors[at[cell] or 1](x, y, tx, ty, dir) and true or false end
+    return known[key]
+  end
+end
+
+-- Pushes the room's boulders (those of that script) until x, y can be
+-- walked to.
+function Steps.open(game, script, x, y)
+  local Objects, player = require("src.core.game3.objects"), require("src.core.game3.player")
+  local objects, way, cells = boulders(script), walking(game), {}
+  for i, object in ipairs(objects) do cells[i] = { object.cellX, object.cellY } end
+  local path = Boulders.open(cells, { player.cellX, player.cellY }, { x, y }, floorUnder(game, objects, way.avoid))
+  Steps.must(path, ("see a way through the boulders to %d,%d"):format(x, y))
+  for i, push in ipairs(path) do
+    S.goTo(game, { push.x, push.y }, way)
+    local dx = push.dir == "left" and -1 or push.dir == "right" and 1 or 0
+    local dy = push.dir == "up" and -1 or push.dir == "down" and 1 or 0
+    local boulder = Steps.must(Objects.at(push.x + dx, push.y + dy), "find the boulder to push")
+    if i == 1 then Steps.talk(game, boulder.localId) end
+    Steps.must(pushOnce(game, boulder.localId, push, way), "push boulder " .. boulder.localId)
+  end
+end
+
 -- A lift: its panel at x, y, the floor by its label, and out to `map`.
 function Steps.lift(game, x, y, floor, map)
   Steps.press(game, x, y, { floor })
@@ -213,6 +256,16 @@ function Steps.press(game, x, y, answers)
   Steps.must(below or S.talkAt(game, x, y, walking(game)), ("stand by %d,%d"):format(x, y))
   U.wait(10)
   Steps.settle(game, answers)
+end
+
+-- Presses A while the screen `isOpen` says is up; true once it has closed.
+function Steps.sitThrough(game, isOpen)
+  for _ = 1, 40000 do
+    if not isOpen() then return true end
+    U.tap(game, "a")
+    U.wait(5)
+  end
+  return false
 end
 
 function Steps.flag(name) S.d.check(S.flag(name), "flag " .. name) end

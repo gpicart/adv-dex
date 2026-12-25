@@ -2,7 +2,7 @@
 
 A bot that plays a Gen 3 game's story by itself, on foot, from NEW GAME to the Hall of Fame, with the Advance mods installed. It is for finding what a check made at a hand-set state misses: a crash halfway, a scene that does not start, badges counted wrong, a clerk who never shows up.
 
-Status: approved by gpicart (2026-12-25). PRs 1 to 3 coded.
+Status: approved by gpicart (2026-12-25). PRs 1 to 4 coded.
 
 It does not say whether the game is fun or well balanced.
 
@@ -55,5 +55,7 @@ Marts and tutors are away from the story's path: once a badge the bot is taken t
 5. The fair team, and its table of levels a badge.
 
 Kanto's route is one file a badge in `tools/story/kanto/`, over the engine's Hoenn helper with FireRed's names. Its puzzles: the bins and the gates by their switches, the arrow floors of the Rocket Hideout (`spinners.lua`), and Strength's boulders, whose pushes are searched for, not written down (`boulders.lua`). Celadon has no town mart, so the fourth badge has no mart check. The Sevii Islands are left out: the story does not need them.
+
+Ruby and Sapphire's route is one file a badge in `tools/story/hoenn/`. Their flags and people are not Emerald's, so its tests do not play there: the stops are ours, on the engine's helper with the names changed as it is read (`engine_part.lua`), and only a few of the tests' tools are borrowed (the turning gates in Fortree, FLY, DIVE, the ice in Sootopolis). The two games share everything but the team's hideout in Lilycove.
 
 After each engine update, a run without mods first says whether a failure is the engine's or ours.
