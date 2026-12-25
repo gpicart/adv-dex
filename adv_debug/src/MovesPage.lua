@@ -125,14 +125,20 @@ function MovesPage.tutors(Tutors, maps)
   return list
 end
 
-local function giveBadges(env, count)
+-- `count` badges, of the region the map `id` is in.
+local function giveBadges(env, count, id)
+  local region = env.world.regions.added(id)
+  if region then
+    for i = 1, count do region.setBadge(i, true) end
+    return
+  end
   local store = env.parts.Space.getStore()
   for i = 1, count do env.parts.Flags.setBadge(store, i, true) end
 end
 
 local function goToTutor(env, spot)
   env.touch()
-  giveBadges(env, spot.badges)
+  giveBadges(env, spot.badges, spot.map)
   env.menu:leave()
   env.world.warp(spot.map, spot.x, spot.y, spot.facing)
 end
@@ -148,6 +154,49 @@ local function openTutors(env, exports)
       end
       return rows
     end }))
+end
+
+-- ------------------------------------------------------- Mr. EV's family
+
+-- Just inside a Pokemon Center's door, where the family sees you come in.
+MovesPage.DOOR = { 7, 8 }
+
+-- As if nobody had met them, and with the badges they ask for of the place's
+-- region: their scene plays again.  A warp to the map the player is on is no
+-- arrival, and nobody would come: there it is for the next time in.
+local function goToFamily(env, training, map, list)
+  local function prepare()
+    giveBadges(env, training.Family.BADGES, map)
+    training.forget()
+    return true
+  end
+  if env.parts.Map.current == map then
+    return env.menu:edit(list, prepare, "Go out and come in again")
+  end
+  env.touch()
+  prepare()
+  env.menu:leave()
+  env.world.warp(map, MovesPage.DOOR[1], MovesPage.DOOR[2], "up")
+end
+
+-- A row for each region: the family has one place in each.
+local function familyRows(env, training)
+  local rows, maps = {}, env.world.maps()
+  for _, region in ipairs(env.world.regions.list()) do
+    for id, map in pairs(maps) do
+      if training.Family.wallAt(id) and region.owns(id) then
+        rows[#rows + 1] = { label = Names.title(env.world.nameOf(id, map.regionMapSectionId)),
+          value = ("%d badges"):format(training.Family.BADGES),
+          action = function(list) goToFamily(env, training, id, list) end }
+      end
+    end
+  end
+  return rows
+end
+
+local function openFamily(env, training)
+  env.menu:push(List.new({ title = "Meet Mr. EV's family", hint = "A: go, as if for the first time   B: back",
+    rows = function() return familyRows(env, training) end }))
 end
 
 -- ----------------------------------------------------------- the battles
@@ -201,7 +250,7 @@ local function fightRow(env, label, value, foe, opts)
     action = function() env.fight:start(foe(leadLevel(env)), opts) end }
 end
 
--- What Advance Movesets and Advance Items bring, those that are there.
+-- What Advance Movesets, Advance Items and Advance Learning bring, those that are there.
 local function givenRows(env, exports)
   local rows = {}
   local function add(there, row) if there then rows[#rows + 1] = row() end end
@@ -212,6 +261,9 @@ local function givenRows(env, exports)
   add(exports.Items, function() return giveRow(env, "Every new item", keysOf(exports.Items.BY_NUMBER)) end)
   add(exports.Tutors, function()
     return { label = "Go to a tutor", action = function() openTutors(env, exports) end }
+  end)
+  add(exports.training, function()
+    return { label = "Meet Mr. EV's family", action = function() openFamily(env, exports.training) end }
   end)
   return rows
 end
