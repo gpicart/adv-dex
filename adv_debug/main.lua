@@ -5,8 +5,9 @@
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengePage", "Clock", "DexMods", "DexPage", "Fight", "Heal",
-  "Items", "Menu", "ModPage", "MovesPage", "Party", "Story", "Switches", "Warp", "World",
+  "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengeMods", "ChallengePage", "Clock", "DexMods",
+  "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage", "MovesPage", "Pack", "Party", "Story", "Switches", "Warp",
+  "World",
 }
 
 local ENGINE = {
@@ -87,10 +88,7 @@ end
 -- The pages of the mods that are installed.  `ctx`: menu, parts, catalog,
 -- world, fight, party and marks.
 local function installModPages(mod, m, ctx)
-  local function challenge()
-    local other = mod.find("adv_challenge")
-    return other and other.exports
-  end
+  local function challenge() return m.ChallengeMods.exports(mod.find) end
   local log = m.AiLog.new(ctx.parts, challenge)
   log:install()
   local show = m.AnimShow.new(ctx.parts)

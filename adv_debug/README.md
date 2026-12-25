@@ -19,7 +19,7 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
   - *Go to a tutor*: in front of any of the five, with the badges it asks for.
   - *See animations*: a battle that plays a move from both sides and ends by itself, or every new move in a row; B ends it before. The game's own moves are on the second tab.
   - *Foe of high Defense*, *Foe of high Sp. Def* and *Double battle* (one of each): a Magikarp of the lead's level that only splashes. Its hard side takes several times less than the soft one, so a move's damage tells its category.
-- **Advance Challenge** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**:
+- **Advance Challenge** (when any part of the pack is installed), in two tabs, with what the installed ones have. **Options**: the mods' own, changed in place. **Tests**:
   - *Fight a boss*: pick a difficulty, a trainer Pokedex and a number of badges at the top (gold is chosen, the rest is the save's own), then the boss. START shows the team they make. The save gets its own back after the battle.
   - *The same boss again*: the last one from here, under the same choices.
   - *What the AI thought*: every choice of the last trainer battle, with the score of each move, the Pokemon of both sides and the rules of Advance Challenge that spoke. The highest score is chosen, by lot when several tie. A double battle does not tell its scores.
