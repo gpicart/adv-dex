@@ -86,4 +86,13 @@ function Ways.count(ways, caught)
   return own, all
 end
 
+-- A share and a row's levels, in words.
+function Ways.percent(share)
+  return share < 1 and "<1%" or ("%d%%"):format(math.floor(share + 0.5))
+end
+
+function Ways.levels(row)
+  return row.min == row.max and "LV " .. row.min or ("LV %d-%d"):format(row.min, row.max)
+end
+
 return Ways

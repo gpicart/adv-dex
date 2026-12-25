@@ -1,6 +1,6 @@
 -- Driver: where the DexNav opens from (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dex/tests/drivers/dexnav_places.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_dexnav/tests/drivers/places.lua
 --
 -- SELECT with the pad: put on the button, opened from the map, an item in
 -- its place and back.  In Hoenn the PokeNav: the START row moves there, the
@@ -74,7 +74,7 @@ return function(game)
     U.wait(30)
     return Stack.top() == nil
   end
-  local function assigned() return game.mods.modSave.adv_dex.select == true end
+  local function assigned() return game.mods.modSave.adv_dexnav.select == true end
 
   local function onSelect()
     press("select")
@@ -170,7 +170,7 @@ return function(game)
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     untilTrue(function() session = Runtime.getSession(); return session ~= nil end)
     untilTrue(function() return game.phase == "field" end)
-    exports = game.mods.exports.adv_dex
+    exports = game.mods.exports.adv_dexnav
     Warp.request(Runtime._mod, game, ROUTE, 8, 8, "down", {})
     untilTrue(function() return Map.current == ROUTE and not Warp.isBusy() end)
     U.wait(200)

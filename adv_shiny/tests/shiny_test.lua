@@ -2,6 +2,7 @@
 -- repository's root with luajit adv_shiny/tests/shiny_test.lua.
 package.path = "./?.lua;" .. package.path
 local Shiny = require("adv_shiny.src.Shiny")
+local ShinyRoll = require("shared.ShinyRoll")
 local t = require("shared.tests.kit").new()
 local check = t.check
 
@@ -37,11 +38,11 @@ local engine = {
   Breeding = { setInitialEggData = function() return { personality = 99 } end },
 }
 local force = {}
-Shiny.install(engine, function() return odds end, force)
+Shiny.install(engine, ShinyRoll.maker(engine, function() return odds end), force)
 local key = bit.bxor(ID, SECRET)
-local function shiny(p) return p ~= nil and Shiny.isShiny(p, key) end
+local function shiny(p) return p ~= nil and ShinyRoll.isShiny(p, key) end
 
-check(Shiny.isShiny(5 * WORD + 5, 7) and not Shiny.isShiny(5 * WORD + 5, 8), "the game's rule: under 8")
+check(ShinyRoll.isShiny(5 * WORD + 5, 7) and not ShinyRoll.isShiny(5 * WORD + 5, 8), "the game's rule: under 8")
 
 -- Every wild battle: shiny, and otherwise the Pokemon the game drew.
 local bad, notShiny = 0, 0
@@ -56,6 +57,15 @@ for i = 1, 400 do
 end
 check(notShiny == 0, "ALWAYS: every wild one is shiny")
 check(bad == 0, "nature, gender, ability and Unown letter stay")
+-- A trainer who has no shiny of that letter and nature.
+do
+  local id = session.trainerId
+  session.trainerId = bit.bxor(65532, SECRET)
+  engine.Bridge.startWild(nil, nil, { species = UNOWN, personality = 2803111379 })
+  local q = started.personality
+  check(ShinyRoll.isShiny(q, 65532) and letter(q) == letter(2803111379), "the letter stays, with another nature")
+  session.trainerId = id
+end
 
 local function battle(encounter, opts)
   engine.Bridge.startWild(nil, nil, encounter, opts)
@@ -91,15 +101,15 @@ check(battle({ species = 13, personality = 3 }) == 3, "and only that one")
 
 odds = "64"
 local hits, rolls = 0, 64000
-for _ = 1, rolls do if Shiny.hits(odds, random) then hits = hits + 1 end end
+for _ = 1, rolls do if ShinyRoll.hits(odds, random) then hits = hits + 1 end end
 check(math.abs(hits / rolls * 64 - 1) < 0.15, ("1/64 comes out as 1 in %.1f"):format(rolls / hits))
 
 -- The rolls that Advance DexNav's chain adds.
 local function first() return 0 end
 local function never() return 9999 end
-check(not Shiny.hitsWith("game", never, 7) and Shiny.hitsWith("game", first, 1)
-  and not Shiny.hitsWith("game", first, 0),
+check(not ShinyRoll.hitsWith("game", never, 7) and ShinyRoll.hitsWith("game", first, 1)
+  and not ShinyRoll.hitsWith("game", first, 0),
   "extra rolls at the game's odds")
-check(Shiny.hitsWith("512", function() return 512 end, 1), "and at SHINY ODDS'")
+check(ShinyRoll.hitsWith("512", function() return 512 end, 1), "and at SHINY ODDS'")
 
 t.finish()

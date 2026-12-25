@@ -23,7 +23,10 @@ return function(mod)
     Roamer = "core.game3.roamer",
     Runtime = "core.game3.runtime",
   })
-  if parts then Shiny.install(parts, function() return Settings.get(mod.save, "shinyOdds") end, force) end
+  if parts then
+    local function odds() return Settings.get(mod.save, "shinyOdds") end
+    Shiny.install(parts, require(src .. "shared.ShinyRoll").maker(parts, odds), force)
+  end
 
   mod.exports = mod.exports or {}
   Settings.export(mod.exports, mod.save)
