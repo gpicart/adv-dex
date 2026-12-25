@@ -5,14 +5,15 @@
 -- This file hands each part of the menu what it needs of the engine; the
 -- menu itself is src/Menu.lua.
 local MODULES = {
-  "AnimShow", "Backup", "Battle", "Catalog", "Clock", "DexPage", "Fight", "Heal", "Items", "Menu", "ModPage",
-  "MovesPage", "Party", "Story", "Switches", "Warp", "World",
+  "AiLog", "AnimShow", "Backup", "Battle", "Catalog", "ChallengePage", "Clock", "DexPage", "Fight", "Heal",
+  "Items", "Menu", "ModPage", "MovesPage", "Party", "Story", "Switches", "Warp", "World",
 }
 
 local ENGINE = {
   Audio = "core.game3.audio",
   Bag = "core.game3.bag",
   Battle = "core.game3.battle",
+  BattleAi = "core.game3.battle.ai",
   BattleAnim = "core.game3.battle.anim",
   BattleBridge = "core.game3.battle_bridge",
   BattleUi = "core.game3.battle.ui",
@@ -84,13 +85,21 @@ local function installBattle(mod, m, ctx)
 end
 
 -- The pages of the mods that are installed.  `ctx`: menu, parts, catalog,
--- world, fight and party.
+-- world, fight, party and marks.
 local function installModPages(mod, m, ctx)
+  local function challenge()
+    local other = mod.find("adv_challenge")
+    return other and other.exports
+  end
+  local log = m.AiLog.new(ctx.parts, challenge)
+  log:install()
   local show = m.AnimShow.new(ctx.parts)
   show:install()
   local pages = {
     m.MovesPage.new({ menu = ctx.menu, parts = ctx.parts, catalog = ctx.catalog, world = ctx.world,
       fight = ctx.fight, show = show, mons = ctx.party.mons, nameOf = ctx.party.name }),
+    m.ChallengePage.new({ menu = ctx.menu, parts = ctx.parts, catalog = ctx.catalog, world = ctx.world,
+      fight = ctx.fight, mons = ctx.party.mons, marks = ctx.marks, log = log, exports = challenge }),
     m.DexPage.new(ctx.menu, ctx.parts, ctx.world),
   }
   for _, page in ipairs(pages) do m.ModPage.install(ctx.menu, mod.find, ctx.world.touch, page) end
@@ -109,6 +118,7 @@ return function(mod)
   local fight = installBattle(mod, m, ctx)
   local switches = m.Switches.install(menu, parts)
   local story = m.Story.install(menu, parts, world.touch)
+  ctx.marks = story.marks
   m.Clock.install(menu, parts, world.touch)
   m.Heal.install(menu, parts, world.touch)
   installModPages(mod, m, ctx)
