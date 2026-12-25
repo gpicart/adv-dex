@@ -66,9 +66,12 @@ It plays any of the five games by itself, on foot, from NEW GAME to the Hall of 
     STORY_FROM=flannery STORY_TO=norman tools/story/run.sh            # a stretch, from the last run's saves
 
     STORY_OPTIONS=all tools/story/run.sh                              # every option on; or ultra
+    STORY_TEAM=fair tools/story/run.sh                                # a team a player would have, at its own levels
 
 After each stop it also runs the mods' own checks, one file a mod in `tools/story/checks/`: a new feature that the story goes past adds its check there. Once a badge it visits the town's mart and the tutors, and the game is saved, closed and continued from the title.
 
 When a stop fails, play it without mods too: if it still fails, it is the engine or the bot, not the mods. `tools/story/run.sh` lists what else can be set. Its team does not faint: it says that the story can be played, not that it is well balanced.
+
+`STORY_TEAM=fair` is for the balance. It is in `tools/story/fair/roster.lua`; its Pokemon have the levels their battles gave, share the experience, use what they learn by level and their HMs, and are healed between battles, with no items in one. When they lose, the bot goes back to its last save, puts the best against that foe in front and trains two levels more each time; after twelve goes the stop is played with the sturdy team. The report has a table with the levels at each badge, the battles lost and the levels trained. Compare two runs of it (without a mod and with it), not one with what a player does: the bot meets few wild Pokemon, picks moves by power alone and never switches.
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).

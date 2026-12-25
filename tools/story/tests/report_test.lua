@@ -26,4 +26,13 @@ os.remove(path)
 t.check(text:find("| woods | 3 | 0 | 20 | EM_PETALBURG_WOODS | 1 | 0 |", 1, true), "a row a stop")
 t.check(text:find("- `roxanne`: the badge is missing", 1, true), "what failed, on one line")
 t.check(text:find("- `woods`: giveMon SPECIES_TORCHIC 20", 1, true), "what the bot was given")
+
+report:open("gym")
+report.ignores = { "battle won (nil)" }
+report:read("FAIL Sailor Brenden battle won (nil)")
+t.equal(#report.row.failed, 0, "a check that is not about this team")
+report:read("PASS one")
+report:read("FAIL another")
+report:restart()
+t.equal(report.passes .. report.failures, "11", "a stop played again counts once")
 t.finish()

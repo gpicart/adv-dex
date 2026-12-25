@@ -8,7 +8,10 @@ local S = EnginePart.load("tests/drivers/em_story_util.lua", game)()
 S.TRANSLATE = game
 
 -- Their machines are called after what they teach.
-local MACHINES = { ITEM_HM02 = "ITEM_HM02_FLY", ITEM_HM03 = "ITEM_HM03_SURF", ITEM_HM08 = "ITEM_HM08_DIVE" }
+local MACHINES = {}
+for number, move in ipairs({ "CUT", "FLY", "SURF", "STRENGTH", "FLASH", "ROCK_SMASH", "WATERFALL", "DIVE" }) do
+  MACHINES["ITEM_HM0" .. number] = ("ITEM_HM0%d_%s"):format(number, move)
+end
 local item = S.item
 function S.item(name) return item(MACHINES[name] or name) end
 
