@@ -11,7 +11,7 @@ local LAMPS = { { 232, 64, 56 }, { 248, 208, 64 }, { 96, 208, 96 } }
 local PAPER, TEXT_SHADE, CHIP_SHADE = { 252, 246, 224 }, { 0, 0, 0, 0.45 }, { 0, 0, 0, 0.4 }
 local TAB_X, TAB_ON, TAB_OFF, TAB_GAP = 86, 56, 22, 2
 
--- By the engine's type number; adv_moves registers Fairy as 18.
+-- By the engine's type number; Advance Fairy registers Fairy as 18.
 Device.TYPES = {
   [0] = { "NORMAL", 168, 168, 120 }, { "FIGHT", 192, 48, 40 }, { "FLYING", 168, 144, 240 },
   { "POISON", 160, 64, 160 }, { "GROUND", 224, 192, 104 }, { "ROCK", 184, 160, 56 },

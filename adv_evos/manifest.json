@@ -11,7 +11,7 @@
   "games": ["gen3"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["adv_moves", "adv_challenge", "adv_scaling"],
+  "optional_dependencies": ["adv_moves", "adv_fairy", "adv_movesets", "adv_challenge", "adv_scaling"],
   "conflicts": ["adv_dex@<0.2.0"],
   "permissions": ["engine_internals"],
   "description": "Trade evolutions without a trade, by level or with the item used from the bag, and those items on sale, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Set per save on the ADVANCE DEX page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

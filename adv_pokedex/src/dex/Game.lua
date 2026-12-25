@@ -97,7 +97,7 @@ function Game.new(parts, own)
     end
     return dexes
   end
-  -- adv_moves brings the Fairy type.
+  -- Advance Fairy brings the Fairy type.
   function env.hasFairy()
     local clefairy = parts.Pokemon.types(35)
     return clefairy[1] == 18 or clefairy[2] == 18

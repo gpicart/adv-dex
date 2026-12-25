@@ -1,7 +1,7 @@
 -- Driver: the debug menu's Advance Moves page in the real game
--- (tools/driver.sh), with that mod beside it.
+-- (tools/driver.sh), with that pack's mods beside it.
 --
---   VERSION=... tools/driver.sh adv_debug/tests/drivers/moves.lua <adv_moves folder>
+--   VERSION=... tools/driver.sh adv_debug/tests/drivers/moves.lua <each mod's folder>
 --
 -- With the pad: an option now and one for the next start, a new move taught
 -- over another, the TMs and items, every tutor gone to and spoken to, two
@@ -198,7 +198,10 @@ return function(game)
 
   D.run(function()
     fight = D.boot().fight
-    moves = assert(game.mods.exports.adv_moves, "adv_moves is not loaded")
+    moves = require("mods.adv_debug.src.MovesMods").exports(function(id)
+      return game.mods.exports[id] and { exports = game.mods.exports[id] }
+    end)
+    assert(moves and moves.NewMoves and moves.Items and moves.enabled, "a mod of the Advance Moves pack is missing")
     Party.giveMon(D.session(), SNORLAX, 50)
     Party.giveMon(D.session(), GROWLITHE, 30)
     options()

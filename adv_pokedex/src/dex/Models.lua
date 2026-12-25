@@ -7,8 +7,8 @@ local Models = {}
 Models.OWNER = "adv_pokedex:models"
 
 -- The numbers are fixed and the same in the five games: a save holds an item
--- by its number, so a row never changes its own.  adv_moves has 700 to
--- 710 and its TMs from 751.
+-- by its number, so a row never changes its own.  Advance Moves' mods
+-- have 700 to 710, and TMs from 751.
 Models.ROWS = {
   { style = "notebook", item = "FIELD_NOTEBOOK", number = 900, name = "NOTEBOOK", badges = 4,
     description = "A notebook for\nthe POKéDEX. Use\nit to swap looks.",

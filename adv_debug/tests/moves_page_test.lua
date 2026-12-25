@@ -9,22 +9,28 @@ local ModPage = Kit.module("ModPage")
 
 -- ----------------------------------------------------------- the options
 local stored = {}
-local loader = { optionSchemas = { adv_moves = {
+local loader = { optionSchemas = { adv_split = {
   { key = "split", type = "toggle", label = "SPLIT", default = true },
+}, adv_movesets = {
   { key = "movedata", type = "choice", label = "MOVE DATA", default = "modern",
     choices = { { "MODERN", "modern" }, { "ORIGINAL", "original" } } },
 } } }
 local input = { key = nil, wasPressed = function(self, key) return self.key == key end }
 local Runtime = { _game = { mods = loader, input = input } }
+local OWNER = { split = "adv_split", movedata = "adv_movesets" }
 local ManagerState = {
   optionValue = function(self, id, row)
-    assert(self.game == Runtime._game and id == "adv_moves")
+    assert(self.game == Runtime._game and id == OWNER[row.key])
     if stored[row.key] == nil then return row.default end
     return stored[row.key]
   end,
-  setOption = function(_, _, key, value) stored[key] = value end,
+  setOption = function(_, id, key, value)
+    assert(id == OWNER[key])
+    stored[key] = value
+  end,
 }
-local options = ModOptions.new({ Runtime = Runtime, ManagerState = ManagerState }, "adv_moves", { movedata = true })
+local options = ModOptions.new({ Runtime = Runtime, ManagerState = ManagerState },
+  { "adv_split", "adv_items", "adv_movesets" }, { movedata = true })
 t.equal(options.options().split, true, "an option nobody changed has its default")
 options.setOption("split", false)
 t.equal(options.options().split, false, "off is not the same as never changed")
@@ -115,7 +121,11 @@ local env = {
     warp = function(...) warped = table.concat({ ... }, " ") end },
   fight = { start = function(_, foe, opts) fought = { foe = foe, opts = opts } return true end },
 }
-ModPage.install(menu, function() return { exports = exports } end, function() end, MovesPage.new(env))
+-- The parts apart, and the pack itself with nothing in it.
+local mods = { adv_moves = { exports = {} },
+  adv_movesets = { exports = { NewMoves = exports.NewMoves, machines = exports.machines, Tutors = exports.Tutors } },
+  adv_items = { exports = { Items = exports.Items } } }
+ModPage.install(menu, function(id) return mods[id] end, function() end, MovesPage.new(env))
 local function press(key) menu:handleInput(Kit.pad(key)) end
 local function choose(label)
   for i, row in ipairs(menu:top().rows) do
@@ -184,4 +194,24 @@ env.fight.start = function() error("no Pokemon that can fight", 0) end
 press("a")
 t.equal(show.steps, nil, "nor when it cannot start")
 t.check(menu:top().note:find("no Pokemon"), "and it says why")
+
+-- -------------------------------------------------- a part without others
+local MovesMods = Kit.module("MovesMods")
+local function labels(found)
+  local all = MovesMods.exports(function(id) return found[id] and { exports = found[id] } end)
+  local out = {}
+  for i, row in ipairs(all and page.tests(all) or {}) do out[i] = row.label end
+  return #out, table.concat(out, ",")
+end
+t.equal((labels({ adv_moves = {} })), 0, "the pack alone has nothing to test")
+local count, names = labels({ adv_items = { Items = exports.Items } })
+t.check(count == 5 and names:find("Every new item") and not names:find("TM"), "Advance Items alone: " .. names)
+t.equal((labels({ adv_split = { enabled = function() end } })), 4, "Advance Split alone: the battles")
+page.tests({})[1].action()
+t.equal(menu:top().rows[1].label, "Old", "without new moves, the game's animations")
+local split, one = function() end, function() end
+local all = MovesMods.exports(function(id)
+  return ({ adv_split = { exports = { enabled = split } }, adv_moves = { exports = { enabled = one } } })[id]
+end)
+t.equal(all.enabled, split, "a part answers before Advance Moves")
 t.finish()
