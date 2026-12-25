@@ -14,7 +14,7 @@ end
 
 -- Every map with wild Pokemon, its place and its ways, WILD's guests in.
 local function eachMap(own, fn)
-  local Ways, areas = own.m["nav.Ways"], own.m["shared.Areas"]
+  local Ways, areas = own.m["shared.Ways"], own.m["shared.Areas"]
   for id, def in pairs(own.maps()) do
     local header = own.wildTable(id)
     local wild = false
@@ -56,11 +56,10 @@ local function newFamily(parts, own, game)
 end
 
 -- `own`: m, option(key), evos() (Advance Evolutions' exports, or nil), wild (WildLink's), maps(),
--- wildTable(id), mapId(name), placeName(id, def), ui, national(), news(), and state(species),
--- sound(name), open and close as the DexNav has them.
+-- wildTable(id), mapId(name), placeName(id, def), national(), news(), and screens
+-- (src/shared/Screens.lua), which it completes.
 function Game.new(parts, own)
-  local env = { Pokemon = parts.Pokemon, ui = own.ui, state = own.state, sound = own.sound, open = own.open,
-    close = own.close }
+  local env = own.screens
   local index, indexOf
   function env.game()
     local profile = parts.Profile.active()

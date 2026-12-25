@@ -3,7 +3,7 @@
 -- ADVANCE DEX page, and what their tests offer.
 local DexMods = {}
 
-DexMods.IDS = { "adv_wild", "adv_dex", "adv_evos", "adv_shiny" }
+DexMods.IDS = { "adv_wild", "adv_dexnav", "adv_dex", "adv_evos", "adv_shiny" }
 
 -- Puts one mod's options and tests in `all`; `owner` says whose each key is.
 local function join(all, owner, exports)

@@ -1,8 +1,9 @@
--- The DexNav's call and chain (src/nav/Call.lua, Chain.lua): run
--- from the repository's root with luajit adv_dex/tests/chain_test.lua.
+-- The DexNav's call and chain (src/Call.lua, Chain.lua, ChainShiny.lua): run
+-- from the repository's root with luajit adv_dexnav/tests/chain_test.lua.
 package.path = "./?.lua;" .. package.path
-local Call = require("adv_dex.src.nav.Call")
-local Chain = require("adv_dex.src.nav.Chain")
+local Call = require("adv_dexnav.src.Call")
+local Chain = require("adv_dexnav.src.Chain")
+local ChainShiny = require("adv_dexnav.src.ChainShiny")
 local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check
@@ -96,5 +97,17 @@ installed.set(7, 0)
 check(bucket.data.chain == nil, "0 ends it")
 on = false
 check(fight({ species = 7, level = 5 }, "win").shinyRolls == nil and installed.count(7) == 0, "off: nothing counts")
+
+-- The shiny rolls without Advance Shiny.
+local lone, asked = true, nil
+local Plain = { startWild = function(_, _, encounter) return encounter end }
+ChainShiny.install(Plain, { session = function() return "save" end, roll = function(_, species, _, rolls)
+  asked = species .. "x" .. rolls
+  return 99
+end }, function() return lone end)
+check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == 99 and asked == "7x3", "it rolls them")
+check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 0 }).personality == nil, "none to roll")
+lone = false
+check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == nil, "Advance Shiny's to roll")
 
 t.finish()

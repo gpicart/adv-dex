@@ -1,8 +1,8 @@
--- The DexNav on SELECT (src/nav/Select.lua) and its row in the START menu:
--- run from the repository's root with luajit adv_dex/tests/select_test.lua.
+-- The DexNav on SELECT (src/Select.lua) and its row in the START menu:
+-- run from the repository's root with luajit adv_dexnav/tests/select_test.lua.
 package.path = "./?.lua;" .. package.path
-local DexNav = require("adv_dex.src.nav.DexNav")
-local Select = require("adv_dex.src.nav.Select")
+local DexNav = require("adv_dexnav.src.DexNav")
+local Select = require("adv_dexnav.src.Select")
 local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check = t.check

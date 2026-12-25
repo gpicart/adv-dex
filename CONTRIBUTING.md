@@ -17,7 +17,7 @@ Advance Dex is developed here, in the open: every change is a pull request to `m
 ## Layout
 
 - `adv_dex/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_dex/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `adv_wild/`, `adv_shiny/`, `adv_evos/`: the parts that are already mods of their own, laid out the same way ([the plan](docs/dev/split-plan.md)). adv_dex depends on them.
+- `adv_wild/`, `adv_dexnav/`, `adv_shiny/`, `adv_evos/`: the parts that are already mods of their own, laid out the same way ([the plan](docs/dev/split-plan.md)). adv_dex depends on them.
 - `shared/`: what the mods have in common. Each mod carries its own copy in `src/shared/`: change the file in `shared/`, run `tools/sync_shared.sh`, commit both. A test fails when a copy differs.
 - `adv_debug/`: the debug menu to test the adv_* mods by hand ([its README](adv_debug/README.md)). Development only: never in a Release; `tools/release.sh --dev` packs it alone.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves and gpicart/adv-challenge: a change to one goes to all.
