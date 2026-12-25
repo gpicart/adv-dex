@@ -3,7 +3,7 @@
 local Kit = dofile("adv_debug/tests/kit.lua")
 local t = Kit.new()
 local Setup, AiLog, ChallengePage = Kit.module("Setup"), Kit.module("AiLog"), Kit.module("ChallengePage")
-local Menu = Kit.module("Menu")
+local Menu, ChallengeMods = Kit.module("Menu"), Kit.module("ChallengeMods")
 
 -- ------------------------------------------------------------ the save
 local options = { difficulty = "normal", trainerDex = "regional", levelCap = "off" }
@@ -164,4 +164,46 @@ cap = nil
 menu:top():refresh()
 choose("Raise the party to it")
 t.check(menu:top().note:find("no cap"), "none after the League")
+
+-- ------------------------------------------------- the pack in its parts
+local function part(places, more)
+  local out, values = more or {}, {}
+  out.Settings = { ROWS = {} }
+  for key, place in pairs(places) do
+    local entry = row(key, "off", "on")
+    entry.place, values[key] = place, "off"
+    table.insert(out.Settings.ROWS, entry)
+  end
+  out.option = function(key) return values[key] end
+  out.setOption = function(key, value) values[key] = value end
+  return { exports = out }
+end
+local parts = {
+  adv_exp = part({ levelCap = 7 }, { LevelCap = { current = function() return 20 end } }),
+  adv_scaling = part({ levelScaling = 4, rematch = 10 }),
+  adv_difficulty = part({ difficulty = 2 }, { spentStats = function() return "spent" end }),
+  adv_challenge = { exports = {} },
+}
+local function labels(rows)
+  local out = {}
+  for i, found in ipairs(rows) do out[i] = found.label end
+  return table.concat(out, ",")
+end
+local function with(...)
+  local there = {}
+  for _, id in ipairs({ ... }) do there[id] = parts[id] end
+  return ChallengeMods.exports(function(id) return there[id] end)
+end
+local all = with("adv_challenge", "adv_exp", "adv_scaling", "adv_difficulty")
+t.equal(labels(all.Settings.ROWS), "DIFFICULTY,LEVELSCALING,LEVELCAP,REMATCH",
+  "every part's options, in the page's order")
+all.setOption("rematch", "on")
+t.equal(parts.adv_scaling.exports.option("rematch") .. all.options().rematch, "onon", "each goes to its own mod")
+t.equal(all.spentStats(), "spent", "and what else a part answers")
+t.equal(#page.tests(all), 5, "every test")
+t.equal(labels(page.tests(with("adv_exp"))), "Level cap now,Raise the party to it", "Advance Exp alone has the cap")
+t.equal(labels(page.tests(with("adv_difficulty"))), "Fight a boss,The same boss again,What the AI thought",
+  "Advance Difficulty alone, the bosses")
+t.equal(#page.tests(with("adv_scaling")), 0, "Advance Scaling alone, its options only")
+t.equal(with("adv_challenge"), nil, "the pack alone has no page")
 t.finish()
