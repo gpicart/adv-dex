@@ -26,6 +26,15 @@ local corner = Ground.place(box(0, 40, 8, 60), 0)
 check(corner.x - corner.w >= -1, "a shadow stays in the picture")
 check(Ground.place(nil, 0).down == 0, "not measured: as it was")
 
+-- The brush: shadows drawn, one for a Pokemon that stands, none in the ground.
+local shadows, pictures = 0, 0
+love = { graphics = { setColor = function() end, ellipse = function() shadows = shadows + 1 end } }
+local ui = { picture = function() pictures = pictures + 1 end }
+Ground.install(ui, function() return {} end)
+function ui.ground() return place end
+for _, species in ipairs({ 50, 51, 52 }) do ui.stand(species, 0, 0, { shade = { 0, 0, 0 } }) end
+check(shadows == 1 and pictures == 3, "Diglett and Dugtrio have no shadow")
+
 -- NewEntry: its number and the way to the middle.
 local dexes = { { species = { 7, nil, 9 } }, { species = { 1, 2, 3, 4 }, national = true } }
 check(NewEntry.number(dexes, 9, 50) == 3 and NewEntry.number(dexes, 4, 50) == 4, "the first Pokedex with it")

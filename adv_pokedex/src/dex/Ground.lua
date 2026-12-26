@@ -1,13 +1,15 @@
 -- Pokemon standing on their shadows.  The game's pictures leave from none to
 -- twenty empty rows under the feet, so each one is measured and put down on
 -- the floor.  The ones the game keeps in the air in battle hang over it as
--- high as there, with a smaller shadow.
+-- high as there, with a smaller shadow, and the ones in the ground have none.
 local Ground = {}
 
 -- A picture's side, and the row of it where the floor is.
 local SIZE, FLOOR = 64, 60
 -- Half the shadow of one never measured, and the least and most of any.
 local USUAL, LEAST, MOST = 26, 9, 28
+-- Diglett and Dugtrio come out of the earth.
+Ground.BURIED = { [50] = true, [51] = true }
 
 -- What is drawn of a picture: { left, right, top, bottom, middle }, the last
 -- its centre of weight, or nil when it is empty.  `drawn(x, y)` from 0.
@@ -68,7 +70,7 @@ function Ground.install(ui, lifts)
   end
   function ui.stand(species, x, y, look)
     local place, rgb = ui.ground(species), look.shade
-    if rgb then
+    if rgb and not Ground.BURIED[species] then
       love.graphics.setColor(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, look.alpha or 1)
       love.graphics.ellipse("fill", x + place.x, y + FLOOR, place.w, place.h)
     end
