@@ -82,7 +82,8 @@ local function newFamily(parts, own, game)
   return own.m["dex.Family"].new(env)
 end
 
--- `own`: m, option(key), evos() (Advance Evolutions' exports, or nil), wild (WildLink's), maps(),
+-- `own`: m, option(key), evos() (Advance Evolutions' exports, or nil), lineMoves() (Advance Movesets'
+-- function, or nil), wild (WildLink's), maps(),
 -- books(all) (Books.lua's `foreign`), wildTable(id), mapId(name), placeName(id, def), national(), news(), and screens
 -- (src/shared/Screens.lua), which it completes.
 function Game.new(parts, own)
@@ -107,6 +108,9 @@ function Game.new(parts, own)
     scenes[species] = scenes[species] or own.m["dex.Notebook"].sceneOf(env.where(species))
     return scenes[species]
   end
+  -- What its Pokemon learn by level: Advance Movesets adds the moves of its
+  -- pre-evolutions, which Pokemon.learnset does not have.
+  function env.learnset(species) return (own.lineMoves() or parts.Pokemon.learnset)(species) end
   function env.style() return own.option("dexStyle") end
   env.news = own.news
   function env.text(species)

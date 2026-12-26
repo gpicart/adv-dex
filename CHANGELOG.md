@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With Advance Movesets, the MOVES tab of the new Pokedex also lists the moves a Pokemon can learn from its pre-evolutions, at their levels.
 - With TRADE EVOS on, the vitamin clerk of a region added by another mod, as Johto's in GOLDENROD, no longer closes the game.
 - With Advance Wild, the people whom A Tale Across the Sea draws for Johto, as its gym leaders and its Elite Four, are seen on the map again. A blue square stood in their place.
 

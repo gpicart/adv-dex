@@ -214,6 +214,10 @@ return function(game)
     shot(tab:lower())
   end
   check(view().top == 0 and #view().page() > 8, "its moves take more than a page")
+  local movesets = game.mods.exports.adv_movesets
+  local learns = (movesets and movesets.lineMoves or Pokemon.learnset)(ids[1])
+  check(#view().page() == #learns, ("all it learns by level: %d, its own list %d"):format(
+    #view().page(), #Pokemon.learnset(ids[1])))
   press("a")
   check(view().top == 8, "A: the next page")
   shot("moves2")

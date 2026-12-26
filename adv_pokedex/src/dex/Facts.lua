@@ -77,10 +77,11 @@ function Facts.stats(env, species)
 end
 
 -- The MOVES tab: { level, name, type, power, accuracy } by level; nil for
--- one with no power, or that never misses.
+-- one with no power, or that never misses.  `env.learnset(species)`: its
+-- rows by level.
 function Facts.moves(env, species)
   local out = {}
-  for i, row in ipairs(env.Pokemon.learnset(species)) do
+  for i, row in ipairs(env.learnset(species)) do
     local id = row.move or row[2]
     local move = env.Pokemon.battleMove(id)
     out[i] = { level = row.level or row[1], name = env.Pokemon.moveName(id), type = move.type,

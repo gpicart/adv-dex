@@ -148,6 +148,12 @@ check(Facts.weight(520) == "114.6 lbs." and Facts.weight(1) == "0.2 lbs.", "weig
 check(Facts.gender(31) == "12.5% FEMALE" and Facts.gender(127) == "50% FEMALE" and Facts.gender(254) == "FEMALE"
   and Facts.gender(0) == "MALE" and Facts.gender(255) == "NO GENDER", "genders")
 check(Facts.eggGroups(1, 14) == "MONSTER/DRAGON" and Facts.eggGroups(5, 5) == "FIELD", "egg groups")
+local learned = Facts.moves({ learnset = function() return { { 22, 261 }, { level = 30, move = 53 } } end,
+  Pokemon = { moveName = function(id) return "M" .. id end, battleMove = function(id)
+    return id == 261 and { type = 10, power = 0, accuracy = 85 } or { type = 10, power = 90, accuracy = 0 }
+  end } }, 38)
+check(learned[1].level == 22 and learned[1].name == "M261" and not learned[1].power and learned[1].accuracy == 85
+  and learned[2].level == 30 and learned[2].power == 90 and not learned[2].accuracy, "the moves env.learnset gives")
 local lines = Facts.wrap("one two\nthree  four", 9, function(text) return #text end)
 check(table.concat(lines, "|") == "one two|three|four", "wrap: " .. table.concat(lines, "|"))
 t.finish()
