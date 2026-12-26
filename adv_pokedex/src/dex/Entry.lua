@@ -1,6 +1,7 @@
 -- The new Pokedex's entry: one Pokemon and its five tabs.  LEFT and RIGHT
 -- turn the tabs, UP and DOWN go through the list it was opened from, A is
--- the next page or its cry, and SELECT the game's own entry.
+-- the next page or its cry, and SELECT the game's own entry.  The one of a
+-- new catch (NewEntry.lua) is alone, and A leaves it once all is read.
 local Entry = {}
 
 Entry.TABS = { "INFO", "WHERE", "STATS", "EVO", "MOVES" }
@@ -33,7 +34,7 @@ function Entry.view(m, env, list, skin)
     shape = m["dex.Family"].shape,
     device = m["dex.Device"], icons = m["shared.Icons"], marks = m["dex.Marks"], tabs = Entry.TABS, tab = "INFO",
     best = m["dex.Where"].best, top = 0, theme = skin.theme(list.game or env.game().id), state = env.state,
-    percent = m["shared.Ways"].percent, levels = m["shared.Ways"].levels,
+    percent = m["shared.Ways"].percent, levels = m["shared.Ways"].levels, fresh = list.fresh,
   }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
   function view.show(species)
@@ -53,15 +54,17 @@ local function turn(view, step)
 end
 
 -- The next page of a long tab, the first after the last, or the text of a
--- model that leaves it for A; false when it is all there.
+-- model that leaves it for A; false when it is all there, or all read of a
+-- new catch's.
 local function nextPage(view)
   if view.skin.textOnA and view.tab == "INFO" then
+    if view.reading and view.fresh then return false end
     view.reading = not view.reading
     return true
   end
   local fit = view.skin.rows[view.tab]
   local count = fit and not view.locked() and #view.page() or 0
-  if count <= (fit or 0) then return false end
+  if count <= (fit or 0) or (view.fresh and view.top + fit >= count) then return false end
   view.top = view.top + fit
   if view.top >= count then view.top = 0 end
   return true
@@ -70,7 +73,8 @@ end
 -- The entry as a screen: { draw, handleInput }.
 --   list = { species = { ... }, at, number(species), back(at), original(at), game }:
 --   the Pokemon to go through, the first one shown, their numbers, and what B
---   and SELECT leave to, and the game whose colours it has; `skin`, its model's look (Skins.lua).
+--   and SELECT leave to, and the game whose colours it has; `fresh`, a new
+--   catch's, with no `original`; `skin`, its model's look (Skins.lua).
 function Entry.screen(m, env, list, skin)
   local view = Entry.view(m, env, list, skin)
   local screen = { view = view, at = list.at }
@@ -86,11 +90,13 @@ function Entry.screen(m, env, list, skin)
     env.cry(species)
   end
   local function leave(way)
+    if not list[way] then return end
     env.sound("SE_SELECT")
     list[way](screen.at)
   end
   local function confirm()
-    if nextPage(view) then env.sound("SE_SELECT") else env.cry(view.species) end
+    if nextPage(view) then return env.sound("SE_SELECT") end
+    if view.fresh then leave("back") else env.cry(view.species) end
   end
   local function sideways(step)
     turn(view, step)

@@ -125,6 +125,7 @@ function Game.new(parts, own)
   function env.recall()
     if last.home == own.shelf:list()[1].name then return last.species, last.dex end
   end
+  function env.input() return parts.Runtime._game.input end
   function env.cry(species) parts.Audio.playCry(species) end
   return env
 end

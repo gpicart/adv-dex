@@ -20,7 +20,7 @@ local MODULES = {
   "shared.Regions",
   "Options", "ItemArt",
   "dex.Books", "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
-  "dex.StatsPage", "dex.Entry", "dex.Roster", "dex.Cover", "dex.Swipe",
+  "dex.StatsPage", "dex.Ground", "dex.Entry", "dex.NewEntry", "dex.Roster", "dex.Cover", "dex.Swipe",
   "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Dark", "dex.DarkPages", "dex.DarkList",
   "dex.Skins", "dex.Models",
   "dex.Pokedex", "dex.Game", "dex.Native",
@@ -135,15 +135,18 @@ local function installPokedex(app)
     HoennDex = "ui.game3.rse.pokedex",
     Items = "core.game3.items_data",
     KantoDex = "ui.game3.pokedex",
+    PicCoords = "core.game3.battle.pic_coords",
     PokedexData = "core.game3.pokedex_data",
     Space = "core.game3.scripting.space",
   })
   if not (parts and app.models) then return end
   local env = app.m["dex.Game"].new(parts, pokedexOwn(app, parts))
+  app.m["dex.Ground"].install(env.ui, function() return parts.PicCoords.elev end)
   local function on() return app.option("dexStyle") ~= "game" end
   local function open(onClose) app.m["dex.Pokedex"].open(app.m, env, onClose) end
-  local ways = { rse = app.m["dex.Native"].installHoenn(parts, on, open),
-    frlg = app.m["dex.Native"].installKanto(parts, on, open) }
+  local function newEntry(species, caught) app.m["dex.NewEntry"].open(app.m, env, species, caught) end
+  local ways = { rse = app.m["dex.Native"].installHoenn(parts, on, open, newEntry),
+    frlg = app.m["dex.Native"].installKanto(parts, on, open, newEntry) }
   function env.original() ways[env.game().family].original() end
   function env.originalEntry(...) ways[env.game().family].entry(...) end
   app.pokedex = env

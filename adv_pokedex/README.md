@@ -12,7 +12,7 @@ It works alone, and it is one of the parts of [Advance Dex](https://github.com/g
 
 ## The Pokedex
 
-With DEX STYLE on DEVICE the Pokedex is a new one, in the colour of the game you play. GAME leaves the game's own, and so is the entry of a new catch in both.
+With DEX STYLE on DEVICE the Pokedex is a new one, in the colour of the game you play. GAME leaves the game's own.
 
 It opens closed, with its list on the cover: 32 miniatures at a time, the ones you have never seen as grey shapes and the caught ones with a ball. A swipes the cover away and shows the entry of the one under the cursor; B brings it back.
 
@@ -31,6 +31,10 @@ It opens closed, with its list on the cover: 32 miniatures at a time, the ones y
 - Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), B goes back to the cover and SELECT opens the game's own entry, with its AREA, CRY and SIZE.
 - What [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md)'s WILD put in the game is in orange. A place with several floors is one row, with its best floor's share.
 - INFO, STATS and MOVES wait until you catch it; WHERE and EVO help from the moment you see it.
+
+## A new catch
+
+The first time you catch a Pokemon its entry opens here too, marked NEW, before the game asks for a nickname. Left and right turn its tabs, A shows what is left to read and then goes on with the battle, and B goes on at once.
 
 ## Other models
 
