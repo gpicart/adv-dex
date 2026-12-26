@@ -2,32 +2,32 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-**All 386 Pokemon in one save, without a single trade.** For Ruby, Sapphire, Emerald, FireRed and LeafGreen.
+Lets you catch all 386 Pokemon in one save, without trading. For Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 
-[See it in pictures](https://github.com/gpicart/adv-dex/releases/latest/download/advance-dex-pictures.png)
+[Pictures](https://github.com/gpicart/adv-dex/releases/latest/download/advance-dex-pictures.png)
 
-## What you get
+## Features
 
-- **The Pokemon your version lacks, in the wild.** One encounter in four is a guest: from the other versions of your region to start with, or from every region with WILD on NATIONAL, the way to all 386. No species leaves a map.
-- **Every legendary.** A sailor hands you the event islands' tickets, and the rest wait for you on the map. Faint one or run, and it is still there: only a catch takes it away.
-- **Trade evolutions without a trade**, by level or with the item, and a clerk who sells those items.
-- **A DexNav.** See what lives where you stand, how often and at what levels. Call the one you want, and chain it for better IVs, an egg move and more shiny rolls.
-- **A new Pokedex** that says how to get each Pokemon in *your* save, with stats, family and moves. Two gym leaders give you two more looks for it: a field notebook and a dark case.
-- **Shiny odds you choose**, from the game's own to always. 1 in 512 to start with.
-- **Day and night Pokemon**: some come out more at night, others by day.
+- Pokemon from the other versions of your region appear in the wild, about one encounter in four. With WILD on NATIONAL they come from every region, and that is how you get to 386.
+- All the legendaries can be caught. Some are on the map, and for the event islands a sailor gives you the tickets. If you faint one or run, it stays there.
+- Trade evolutions work by level or by using the item. There is a clerk who sells those items.
+- A DexNav shows the wild Pokemon of the map you are on, with rates and levels. You can call one, and chaining it gives better IVs, an egg move and more shiny rolls.
+- A new Pokedex shows where to find each Pokemon in your save, its stats, evolutions and moves. Two gym leaders give you other designs for it.
+- You can change the shiny odds. The default is 1 in 512.
+- Some Pokemon appear more at night and others by day.
 
-Every part has its own option, on the ADVANCE DEX page of OPTIONS, kept per save.
+You can change all of this on the ADVANCE DEX page of OPTIONS. Each save has its own settings.
 
 ## The mods
 
-Advance Dex is a pack of five mods, and each one also works alone. Their pages have all the details:
+Advance Dex is a pack of five mods. You can also install them one by one. Each page has the details:
 
 | Mod | What it does |
 | --- | --- |
-| [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md) | The guests, the legendaries, and who comes out at night |
-| [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md) | The DexNav, its calls and its chains |
-| [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) | The new Pokedex and its three looks |
-| [Advance Evolutions](https://github.com/gpicart/adv-dex/blob/main/adv_evos/README.md) | Trade evolutions without a trade |
+| [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md) | Wild Pokemon from other versions, legendaries, and day and night Pokemon |
+| [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md) | The DexNav and chaining |
+| [Advance Pokedex](https://github.com/gpicart/adv-dex/blob/main/adv_pokedex/README.md) | The new Pokedex and its three designs |
+| [Advance Evolutions](https://github.com/gpicart/adv-dex/blob/main/adv_evos/README.md) | Trade evolutions without trading |
 | [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) | The shiny odds |
 
 ## Installing
@@ -39,14 +39,14 @@ You need gen1recomp 0.4.20 or later and your own ROM of the game.
 
 Want only one part? Download that mod's zip and leave the pack out. Switching one of the five off is fine too: the others go on.
 
-## Plays well with
+## Works with
 
-None of these is needed, and all of them work together:
+These are optional:
 
-- [Advance Moves](https://github.com/gpicart/adv-moves): modern moves, which the new Pokedex shows too.
-- [Advance Challenge](https://github.com/gpicart/adv-challenge): a harder game; its level scaling raises the guests too.
-- [Advance Day](https://github.com/gpicart/adv-day): day and night, and the only clock FireRed and LeafGreen have.
-- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in one game, each with its own guests, legendaries and Pokedex.
+- [Advance Moves](https://github.com/gpicart/adv-moves): newer moves. The Pokedex shows them too.
+- [Advance Challenge](https://github.com/gpicart/adv-challenge): difficulty options. Its level scaling also works on the added wild Pokemon.
+- [Advance Day](https://github.com/gpicart/adv-day): day and night. FireRed and LeafGreen need it for the day and night Pokemon.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in the same save.
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
