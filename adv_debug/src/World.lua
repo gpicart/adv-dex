@@ -1,5 +1,7 @@
 -- What the warp needs of the engine: its maps, their names and ground, and
 -- the warp itself.  `parts` are the engine's modules (main.lua).
+local Johto = require((...):gsub("World$", "Johto"))
+
 local World = {}
 
 -- { [y * width + x] = true } for every door, person and script cell.
@@ -45,8 +47,16 @@ function World.new(parts, regions)
   function world.tabKey() return world.family() == "rse" and "L/R" or "SELECT" end
   function world.maps() return game().data.maps end
   function world.nameOf(id, section)
+    if Johto.owns(id) then return Johto.nameOf(id, world.maps()) end
     if world.family() == "rse" then return parts.Mapsec.name(section) end
     return parts.Sections.getPlaceName(id, section)
+  end
+  -- The regions as the menu lists them, the player's first.
+  function world.places()
+    local out, johto = {}, Johto.row(parts, world.maps())
+    for i, region in ipairs(regions.list()) do out[i] = region end
+    if johto then table.insert(out, Johto.owns(parts.Map.current) and 1 or #out + 1, johto) end
+    return out
   end
   function world.here()
     local def = parts.Map.currentDef()

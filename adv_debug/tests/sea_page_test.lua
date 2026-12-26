@@ -42,6 +42,7 @@ local PLACES = { "VICTORY ROAD", "PALLET TOWN" }
 local world = {
   touch = function() touched = touched + 1 end, tabKey = function() return "L/R" end,
   here = function() return "PALLET TOWN" end,
+  places = function() return both end,
   regions = { list = function() return both end, joined = function() return #both > 1 end },
   maps = function() return {
     FR_VICTORY_ROAD_1F = { regionMapSectionId = 1, mapType = 4 },
@@ -101,6 +102,27 @@ menu:back()
 
 choose("Sail to Hoenn")
 t.equal(table.concat(log, ", "), "leave, lands in hoenn", "sails out of the menu, as the boat does")
+
+-- Johto has a row of its own: no League, and its places by its maps' ids.
+local Johto = Kit.module("Johto")
+local own = { JO_VIOLET_CITY = { mapType = 2 }, JO_VIOLET_GYM = { mapType = 8 }, JO_ROUTE_29 = { mapType = 3 },
+  JO_SPROUT_TOWER_1F = { mapType = 8 } }
+local store = {}
+local johtoParts = { Flags = { getFlag = function(_, _, id) return store[id] end,
+  setFlag = function(_, _, id, on) store[id] = on end }, Space = { getStore = function() return {} end } }
+t.equal(Johto.row(johtoParts, { FR_PALLET_TOWN = {} }), nil, "no Johto in a game without it")
+local johto = Johto.row(johtoParts, own)
+johto.setBadge(8, true)
+t.check(store[0x3107] and johto.hasBadge(8) and johto.badges() == 1, "its badges")
+t.equal(Johto.nameOf("JO_VIOLET_GYM", own), "VIOLET CITY", "a house is of its town")
+t.equal(Johto.nameOf("JO_SPROUT_TOWER_1F", own), "SPROUT TOWER", "a floor, of its tower")
+t.equal(Johto.nameOf("JO_ROUTE_29", own), "ROUTE 29", "a route keeps its number")
+both = { johto, kanto, hoenn }
+menu:open()
+choose(SeaPage.LABEL)
+t.equal(#menu:top().rows, 11, "three rows for Johto, which has no League")
+t.check(rowOf("Sail to Johto") and rowOf("Warp in Johto") and rowOf("Johto's badges"), "its own")
+
 both = { hoenn }
 menu:open()
 t.equal(#menu:top().rows, 1, "one region: no row")

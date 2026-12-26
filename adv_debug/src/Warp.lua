@@ -75,7 +75,7 @@ function Warp.install(menu, env)
   env.warpTabs = {}
   menu:add({ order = Warp.ORDER, label = "Warp to map",
     value = function() return Names.title(env.here()) end,
-    action = function() Warp.open(menu, env, env.regions.list()[1]) end })
+    action = function() Warp.open(menu, env, env.places()[1]) end })
 end
 
 return Warp
