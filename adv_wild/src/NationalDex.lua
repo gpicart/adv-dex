@@ -1,14 +1,16 @@
 -- With WILD on NATIONAL every species is around from the start, so the
 -- National Pokedex is too: its screens, the number on a Pokemon's summary,
--- and FireRed and LeafGreen's stop to evolutions past 151.
+-- and FireRed and LeafGreen's stop to evolutions past 151 and to writing down
+-- the ones met and caught past it.
 --
 -- The game's own flag is never set, because the story reads it.  Instead the
--- engine's two readers answer yes only while one of those screens is asking;
+-- engine's two readers answer yes only while one of those is asking;
 -- everybody else, scripts and other mods included, gets the real answer.
 local NationalDex = {}
 
--- The screens' functions that ask, by engine part.
-local SCREENS = {
+-- The functions that ask, by engine part.
+local ASKING = {
+  Dex = { "registerEncounter", "registerCapture" },
   HoennDex = { "show", "showCaughtMon" },
   KantoDex = { "show", "showRegistration", "handleInput", "draw" },
   Summary = { "dexNumber" },
@@ -24,7 +26,7 @@ local function wrapReader(module, name, asking, enabled)
   end
 end
 
-local function wrapScreen(module, name, asking)
+local function wrapAsking(module, name, asking)
   local run = module[name]
   module[name] = function(...)
     asking.depth = asking.depth + 1
@@ -35,13 +37,13 @@ local function wrapScreen(module, name, asking)
   end
 end
 
--- `engine`: Dex, PokedexData, Evolution and the screens of SCREENS.
+-- `engine`: Dex, PokedexData, Evolution and the ones of ASKING.
 function NationalDex.install(engine, enabled)
   local asking = { depth = 0 }
   wrapReader(engine.Dex, "nationalEnabled", asking, enabled)
   wrapReader(engine.PokedexData, "isNationalUnlocked", asking, enabled)
-  for part, names in pairs(SCREENS) do
-    for _, name in ipairs(names) do wrapScreen(engine[part], name, asking) end
+  for part, names in pairs(ASKING) do
+    for _, name in ipairs(names) do wrapAsking(engine[part], name, asking) end
   end
   local allows = engine.Evolution.nationalAllows
   function engine.Evolution.nationalAllows(...)

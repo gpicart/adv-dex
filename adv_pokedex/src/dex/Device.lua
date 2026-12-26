@@ -66,6 +66,13 @@ function Device.chip(ui, id, x, y, w)
   Device.middle(ui, (Device.TYPES[id] or Device.TYPES[9])[1], x + math.floor(w / 2), y - 1, ui.WHITE, false, CHIP_SHADE)
 end
 
+-- The mark of a new catch's entry.
+function Device.fresh(ui, x, y)
+  ui.box({ 136, 24, 32 }, x, y, 27, 12, 3)
+  ui.box({ 224, 56, 56 }, x, y, 27, 11, 3)
+  Device.middle(ui, "NEW", x + 14, y - 1, ui.WHITE, false, CHIP_SHADE)
+end
+
 -- The 8x8 mark of the caught ones.
 function Device.ball(ui, icons, x, y) ui.drawing(icons.BALL, x, y) end
 
@@ -96,9 +103,7 @@ local function screen(ui, view)
   G.circle("line", 42, 62, 30)
   G.circle("line", 42, 62, 29)
   ui.box(line, 8, 61, 68, 2)
-  setColor(mix(rgb, BLACK, 0.35))
-  G.ellipse("fill", 42, 89, 26, 5)
-  ui.picture(view.species, 10, 29)
+  ui.stand(view.species, 10, 29, { shade = mix(rgb, BLACK, 0.35), away = view.away })
 end
 
 local function arrows(ui)
@@ -126,7 +131,7 @@ local function hero(ui, view)
   ui.text(("No%03d"):format(view.number), 24, 113, ui.WHITE, true, TEXT_SHADE)
   if view.caught then Device.ball(ui, view.icons, 58, 117) end
   types(ui, view.types)
-  arrows(ui)
+  if view.fresh then Device.fresh(ui, 28, 144) else arrows(ui) end
 end
 
 local function tabs(ui, view)
@@ -148,7 +153,7 @@ function Device.draw(ui, view)
   ui.box(theme.dark, 84, 0, 156, 160)
   tabs(ui, view)
   ui.box(theme.page, 86, 19, 152, 126, 3)
-  ui.text("SELECT ORIGINAL", 90, 146, theme.light, true)
+  ui.text(view.fresh and "NEW ENTRY" or "SELECT ORIGINAL", 90, 146, theme.light, true)
   ui.text("{B_BUTTON} BACK", 201, 146, ui.WHITE, true)
 end
 

@@ -1,6 +1,6 @@
 -- The new Pokedex in the place of the game's, and the way to the game's own
 -- from inside it: the whole of it, or one entry that comes straight back.
--- The entry of a new catch stays the game's.
+-- The entry of a new catch is ours too (NewEntry.lua).
 local Native = {}
 
 local function indexOf(list, value)
@@ -17,13 +17,34 @@ local function takeOver(Pokedex, enabled, open)
   return show
 end
 
+-- The same for the entry of a new catch, the function `name`.
+-- `opened(species, opts)` opens ours and calls `opts.onDone` after it.
+local function takeOverCatch(Pokedex, name, enabled, opened)
+  local own = Pokedex[name]
+  Pokedex[name] = function(species, opts)
+    if not enabled() then return own(species, opts) end
+    return opened(species, opts or {})
+  end
+end
+
+-- The picture of the one caught, with its own colours, spots or letter.
+local function pictureOf(engine, species, opts)
+  local Pokemon, own = engine.Pokemon, opts.personality or 0
+  return Pokemon.frontPic(Pokemon.picSpecies(species, own), nil, opts.shiny, own, "dex").image
+end
+
 local ROWS_ON_SCREEN = 9
 
--- FireRed and LeafGreen.  engine = { KantoDex, PokedexData, Runtime }.
+-- FireRed and LeafGreen.  engine = { KantoDex, PokedexData, Runtime };
+-- `newEntry(species, caught)` opens NewEntry.lua's.
 -- Answers { original(), entry(species, national) }.
-function Native.installKanto(engine, enabled, open)
+function Native.installKanto(engine, enabled, open, newEntry)
   local Pokedex, alone = engine.KantoDex, false
   local show = takeOver(Pokedex, enabled, open)
+  -- The battle draws the Pokemon itself, coming out of the dark.
+  takeOverCatch(Pokedex, "showRegistration", enabled, function(species, opts)
+    newEntry(species, { done = function() if opts.onDone then opts.onDone() end end })
+  end)
   local handle = Pokedex.handleInput
   function Pokedex.handleInput(input)
     handle(input)
@@ -75,10 +96,24 @@ local function wrapTasks(Pokedex)
   end
 end
 
--- Ruby, Sapphire and Emerald.  engine = { HoennDex, Runtime }.
-function Native.installHoenn(engine, enabled, open)
+-- What the battle goes on with after a new catch's entry: the Pokemon in the
+-- middle of the screen, as the game's own leaves it.
+local function handBack(species, opts)
+  return function(image)
+    if not opts.onDone then return end
+    opts.onDone({ sprite = { img = image, x = 120, y = 80, x2 = 0, y2 = 0, scaleY = 1 }, species = species,
+      personality = opts.personality, otId = opts.otId, otSecretId = opts.otSecretId, shiny = opts.shiny })
+  end
+end
+
+-- Ruby, Sapphire and Emerald.  engine = { HoennDex, Pokemon, Runtime };
+-- `newEntry` as above.
+function Native.installHoenn(engine, enabled, open, newEntry)
   local Pokedex = engine.HoennDex
   local show = takeOver(Pokedex, enabled, open)
+  takeOverCatch(Pokedex, "showCaughtMon", enabled, function(species, opts)
+    newEntry(species, { image = pictureOf(engine, species, opts), done = handBack(species, opts) })
+  end)
   wrapTasks(Pokedex)
   local function session() return engine.Runtime.getSession() end
   local way = {}

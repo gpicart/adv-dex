@@ -54,17 +54,14 @@ function Dark.night(ui, view, accent, light)
   end
 end
 
--- The picture at 128x128, `light` 1 as it is and less darker.
-function Dark.big(ui, species, light, unseen)
+-- The picture at 128x128, `light` 1 as it is and less darker; `away`, only
+-- its shadow.
+function Dark.big(ui, species, light, unseen, away)
   local G = love.graphics
-  if light == 1 then
-    color(BLACK, 0.35)
-    G.ellipse("fill", 176, 138, 46, 7)
-  end
   G.push()
   G.translate(112, 18)
   G.scale(2, 2)
-  ui.picture(species, 0, 0, unseen, light)
+  ui.stand(species, 0, 0, { shade = light == 1 and BLACK, alpha = 0.35, unseen = unseen, light = light, away = away })
   G.pop()
 end
 
@@ -89,8 +86,9 @@ function Dark.draw(ui, view)
   local accent = Dark.accent(view.device, view.types)
   view.accent = accent
   Dark.night(ui, view, accent, view.tab == "INFO" and 1 or 0.5)
-  if BEHIND[view.tab] then Dark.big(ui, view.species, BEHIND[view.tab]) end
+  if BEHIND[view.tab] then Dark.big(ui, view.species, BEHIND[view.tab], false, view.away) end
   Dark.head(ui, view, accent, view.name, view.number, view.caught)
+  if view.fresh then view.device.fresh(ui, 16 + ui.width(view.name), 3) end
   ui.box(BLACK, 0, 145, 240, 15)
   for i, name in ipairs(view.tabs) do
     Dark.word(ui, view, name, (i - 1) * 48, 48, name == view.tab and accent.main)

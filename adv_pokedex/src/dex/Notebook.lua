@@ -67,6 +67,7 @@ function Notebook.draw(ui, view)
   Notebook.paper(ui, view)
   local rgb = Notebook.MARKS[view.tab]
   Notebook.title(ui, view, view.name, view.number, view.caught, rgb)
+  if view.fresh then view.device.fresh(ui, 32 + ui.width(view.name), 7) end
   ui.textTo(160, view.tab, 5, view.device.mix(rgb, DARK, 0.2))
 end
 
@@ -154,11 +155,10 @@ function Notebook.photo(ui, view, species, x, y, w, edge)
   ui.box({ 252, 252, 248 }, x, y, wide, tall)
   Notebook.scene(ui, view.sceneOf(species), x + edge, y + edge, w, 64)
   local middle = x + wide / 2
-  G.setColor(DARK[1] / 255, DARK[2] / 255, DARK[3] / 255, 0.3)
-  G.ellipse("fill", middle, y + edge + 60, 22, 4)
   G.setColor(248 / 255, 232 / 255, 136 / 255, 0.85)
   G.polygon("fill", middle - 12, y - 3, middle + 12, y - 5, middle + 13, y + 2, middle - 11, y + 4)
-  ui.picture(species, x + math.floor((wide - 64) / 2), y + edge, view.state(species) == "unseen")
+  ui.stand(species, x + math.floor((wide - 64) / 2), y + edge,
+    { shade = DARK, alpha = 0.3, unseen = view.state(species) == "unseen", away = view.away })
 end
 
 return Notebook
