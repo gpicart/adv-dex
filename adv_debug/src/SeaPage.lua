@@ -1,4 +1,4 @@
--- The page of "A Tale Across the Sea": Kanto and Hoenn in one game.  It takes
+-- The page of "A Tale Across the Sea": Kanto, Hoenn and Johto in one game.  It takes
 -- the player across as the boat does, or to any map of a region, and shows
 -- and changes what was won in each.  Without that mod it has no row.
 local MODULE = ...
@@ -14,6 +14,7 @@ local WON = "FLAG_SYS_GAME_CLEAR"
 local BADGES = {
   hoenn = { "Stone", "Knuckle", "Dynamo", "Heat", "Balance", "Feather", "Mind", "Rain" },
   kanto = { "Boulder", "Cascade", "Thunder", "Rainbow", "Soul", "Marsh", "Volcano", "Earth" },
+  johto = { "Zephyr", "Hive", "Plain", "Fog", "Storm", "Mineral", "Glacier", "Rising" },
 }
 SeaPage.BADGES = BADGES
 
@@ -55,7 +56,7 @@ local function openBadges(env, region)
   }))
 end
 
--- ---------------------------------------------------------- the two regions
+-- ------------------------------------------------------------ the regions
 
 -- As the boat does: a region not begun gets its story ready.
 local function sail(env, region)
@@ -87,12 +88,13 @@ local function addRegion(env, rows, region, here)
     action = function() Warp.open(env.menu, env.world, region) end }
   rows[#rows + 1] = { label = nameOf(region) .. "'s badges", pips = pipsOf(region),
     action = function() openBadges(env, region) end }
-  rows[#rows + 1] = leagueRow(env, region)
+  -- Johto has no League of its own yet.
+  if region.league then rows[#rows + 1] = leagueRow(env, region) end
 end
 
 function SeaPage.rows(env)
   local rows = {}
-  for i, region in ipairs(env.world.regions.list()) do addRegion(env, rows, region, i == 1) end
+  for i, region in ipairs(env.world.places()) do addRegion(env, rows, region, i == 1) end
   return rows
 end
 
@@ -101,7 +103,7 @@ function SeaPage.install(menu, parts, world, sea)
   local env = { menu = menu, parts = parts, world = world, sea = sea }
   menu:add({ order = SeaPage.ORDER, label = SeaPage.LABEL,
     shown = function() return sea() ~= nil and world.regions.joined() end,
-    value = function() return nameOf(world.regions.list()[1]) end,
+    value = function() return nameOf(world.places()[1]) end,
     action = function()
       menu:push(List.new({ title = SeaPage.LABEL, rows = function() return SeaPage.rows(env) end }))
     end })

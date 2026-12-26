@@ -12,6 +12,7 @@ Places.TABS = {
   rse = { { "towns", "Towns" }, { "routes", "Routes" }, { "places", "Caves and others" } },
   frlg = { { "towns", "Towns" }, { "routes", "Routes" }, { "places", "Caves and others" },
     { "sevii", "Sevii Islands" } },
+  johto = { { "towns", "Towns" }, { "routes", "Routes" }, { "places", "Caves and others" } },
 }
 
 -- FireRed and LeafGreen's map sections of the Sevii Islands (One Island to
