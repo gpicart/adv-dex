@@ -2,7 +2,7 @@
   "id": "adv_dex",
   "title": "Advance Dex",
   "author": "gpicart",
-  "summary": "The whole Pokedex in one save, without trades, for Gen 3: evolutions, the other versions' or regions' Pokemon, legendaries, a DexNav, shiny odds and a new Pokedex. Each part has its own option.",
+  "summary": "Catch all 386 Pokemon in one Gen 3 save, without trading. Adds a DexNav, a new Pokedex, legendaries, trade evolutions and shiny odds.",
   "categories": ["GAMEPLAY", "QOL", "UI"],
   "tags": ["emerald", "ruby", "sapphire", "firered", "leafgreen", "pokedex", "dexnav", "no trades"],
   "repo": "https://github.com/gpicart/adv-dex",
