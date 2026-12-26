@@ -10,12 +10,14 @@ local id = "hoenn"
 local Marts = { itemsFor = function(key) return key == "v" and vitamins or key == "p" and potions or nil end }
 local on = true
 EvoShop.install({
-  Marts = Marts, Map = {}, regions = { of = function() return { id = id } end },
+  Marts = Marts, Map = {}, regions = { of = function() return id and { id = id } end },
 }, function() return on end)
 check(#Marts.itemsFor("v") == 18 and #vitamins == 6, "Hoenn: twelve more, and the game's list untouched")
 check(Marts.itemsFor("p") == potions and Marts.itemsFor("x") == nil, "the other clerks as they were")
 id = "kanto"
 check(#Marts.itemsFor("v") == 14, "Kanto: without the stones Celadon already sells")
+id = nil
+check(#Marts.itemsFor("v") == 18, "a region nobody says: all of them")
 on = false
 check(Marts.itemsFor("v") == vitamins, "off: the game's list")
 

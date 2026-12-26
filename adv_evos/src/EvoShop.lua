@@ -42,7 +42,9 @@ function EvoShop.install(engine, enabled)
   function engine.Marts.itemsFor(key)
     local items, entry = itemsFor(key)
     if not items or not enabled() or not isVitamins(items) then return items, entry end
-    return EvoShop.extend(items, engine.regions.of(engine.Map.current).id == "kanto"), entry
+    -- None for a region that nobody says, as Johto's maps.
+    local region = engine.regions.of(engine.Map.current)
+    return EvoShop.extend(items, region ~= nil and region.id == "kanto"), entry
   end
 end
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With TRADE EVOS on, the vitamin clerk of a region added by another mod, as Johto's in GOLDENROD, no longer closes the game.
+
 ## 1.0.1 (2026-12-26)
 
 - Catching a new Pokemon opens its entry in the new Pokedex, with its five tabs and the look of DEX STYLE, before the question about its nickname. It was still the game's own page. GAME keeps that one.
