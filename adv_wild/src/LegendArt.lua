@@ -3,8 +3,9 @@
 local LegendArt = {}
 
 -- Objects take a picture by number; past the games' own, a species' number
--- plus this is its icon.
-LegendArt.FIRST = 20000
+-- plus this is its icon, up to LAST: the pictures of a region that another mod
+-- adds are after it (Johto's people in A Tale Across the Sea, from 30000).
+LegendArt.FIRST, LegendArt.LAST = 20000, 29999
 
 local FRAMES_PER_SECOND = 4
 
@@ -12,7 +13,8 @@ function LegendArt.graphicsId(species) return LegendArt.FIRST + species end
 
 local function speciesOf(graphicsId)
   graphicsId = tonumber(graphicsId)
-  return graphicsId and graphicsId > LegendArt.FIRST and graphicsId - LegendArt.FIRST or nil
+  if not graphicsId or graphicsId <= LegendArt.FIRST or graphicsId > LegendArt.LAST then return nil end
+  return graphicsId - LegendArt.FIRST
 end
 
 -- The icon as the engine's map sprites are: always "frame 0", which is one

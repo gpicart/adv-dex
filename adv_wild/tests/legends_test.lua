@@ -245,5 +245,8 @@ now = 0.25
 check(sprite.quads[0] == "b" and OwSprites.peekDraw(id) == sprite, "then the second")
 OwSprites.prefetch(id)
 check(#asked == 0 and OwSprites.get(7) == "game" and OwSprites.peekDraw(7) == "game", "the game's own are the game's")
+check(OwSprites.get(30012) == "game" and OwSprites.peekDraw(30012) == "game",
+  "and another mod's region has its own people")
+check(Space.resolveObjectGraphicsId({ graphicsId = 30012 }) == 5, "not legendaries")
 
 t.finish()
