@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (2026-12-26)
 
 - Catching a new Pokemon opens its entry in the new Pokedex, with its five tabs and the look of DEX STYLE, before the question about its nickname. It was still the game's own page. GAME keeps that one.
 - In the Pokedex every Pokemon stands on its shadow, which has its size; the ones that fly or float hang over a smaller one, and Diglett and Dugtrio, in the ground, have none. The short ones were left hanging far above it.
