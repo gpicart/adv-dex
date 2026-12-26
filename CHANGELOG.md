@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With TRADE EVOS on, the vitamin clerk of a region added by another mod, as Johto's in GOLDENROD, no longer closes the game.
+
 ## 1.0.0 (2026-12-25)
 
 The first release.
