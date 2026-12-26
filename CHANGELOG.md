@@ -4,6 +4,12 @@
 
 - With TRADE EVOS on, the vitamin clerk of a region added by another mod, as Johto's in GOLDENROD, no longer closes the game.
 
+## 1.0.1 (2026-12-26)
+
+- Catching a new Pokemon opens its entry in the new Pokedex, with its five tabs and the look of DEX STYLE, before the question about its nickname. It was still the game's own page. GAME keeps that one.
+- In the Pokedex every Pokemon stands on its shadow, which has its size; the ones that fly or float hang over a smaller one, and Diglett and Dugtrio, in the ground, have none. The short ones were left hanging far above it.
+- FireRed and LeafGreen with WILD on NATIONAL: a Pokemon past Kanto's 151 is written down in the Pokedex when met or caught, also before the game gives the National one.
+
 ## 1.0.0 (2026-12-25)
 
 The first release.

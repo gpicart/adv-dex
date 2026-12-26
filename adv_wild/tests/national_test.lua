@@ -8,6 +8,7 @@ local check = t.check
 local on = true
 local Dex = { nationalEnabled = function() return false end }
 local PokedexData = { isNationalUnlocked = function() return false end }
+local function both(a, b) return a and b end
 local function ask() return Dex.nationalEnabled(), PokedexData.isNationalUnlocked() end
 local engine = {
   Dex = Dex, PokedexData = PokedexData,
@@ -16,10 +17,11 @@ local engine = {
   KantoDex = { show = ask, showRegistration = ask, handleInput = function() error("broken") end, draw = ask },
   Summary = { dexNumber = ask }, RubySummary = { draw = ask },
 }
+Dex.registerEncounter, Dex.registerCapture = ask, ask
 NationalDex.install(engine, function() return on end)
-local function both(a, b) return a and b end
 check(both(engine.HoennDex.show()) and both(engine.KantoDex.draw()) and both(engine.Summary.dexNumber()),
   "the screens see the National Pokedex")
+check(both(Dex.registerEncounter()) and both(Dex.registerCapture()), "and one met or caught is written down")
 check(not both(ask()), "nobody else does")
 check(not pcall(engine.KantoDex.handleInput) and not both(ask()), "nor after a screen that fails")
 check(engine.Evolution.nationalAllows(169), "evolutions past 151")

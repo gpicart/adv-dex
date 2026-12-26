@@ -36,10 +36,10 @@ It opens with the DEBUG row at the end of START. The buttons are on each page's 
   - *Evolution items*: one of each that the bag lacks.
 - **Advance Day** (when it is installed), in two tabs. **Options**: the mod's own, changed in place. **Tests**: the *Hour* and the *Minute* of the sky, and a jump to the start of the morning, the day, the evening or the night. With DAY LENGTH on REAL they stay as they are.
 
-- **A Tale Across the Sea** (when it is installed): Kanto and Hoenn, the one you are in first.
-  - *Sail to* either: as the boat does, with that region's story ready to start the first time.
-  - *Warp in* either: its places alone. *Warp to map*, on the first page, has those of the region you are in.
-  - *Its badges*, a mark each, one by one or all of them, and *its League won*. Story's badges and League are Hoenn's.
+- **A Tale Across the Sea** (when it is installed): Kanto, Hoenn and, in a version that has it, Johto, the one you are in first.
+  - *Sail to* any of them: as the boat does, with that region's story ready to start the first time.
+  - *Warp in* any: its places alone. *Warp to map*, on the first page, has those of the region you are in.
+  - *Its badges*, a mark each, one by one or all of them, and *its League won*. Story's badges and League are Hoenn's. Johto has no League yet.
 
 ## For the other pages
 
