@@ -110,6 +110,7 @@ local function pokedexOwn(app, parts)
   local screens, Places = app.m["shared.Screens"].new(parts, app.m["shared.Paint"]), app.m["shared.Places"]
   return {
     m = app.m, option = app.option, evos = function() return app.find("adv_evos") end,
+    lineMoves = function() return (app.find("adv_movesets") or {}).lineMoves end,
     screens = screens,
     wild = app.wild, mapId = app.models.mapId,
     -- A mod that joins several regions in one game (src/dex/Books.lua).
