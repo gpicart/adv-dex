@@ -54,6 +54,7 @@ function Pages.INFO(ui, view, info)
   if second then ui.text(second, LEFT, 86, ui.WHITE, true, shade) end
   if view.reading then return entryText(ui, view, info.lines) end
   ui.text("{A_BUTTON} ENTRY", LEFT, 130, view.look.SOFT, true)
+  if view.caught then ui.text("SELECT SIZE", LEFT, 119, view.look.SOFT, true) end
 end
 
 local function wild(ui, view, row, y)

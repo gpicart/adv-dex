@@ -72,7 +72,7 @@ end
 
 local function drawFilters(m, env, screen)
   screen.view.theme = screen.skin.theme(gameOf(env, onCover(screen)))
-  m["dex.Filters"].draw(env.ui, screen.view, screen.filter, screen.skin.filters)
+  m["dex.Filters"].draw(env.ui, screen.view, screen.filter, screen.skin.sheet)
   love.graphics.setColor(1, 1, 1, 1)
 end
 

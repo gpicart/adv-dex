@@ -68,6 +68,14 @@ function Facts.info(env, species)
   }
 end
 
+-- What goes beside the player (SizePage.lua).  `env.compare(species)`: the
+-- games' scales and the player's picture; `scale(number)` reads one.
+function Facts.compare(env, species, scale)
+  local own, entry = env.compare(species), env.Pokemon.dexEntry(species)
+  return { mon = scale(own.mon), player = scale(own.player), picture = own.picture, name = own.name,
+    height = Facts.height(entry.height), weight = Facts.weight(entry.weight) }
+end
+
 -- The STATS tab: { stats, total, catch, gender, eggs }.
 function Facts.stats(env, species)
   local stats, meta, total = env.Pokemon.stats(species), env.Pokemon.speciesMeta(species), 0

@@ -47,6 +47,8 @@ function Pages.INFO(ui, view, info)
   local first, second = info.abilities:match("^(.-) / (.+)$")
   ui.text(first or info.abilities, 103, 75, RED, true)
   if second then ui.text(second, 103, 86, RED, true) end
+  local last = info.lines[5]
+  if view.caught and not (last and ui.width(last, true) > 118) then ui.textTo(204, "SELECT SIZE", 141, PENCIL) end
   for i, line in ipairs(info.lines) do
     local y = 97 + (i - 1) * 11
     ui.box(view.device.mix(PAPER, RULE, 0.55), 20, y + 11, 188, 1)

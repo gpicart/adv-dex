@@ -20,7 +20,8 @@ local MODULES = {
   "shared.Regions",
   "Options", "ItemArt",
   "dex.Books", "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
-  "dex.StatsPage", "dex.Ground", "dex.Entry", "dex.NewEntry", "dex.Roster", "dex.Filters", "dex.Cover", "dex.Swipe",
+  "dex.StatsPage", "dex.Atlas", "dex.Spots", "dex.MapPage", "dex.SizePage", "dex.Ground", "dex.Entry",
+  "dex.NewEntry", "dex.Roster", "dex.Filters", "dex.Cover", "dex.Swipe",
   "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Dark", "dex.DarkPages", "dex.DarkList",
   "dex.Skins", "dex.Models",
   "dex.Pokedex", "dex.Game", "dex.Native",
@@ -118,6 +119,10 @@ local function pokedexOwn(app, parts)
       local sea = app.find("adv_across_the_sea")
       return sea and sea.pokedexBooks and sea.pokedexBooks(all)
     end,
+    pages = function()
+      local sea = app.find("adv_across_the_sea")
+      return sea and sea.regionMaps and sea.regionMaps()
+    end,
     maps = function() return parts.Runtime._game.data.maps end,
     wildTable = function(id) return Places.wildTable(parts, id) end,
     placeName = function(id, def) return Places.name(parts, id, def) end,
@@ -131,7 +136,10 @@ end
 
 -- The new Pokedex.  After installModels, which it asks.
 local function installPokedex(app)
-  local parts = app.engine.parts(app.m["shared.Screens"].PARTS, app.m["shared.Places"].PARTS, {
+  local m = app.m
+  local parts = app.engine.parts(m["shared.Screens"].PARTS, m["shared.Places"].PARTS, m["dex.Atlas"].PARTS, {
+    Constants = "core.game3.constants",
+    KantoChrome = "ui.game3.pokedex_chrome",
     Breeding = "core.game3.breeding",
     HoennDex = "ui.game3.rse.pokedex",
     Items = "core.game3.items_data",

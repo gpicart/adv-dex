@@ -122,6 +122,12 @@ end
 local both = rows(1)
 check(#both == 2 and both[1].region == "hoenn" and both[2].region == "kanto", "two caves of one name, one a region")
 check(rows(20)[1].region == "hoenn", "roams in its region")
+env.regions = function()
+  return { { id = "johto", game = "emerald", family = "rse" }, { id = "hoenn", game = "emerald", family = "rse" } }
+end
+local roaming = 0
+for _, own in ipairs(rows(20)) do roaming = roaming + (own.region == "johto" and 100 or own.region and 1 or 0) end
+check(roaming > 0 and roaming < 100, "a region that plays by Hoenn's rules has not Hoenn's roamers")
 env.regions = oneRegion
 found[9] = nil
 check(rows(9)[1].name == "EGG OF #8", "nothing else: the egg")

@@ -14,7 +14,8 @@ Notebook.MARKS = {
 -- What the shared parts (the filters) take; the same in every game.
 function Notebook.theme()
   return { shell = Notebook.MARKS.INFO, dark = { 92, 55, 34 }, mid = Notebook.RED, light = RULE, page = PAPER,
-    row = { 236, 218, 178 }, rim = { 206, 180, 132 }, faint = { 196, 172, 130 }, glass = { 252, 248, 232 } }
+    row = { 236, 218, 178 }, rim = { 206, 180, 132 }, guest = Notebook.RED,
+    faint = { 196, 172, 130 }, glass = { 252, 248, 232 } }
 end
 
 -- One side of a coloured tab at the paper's right edge.
@@ -58,15 +59,16 @@ function Notebook.title(ui, view, name, number, caught, rgb)
   if caught then view.device.ball(ui, view.icons, 197, 8) end
 end
 
--- What is behind the filters (Filters.lua).
-function Notebook.filters(ui, view, title)
+-- A page without tabs, for the filters (Filters.lua) and the size; `word` at
+-- its right.
+function Notebook.sheet(ui, view, title, word)
   Notebook.binding(ui, view)
   Notebook.paper(ui, view, 225)
   local w = ui.width(title)
   ui.text(title, 24, 3, Notebook.PEN)
   ui.box(Notebook.RED, 24, 18, w, 1)
   ui.box(Notebook.RED, 27, 19, w + 6, 1)
-  ui.textTo(230, "SELECT CLEAR", 4, Notebook.PENCIL)
+  ui.textTo(230, word, 4, Notebook.PENCIL)
 end
 
 -- Everything of an entry but its page (NotebookPages.lua).

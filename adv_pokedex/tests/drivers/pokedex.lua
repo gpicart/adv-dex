@@ -184,6 +184,41 @@ return function(game)
     if wild then wild.setOption("wild", "region") end
   end
 
+  -- Every place with wild Pokemon is on the map, and the likeliest is first.
+  local function onMap()
+    local atlas, missing, seen = view().atlas, {}, {}
+    for nat = 1, 386 do
+      for _, row in ipairs(exports.where(Pokemon.speciesFromNational(nat))) do
+        if row.share and not seen[row.name] and not atlas:find(row.region, row.name) then
+          missing[#missing + 1] = row.name
+        end
+        seen[row.name] = true
+      end
+    end
+    check(#missing == 0, "every place is on the map: " .. table.concat(missing, ", "))
+  end
+
+  -- The map of one that is in many places.
+  local function map()
+    onMap()
+    local common = Pokemon.speciesFromName("TENTACOOL")
+    Dex.setSeen(session.dex, common)
+    view().show(common)
+    local spots = view().spots()
+    check(view().onMap() and #spots.places > 5 and spots:place().page == 1, "TENTACOOL: " .. #spots.places .. " places")
+    shot("map")
+    press("a")
+    check(spots.at == 2, "A: the next place")
+    press("select")
+    check(not view().onMap() and #view().page() > 5, "SELECT: the list")
+    press("a")
+    check(view().top > 0, "and A its next page")
+    shot("list")
+    press("select")
+    check(view().onMap() and view().spots().at == 2, "SELECT: the map again, on the same place")
+    view().show(ids[1])
+  end
+
   -- The boot: a new game, on the field.
   untilTrue(function() return game.phase == "boot" and game.boot end)
   game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
@@ -207,6 +242,11 @@ return function(game)
   check(view().species == ids[1] and view().tab == "INFO", "it is " .. MONS[1] .. "'s, on INFO")
   check(#view().page().lines >= 2 and #view().page().lines <= 7, "its text fits: " .. #view().page().lines .. " lines")
   shot("info")
+  press("select")
+  check(view().size and view().compared().picture and view().compared().player > 0, "SELECT: beside the player")
+  shot("size")
+  press("b")
+  check(onEntry() and not view().size, "B: back to INFO")
   for _, tab in ipairs({ "WHERE", "STATS", "EVO", "MOVES" }) do
     press("right")
     check(view().tab == tab, "RIGHT: " .. tab)
@@ -227,6 +267,7 @@ return function(game)
   local how = view().page()
   check(how[#how].icon == "evolve" and how[#how].name:find("EVOLVE") and how[#how].note:find("LV 36"),
     "WHERE says who it evolves from: " .. how[#how].name .. ", " .. how[#how].note)
+  map()
 
   -- The list and B.
   press("up")

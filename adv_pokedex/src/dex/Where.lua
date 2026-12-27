@@ -44,6 +44,9 @@ Where.EXTRAS = {
   },
 }
 
+-- With several regions, whose each family's are: Johto plays by Hoenn's rules.
+local EXTRAS_OF = { [HOENN] = "hoenn", [KANTO] = "kanto" }
+
 local RANK = { game = 0, region = 1, national = 2 }
 
 local function add(index, species, row)
@@ -120,6 +123,7 @@ end
 
 -- `region` is nil when the game has only one.
 local function addExtras(index, env, book, region)
+  if region and region ~= EXTRAS_OF[book.family] then return end
   for _, extra in ipairs(Where.EXTRAS[book.family] or {}) do
     local due = (not extra.only or extra.only[book.game]) and RANK[env.game().wild] >= RANK[extra.wild or "game"]
     for name in (due and extra.names or ""):gmatch("%S+") do

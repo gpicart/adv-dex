@@ -1,7 +1,8 @@
 -- The new Pokedex's entry: one Pokemon and its five tabs.  LEFT and RIGHT
 -- turn the tabs, UP and DOWN go through the list it was opened from, and A
--- is the next page or its cry.  The one of a new catch (NewEntry.lua) is
--- alone, and A leaves it once all is read.
+-- is the next page, the next place of the map or its cry.  SELECT turns WHERE
+-- from the map to the list, and INFO to the size beside the player.  The one
+-- of a new catch (NewEntry.lua) is alone, and A leaves it once all is read.
 local Entry = {}
 
 Entry.TABS = { "INFO", "WHERE", "STATS", "EVO", "MOVES" }
@@ -28,6 +29,23 @@ local function reader(m, env, view)
   end
 end
 
+-- What the map and the size ask for, once for each Pokemon.
+local function addPictures(m, env, view)
+  local atlas
+  view.within = m["dex.MapPage"].within
+  function view.onMap() return view.tab == "WHERE" and not view.listed end
+  function view.spots()
+    atlas = atlas or env.atlas()
+    view.atlas = atlas
+    view.found = view.found or m["dex.Spots"].new(atlas, env.where(view.species), env.regions())
+    return view.found
+  end
+  function view.compared()
+    view.beside = view.beside or m["dex.Facts"].compare(env, view.species, m["dex.SizePage"].scale)
+    return view.beside
+  end
+end
+
 function Entry.view(m, env, list, skin)
   local view = {
     skin = skin, look = skin.look, tile = m["dex.Pages"].tile, banner = m["dex.Pages"].banner, sceneOf = env.scene,
@@ -38,11 +56,13 @@ function Entry.view(m, env, list, skin)
   }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
   function view.show(species)
-    view.species, view.top, view.said = species, 0, {}
+    view.species, view.top, view.said, view.found, view.beside = species, 0, {}, nil, nil
     view.name, view.number = env.Pokemon.name(species), list.number(species)
     view.types, view.caught = env.Pokemon.types(species), env.state(species) == "caught"
+    view.size = view.size and view.caught
   end
   view.page = reader(m, env, view)
+  addPictures(m, env, view)
   function view.locked() return CAUGHT_ONLY[view.tab] and not view.caught end
   return view
 end
@@ -51,12 +71,27 @@ local function turn(view, step)
   local at = 1
   for i, name in ipairs(view.tabs) do if name == view.tab then at = i end end
   view.tab, view.top, view.reading = view.tabs[(at - 1 + step) % #view.tabs + 1], 0, false
+  view.size = false
+end
+
+-- The other face of a tab; false on one without it.
+local function flip(view)
+  if view.tab == "WHERE" then
+    view.listed, view.top = not view.listed, 0
+  elseif view.tab == "INFO" and view.caught then
+    view.size = not view.size
+  else
+    return false
+  end
+  return true
 end
 
 -- The next page of a long tab, the first after the last, or the text of a
 -- model that leaves it for A; false when it is all there, or all read of a
 -- new catch's.
 local function nextPage(view)
+  if view.size then return false end
+  if view.onMap() then return not view.fresh and view.spots():next() end
   if view.skin.textOnA and view.tab == "INFO" then
     if view.reading and view.fresh then return false end
     view.reading = not view.reading
@@ -91,6 +126,7 @@ function Entry.screen(m, env, list, skin)
   end
   local function leave()
     env.sound("SE_SELECT")
+    if view.size then return flip(view) end
     list.back(screen.at)
   end
   local function confirm()
@@ -101,8 +137,9 @@ function Entry.screen(m, env, list, skin)
     turn(view, step)
     env.sound("SE_SELECT")
   end
+  local function other() return flip(view) and env.sound("SE_SELECT") end
   local BUTTONS = {
-    { "b", leave }, { "a", confirm },
+    { "b", leave }, { "a", confirm }, { "select", other },
     { "left", sideways, -1 }, { "right", sideways, 1 }, { "up", go, -1 }, { "down", go, 1 },
   }
 

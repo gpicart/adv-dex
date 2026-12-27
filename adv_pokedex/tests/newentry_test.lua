@@ -76,11 +76,14 @@ engine.KantoDex.showRegistration(9, {})
 check(#opened == 2 and own[1] == 8 and own[2] == 9, "DEX STYLE on GAME: the game's own")
 
 -- Entry: A on a new catch's reads what is left and then leaves.
-local left, moves = 0, { 1, 2, 3, 4, 5 }
+local moved, left, moves = 0, 0, { 1, 2, 3, 4, 5 }
 local m = { ["dex.Pages"] = {}, ["dex.Family"] = {}, ["dex.Where"] = {}, ["shared.Ways"] = {},
+  ["dex.MapPage"] = {}, ["dex.SizePage"] = {},
+  ["dex.Spots"] = { new = function() return { next = function() moved = moved + 1 return true end } end },
   ["dex.Facts"] = { info = function() return { text = "" } end, wrap = function() return {} end,
     moves = function() return moves end } }
 local env = { ui = {}, sound = function() end, cry = function() end, state = function() return "caught" end,
+  atlas = function() return {} end, where = function() end, regions = function() return {} end,
   Pokemon = { name = function() return "X" end, types = function() return { 1, 1 } end } }
 local function newPage(textOnA)
   local list = { species = { 4 }, at = 1, fresh = true, game = "ruby", number = function() return 1 end,
@@ -105,4 +108,26 @@ press(page, "a")
 check(left == 3, "and then leaves")
 press(page, "b")
 check(left == 4, "B leaves")
+
+-- SELECT: the size on INFO, the list on WHERE, nothing on the others.
+press(page, "select")
+check(page.view.size, "SELECT on INFO: the size")
+press(page, "b")
+check(left == 4 and not page.view.size, "B goes back from it to INFO")
+press(page, "select")
+press(page, "right")
+check(page.view.tab == "WHERE" and not page.view.size and page.view.onMap(), "RIGHT: WHERE, on the map")
+press(page, "a")
+check(moved == 0 and left == 5, "a new catch's A leaves from the map")
+page.view.fresh = false
+press(page, "a")
+check(moved == 1 and left == 5, "any other's goes to the next place")
+press(page, "select")
+check(not page.view.onMap(), "SELECT: the list")
+press(page, "right")
+press(page, "left")
+check(not page.view.onMap(), "which stays")
+press(page, "right")
+press(page, "select")
+check(page.view.tab == "STATS" and not page.view.size and not page.view.onMap(), "nothing on STATS")
 t.finish()

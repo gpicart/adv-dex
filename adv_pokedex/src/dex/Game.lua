@@ -70,6 +70,26 @@ local function dexes(parts, own)
   return out
 end
 
+-- How the game compares a Pokemon with the player: { mon, player, picture,
+-- name }, the first two its scales.
+local function compare(parts, species)
+  local session, national = parts.Runtime.getSession(), parts.Pokemon.national(species)
+  local isGirl = session.gender == 1 or session.gender == "female" or session.gender == "girl"
+  local profile, out = parts.Profile.active(), { name = session.name or "" }
+  local entry
+  if profile.family == "rse" then
+    parts.entries = parts.entries or parts.Mapsec.readLua("pokemon/pokedex/entries.lua") or {}
+    entry = parts.entries[parts.HoennDex.speciesOf(national)] or {}
+    local id = parts.Constants.of(profile.id):id("trainer_classes", "TRAINER_PIC_" .. (isGirl and "MAY" or "BRENDAN"))
+    out.picture = parts.Kit.rgbaImage(("data/generated/gba/trainers/front/%d.rgba"):format(id), 64, 64)
+  else
+    entry = parts.PokedexData.getEntry(national)
+    out.picture = parts.KantoChrome.getTrainerPic(isGirl and "female" or "male")
+  end
+  out.mon, out.player = entry.pokemonScale, entry.trainerScale
+  return out
+end
+
 local function newFamily(parts, own, game)
   local Pokemon = parts.Pokemon
   local env = { last = SPECIES, evolutions = Pokemon.evolutions, species = Pokemon.speciesFromName,
@@ -82,9 +102,10 @@ local function newFamily(parts, own, game)
   return own.m["dex.Family"].new(env)
 end
 
--- `own`: m, option(key), evos() (Advance Evolutions' exports, or nil), lineMoves() (Advance Movesets'
--- function, or nil), wild (WildLink's), maps(),
--- books(all) (Books.lua's `foreign`), wildTable(id), mapId(name), placeName(id, def), national(), news(), and screens
+-- `own`: m, option(key), evos() (Advance Evolutions' exports, or nil),
+-- lineMoves() (Advance Movesets' function, or nil), wild (WildLink's), maps(),
+-- books(all) (Books.lua's `foreign`), pages() (Atlas.lua's), wildTable(id),
+-- mapId(name), placeName(id, def), national(), news(), and screens
 -- (src/shared/Screens.lua), which it completes.
 function Game.new(parts, own)
   local env = own.screens
@@ -120,6 +141,16 @@ function Game.new(parts, own)
   function env.text(species)
     if env.game().family == "rse" then return hoennText(parts, species) end
     return parts.PokedexData.getEntry(parts.Pokemon.national(species)).description
+  end
+  function env.compare(species) return compare(parts, species) end
+  -- The regions with their own Pokemon, the player's first; none in a game with one.
+  function env.regions()
+    local out, books = {}, own.shelf:all()
+    for i, book in ipairs(#books > 1 and books or {}) do out[i] = book.id end
+    return out
+  end
+  function env.atlas()
+    return own.m["dex.Atlas"].new(parts, own.pages, #env.regions() > 0 and "hoenn" or nil)
   end
   function env.dexes() return dexes(parts, own) end
   -- Advance Fairy brings the Fairy type.
