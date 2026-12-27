@@ -104,14 +104,16 @@ check(fight({ species = 7, level = 5 }, "win").shinyRolls == nil and installed.c
 -- The shiny rolls without Advance Shiny.
 local lone, asked, onMap = true, nil, false
 local Plain = { startWild = function(_, _, encounter) return encounter end }
-ChainShiny.install(Plain, ChainShiny.roll({ session = function() return "save" end, roll = function(_, species, _, rolls)
+local maker = { session = function() return "save" end }
+function maker.roll(_, species, _, rolls)
   asked = species .. "x" .. rolls
   return 99
-end }), function() return lone end, function() return onMap end)
+end
+ChainShiny.install(Plain, ChainShiny.roll(maker), function() return lone end, function() return onMap end)
 check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == 99 and asked == "7x3", "it rolls them")
 check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 0 }).personality == nil, "none to roll")
 onMap = true
-check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == nil, "rolled on the map already")
+check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == nil, "rolled on the map")
 onMap, lone = false, false
 check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == nil, "Advance Shiny's to roll")
 
