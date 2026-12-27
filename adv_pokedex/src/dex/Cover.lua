@@ -7,19 +7,6 @@ local SHADE = { 0, 0, 0, 0.4 }
 local X, Y, CELL = 17, 23, 26
 local UNSEEN = { 72, 78, 104 }
 
-local function shell(ui, view)
-  local theme, mix, device = view.theme, view.device.mix, view.device
-  device.gradient(ui, theme.top, theme.mid, 0, 0, 240, 160)
-  ui.box(theme.dark, 0, 0, 9, 160)
-  for y = 6, 150, 24 do
-    ui.box(mix(theme.shell, WHITE, 0.1), 2, y, 5, 16, 2)
-    ui.box(theme.light, 2, y, 1, 16)
-  end
-  ui.box(theme.dark, 238, 0, 2, 160)
-  ui.box(theme.light, 9, 0, 229, 1)
-  device.lights(ui, theme, 22, 11)
-end
-
 -- Where the dexes' names go, each { name, x, w }, and the ball of the caught
 -- ones after them.  Four take the room between the lamps and the edge.
 function Cover.tabs(names, width)
@@ -120,14 +107,13 @@ local function plate(ui, view)
 end
 
 function Cover.draw(ui, view)
-  shell(ui, view)
+  view.device.shell(ui, view)
   head(ui, view)
   glass(ui, view)
   miniatures(ui, view)
   scrollbar(ui, view)
   plate(ui, view)
-  ui.text("SELECT ORIGINAL", 163, 133, view.theme.light, true, SHADE)
-  ui.text("START FILTER", 163, 145, view.roster:filtered() and { 248, 216, 88 } or ui.WHITE, true, SHADE)
+  ui.text("START FILTER", 166, 139, view.roster:filtered() and { 248, 216, 88 } or ui.WHITE, true, SHADE)
 end
 
 -- Something to tell over the list, until A.
@@ -137,35 +123,6 @@ function Cover.drawNews(ui, view, text)
   ui.box(theme.page, 28, 60, 184, 38, 3)
   view.device.middle(ui, text, 120, 64, theme.ink or ui.INK)
   view.device.middle(ui, "{A_BUTTON} OK", 120, 80, theme.mid)
-end
-
-local PANEL_X, PANEL_Y, PANEL_W, ROW_H = 48, 32, 144, 17
-
--- The filters over the cover, row `row` in hand.
-function Cover.drawFilters(ui, view, row)
-  local theme, roster, rows = view.theme, view.roster, view.filters
-  local ink, soft = theme.ink or ui.INK, theme.soft or ui.GREY
-  love.graphics.setColor(0, 0, 0, 0.45)
-  love.graphics.rectangle("fill", 0, 0, 240, 160)
-  ui.box(theme.dark, PANEL_X - 2, PANEL_Y - 2, PANEL_W + 4, 40 + #rows * ROW_H, 4)
-  ui.box(theme.page, PANEL_X, PANEL_Y, PANEL_W, 36 + #rows * ROW_H, 3)
-  ui.box(theme.shell, PANEL_X, PANEL_Y, PANEL_W, 15, 3)
-  view.device.middle(ui, "FILTER", 120, PANEL_Y, ui.WHITE, false, SHADE)
-  for i, filter in ipairs(rows) do
-    local y, on = PANEL_Y + 1 + i * ROW_H, i == row
-    if on then ui.box(theme.row, PANEL_X + 3, y, PANEL_W - 6, ROW_H - 1, 2) end
-    ui.text(filter.label, PANEL_X + 8, y + 1, on and ink or soft, true)
-    view.device.middle(ui, roster:label(filter.key), 152, y + 1, on and theme.mid or ink)
-    if on then
-      for a = 0, 3 do
-        ui.box(theme.mid, 116 - a, y + 5 + a, 1, 7 - 2 * a)
-        ui.box(theme.mid, 184 + a, y + 5 + a, 1, 7 - 2 * a)
-      end
-    end
-  end
-  local y = PANEL_Y + 3 + (#rows + 1) * ROW_H
-  ui.text(#roster.list .. " FOUND", PANEL_X + 8, y, ink, true)
-  ui.textTo(PANEL_X + PANEL_W - 8, "SELECT CLEAR", y, soft)
 end
 
 return Cover

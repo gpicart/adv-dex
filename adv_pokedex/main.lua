@@ -20,7 +20,7 @@ local MODULES = {
   "shared.Regions",
   "Options", "ItemArt",
   "dex.Books", "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
-  "dex.StatsPage", "dex.Ground", "dex.Entry", "dex.NewEntry", "dex.Roster", "dex.Cover", "dex.Swipe",
+  "dex.StatsPage", "dex.Ground", "dex.Entry", "dex.NewEntry", "dex.Roster", "dex.Filters", "dex.Cover", "dex.Swipe",
   "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Dark", "dex.DarkPages", "dex.DarkList",
   "dex.Skins", "dex.Models",
   "dex.Pokedex", "dex.Game", "dex.Native",
@@ -146,10 +146,8 @@ local function installPokedex(app)
   local function on() return app.option("dexStyle") ~= "game" end
   local function open(onClose) app.m["dex.Pokedex"].open(app.m, env, onClose) end
   local function newEntry(species, caught) app.m["dex.NewEntry"].open(app.m, env, species, caught) end
-  local ways = { rse = app.m["dex.Native"].installHoenn(parts, on, open, newEntry),
-    frlg = app.m["dex.Native"].installKanto(parts, on, open, newEntry) }
-  function env.original() ways[env.game().family].original() end
-  function env.originalEntry(...) ways[env.game().family].entry(...) end
+  app.m["dex.Native"].installHoenn(parts, on, open, newEntry)
+  app.m["dex.Native"].installKanto(parts, on, open, newEntry)
   app.pokedex = env
 end
 

@@ -49,7 +49,7 @@ end
 local function ownBook(parts, game)
   local family = game().family
   return { id = "own", name = family == "rse" and "HOENN" or "KANTO", game = game().id, family = family,
-    numberOf = parts.Dex.regionalNumber, owns = function() return true end, open = function() end }
+    numberOf = parts.Dex.regionalNumber, owns = function() return true end }
 end
 
 -- Every regional Pokedex, and the National one once the save has it: each
@@ -113,6 +113,10 @@ function Game.new(parts, own)
   function env.learnset(species) return (own.lineMoves() or parts.Pokemon.learnset)(species) end
   function env.style() return own.option("dexStyle") end
   env.news = own.news
+  function env.size(species)
+    local entry = parts.Pokemon.dexEntry(species)
+    return entry.height, entry.weight
+  end
   function env.text(species)
     if env.game().family == "rse" then return hoennText(parts, species) end
     return parts.PokedexData.getEntry(parts.Pokemon.national(species)).description

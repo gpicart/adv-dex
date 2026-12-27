@@ -14,7 +14,7 @@ local BEHIND = { INFO = 1, STATS = 0.6, WHERE = 0.38, MOVES = 0.38 }
 -- What the shared parts (the filters) take; the same in every game.
 function Dark.theme()
   return { shell = { 88, 96, 168 }, dark = BLACK, mid = Dark.GUEST, light = Dark.SOFT, page = NIGHT, row = DUSK,
-    rim = DUSK, ink = WHITE, soft = Dark.SOFT }
+    rim = { 64, 70, 118 }, ink = WHITE, soft = Dark.SOFT, faint = { 84, 90, 130 }, glass = BLACK, ring = GREY }
 end
 
 local function color(rgb, alpha) love.graphics.setColor(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255, alpha or 1) end
@@ -73,6 +73,19 @@ function Dark.head(ui, view, accent, name, number, caught)
   ui.text(name, 8, 1, WHITE)
   if number then ui.textTo(218, ("No%03d"):format(number), 2, accent.light) end
   if caught then view.device.ball(ui, view.icons, 224, 5) end
+end
+
+-- What is behind the filters (Filters.lua), in the colour of the type picked.
+function Dark.filters(ui, view, title)
+  local roster = view.roster
+  local def = roster.env.typeNames[roster.pick.type - 1]
+  local accent = Dark.accent(view.device, def and { def[1], def[1] })
+  Dark.night(ui, view, accent, def and 0.6 or 0.35)
+  color(BLACK, 0.75)
+  love.graphics.rectangle("fill", 0, 0, 240, 18)
+  ui.box(accent.main, 0, 18, 240, 2)
+  ui.text(title, 8, 1, WHITE)
+  ui.textTo(234, "SELECT CLEAR", 2, Dark.SOFT)
 end
 
 -- One word of the foot, lit or not, on `w` from `x`.

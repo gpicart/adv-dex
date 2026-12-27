@@ -3,7 +3,7 @@
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_pokedex/tests/drivers/pokedex.lua
 --
 -- With the pad: the cover, its filters, the swipe, the entry's tabs, the next
--- Pokemon, SELECT and B; and asks WHERE about every species.  With
+-- Pokemon and B; and asks WHERE about every species.  With
 -- DRIVER_MODS=adv_pokedex, what it knows without the other mods.  Prints
 -- PASS/FAIL lines, writes screenshots to SHOT_DIR and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -65,13 +65,6 @@ return function(game)
     local s = Native.active()
     return s and s.fn == "mainInput" and not s.pal:fadeActive()
   end
-  local function nativeEntry()
-    if isOurs() then return false end
-    if KANTO then return Native.screen == "data" and Native.selectedSpecies end
-    local s = Native.active()
-    return s and s.fn == "infoInput" and Native.speciesOf(s.info.dexNum)
-  end
-
   local function open(onClose)
     Screens.get("pokedex", session).show(session.dex, { session = session, onClose = onClose })
     U.wait(4)
@@ -92,7 +85,6 @@ return function(game)
     check(onCover(), "the Pokedex opens closed")
     check(roster().caught == 2 and #roster().list == (KANTO and 151 or 202),
       "the region's: " .. #roster().list .. ", " .. roster().caught .. " caught")
-    check(#screen().view.filters == 3, "no National yet")
     press("a")
     check(onCover(), "A on one not seen stays")
     press("down", 5)
@@ -104,38 +96,48 @@ return function(game)
     check(roster().at == 1, "LEFT on the first stays")
   end
 
+  local function rowKey() return screen().filter.rows[screen().filter.at].key end
+  -- The cursor to the `place` of a row, and A.
+  local function pick(key, place)
+    while rowKey() ~= key do press("down") end
+    while screen().filter.place ~= place do press("right") end
+    press("a")
+  end
+  local function typePlace(name)
+    for i, def in ipairs(roster().env.typeNames) do if def[2] == name then return i end end
+  end
+
   local function filters()
     press("start")
-    check(screen().filter == 1, "START: the filters")
-    press("right", 2)
+    check(screen().filter and rowKey() == "show" and #screen().filter.rows == 4, "START: the filters, no National yet")
+    pick("show", 3)
     check(#roster().list == 2, "CAUGHT: 2")
-    press("right")
+    pick("show", 4)
     check(#roster().list == (KANTO and 149 or 200), "MISSING: the rest")
-    press("left", 2)
-    press("down")
-    while roster():label("type") ~= "WATER" do press("right") end
+    pick("show", 2)
+    pick("type", typePlace("WATER"))
     shot("filter")
     check(#roster().list == 2, "SEEN and WATER: " .. #roster().list)
-    press("down")
-    press("right", 13)
+    pick("letter", 13)
     press("b")
-    check(not screen().filter and isOurs(), "B: the panel closes, the Pokedex does not")
+    check(not screen().filter and isOurs(), "B: the filters close, the Pokedex does not")
     check(roster():label("letter") == "M" and #roster().list == (KANTO and 0 or 2), "and letter M")
     shot("filtered")
-    press("start")
     press("select")
-    check(#roster().list == (KANTO and 151 or 202), "SELECT clears them")
-    press("a")
+    check(screen().filter and isOurs(), "SELECT on the list opens them too")
+    press("select")
+    check(#roster().list == (KANTO and 151 or 202), "and there SELECT clears them")
+    pick("order", 5)
+    shot("order")
+    check(roster().list[1] == ids[1], "HEAVY: the heaviest of the two caught first")
+    press("select")
+    press("start")
+    check(not screen().filter, "START closes them")
   end
 
   local function leaving()
     press("b")
     check(untilTrue(onCover, 200) and roster():species() == ids[2], "B: the cover, on the last one shown")
-    press("select")
-    check(untilTrue(nativeList, 900), "SELECT there: the game's own Pokedex")
-    shot("original")
-    press("b")
-    if not check(untilTrue(onCover, 900) and roster():species() == ids[2], "B: the cover again") then return end
     press("b")
     check(untilTrue(function() return closed end, 200) and not Stack.has("adv_pokedex"), "B: closed")
     open()
@@ -167,7 +169,8 @@ return function(game)
     if KANTO then
       -- L and R are the help's there.
       press("start")
-      press("right")
+      check(#screen().filter.rows == 5, "a row for the Pokedexes")
+      pick("dex", 2)
       press("b")
     else
       press("r")
@@ -177,10 +180,6 @@ return function(game)
     press("a")
     untilTrue(onEntry, 200)
     check(view().number == Pokemon.national(ids[2]), "with its National number")
-    press("select")
-    check(untilTrue(nativeEntry, 900) == true and nativeEntry() == ids[2], "SELECT works there too")
-    press("b")
-    check(untilTrue(onEntry, 900), "and comes back")
     Stack.clear()
     if wild then wild.setOption("wild", "region") end
   end
@@ -229,7 +228,7 @@ return function(game)
   check(how[#how].icon == "evolve" and how[#how].name:find("EVOLVE") and how[#how].note:find("LV 36"),
     "WHERE says who it evolves from: " .. how[#how].name .. ", " .. how[#how].note)
 
-  -- The list, SELECT and B.
+  -- The list and B.
   press("up")
   check(view().species == ids[1], "UP on the first one stays")
   press("down", 2)
@@ -242,10 +241,7 @@ return function(game)
   press("down")
   check(view().species == ids[3], "the ones not seen are left out")
   press("select")
-  check(untilTrue(nativeEntry, 900) and nativeEntry() == ids[3], "SELECT: the game's own entry of the same one")
-  shot("original-entry")
-  press("b")
-  check(untilTrue(onEntry, 900) and view().species == ids[3] and view().tab == "INFO", "B: ours, where it was")
+  check(onEntry() and view().species == ids[3] and view().tab == "INFO", "SELECT stays")
   press("up")
   leaving()
   national()

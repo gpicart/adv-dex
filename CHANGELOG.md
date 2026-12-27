@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The new Pokedex's filters are a whole page, in the look of each model: every type and letter in sight, how many Pokemon fit and the first of them. They also put the list in order, by name, height or weight.
+- SELECT on the new Pokedex's list opens the filters, and no longer the game's own Pokedex, which stays with DEX STYLE on GAME.
 - With four Pokedexes, as A Tale Across the Sea has with Johto's, the NOTEBOOK's list no longer closes the game, and the last name is no longer under the number of caught Pokemon.
 - With Advance Movesets, the MOVES tab of the new Pokedex also lists the moves a Pokemon can learn from its pre-evolutions, at their levels.
 - With TRADE EVOS on, the vitamin clerk of a region added by another mod, as Johto's in GOLDENROD, no longer closes the game.

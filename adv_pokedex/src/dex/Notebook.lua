@@ -14,7 +14,7 @@ Notebook.MARKS = {
 -- What the shared parts (the filters) take; the same in every game.
 function Notebook.theme()
   return { shell = Notebook.MARKS.INFO, dark = { 92, 55, 34 }, mid = Notebook.RED, light = RULE, page = PAPER,
-    row = { 232, 212, 170 }, rim = RULE }
+    row = { 236, 218, 178 }, rim = { 206, 180, 132 }, faint = { 196, 172, 130 }, glass = { 252, 248, 232 } }
 end
 
 -- One side of a coloured tab at the paper's right edge.
@@ -34,11 +34,13 @@ function Notebook.binding(ui, view)
   for y = 5, 152, 6 do ui.box(mix(COVER, WHITE, 0.3), 2, y, 1, 3) end
 end
 
-function Notebook.paper(ui, view)
+-- `w` wide: to its tabs, or to the edge on a page without them.
+function Notebook.paper(ui, view, w)
   local mix = view.device.mix
-  ui.box(mix(PAPER, DARK, 0.35), 12, 5, 202, 152, 2)
-  ui.box(mix(PAPER, DARK, 0.12), 12, 4, 201, 151, 2)
-  ui.box(PAPER, 11, 3, 201, 150, 2)
+  w = w or 201
+  ui.box(mix(PAPER, DARK, 0.35), 12, 5, w + 1, 152, 2)
+  ui.box(mix(PAPER, DARK, 0.12), 12, 4, w, 151, 2)
+  ui.box(PAPER, 11, 3, w, 150, 2)
   for y = 12, 148, 17 do
     ui.box(mix(PAPER, DARK, 0.55), 15, y + 1, 4, 4, 2)
     ui.box({ 96, 100, 116 }, 5, y, 12, 4, 2)
@@ -54,6 +56,17 @@ function Notebook.title(ui, view, name, number, caught, rgb)
   ui.box(rgb, 27, 21, w + 6, 1)
   ui.textTo(192, ("No%03d"):format(number), 5, Notebook.PENCIL)
   if caught then view.device.ball(ui, view.icons, 197, 8) end
+end
+
+-- What is behind the filters (Filters.lua).
+function Notebook.filters(ui, view, title)
+  Notebook.binding(ui, view)
+  Notebook.paper(ui, view, 225)
+  local w = ui.width(title)
+  ui.text(title, 24, 3, Notebook.PEN)
+  ui.box(Notebook.RED, 24, 18, w, 1)
+  ui.box(Notebook.RED, 27, 19, w + 6, 1)
+  ui.textTo(230, "SELECT CLEAR", 4, Notebook.PENCIL)
 end
 
 -- Everything of an entry but its page (NotebookPages.lua).

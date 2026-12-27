@@ -2,7 +2,7 @@ A new Pokedex that says how to get each Pokemon in your save, for Emerald, Ruby,
 
 - **WHERE**: each place with the way, the levels and how often it appears, and the gifts, Eggs, swaps and prizes.
 - **EVO, STATS and MOVES**: the whole family and how each one evolves, base stats, and what it learns by level.
-- **The cover**: 32 miniatures at a time, with filters by seen, caught or missing, type and first letter. SELECT opens the game's own Pokedex.
+- **The cover**: 32 miniatures at a time, with filters by seen, caught or missing, type and first letter, and an order by name, height or weight.
 - **Two more looks**: a field notebook and a dark case, key items the gym leaders give.
 - The option, DEX STYLE, is on the ADVANCE DEX page of OPTIONS, kept per save.
 

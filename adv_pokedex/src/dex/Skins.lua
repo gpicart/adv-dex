@@ -9,7 +9,8 @@
 --   theme(game)      the colours the shared parts use;
 --   spot(view)       where an entry's page has the Pokemon, { x, y, scale }
 --                    of its picture, or nil on one without it;
---   cover(ui, view), entry(ui, view)   draw them.
+--   cover(ui, view), entry(ui, view)   draw them;
+--   filters(ui, view, title)   draws what is behind the filters.
 local Skins = {}
 
 local function deviceEntry(m)
@@ -27,14 +28,14 @@ end
 
 function Skins.device(m)
   return { columns = 8, lines = 4, rows = m["dex.Pages"].ROWS, textWidth = 144, theme = m["dex.Device"].theme,
-    cover = m["dex.Cover"].draw, entry = deviceEntry(m),
+    cover = m["dex.Cover"].draw, entry = deviceEntry(m), filters = m["dex.Device"].filters,
     spot = function() return { x = 10, y = 29, scale = 1 } end }
 end
 
 function Skins.notebook(m)
   local Notebook, pages = m["dex.Notebook"], m["dex.NotebookPages"]
   return { columns = 5, lines = 3, rows = pages.ROWS, textWidth = 186, theme = Notebook.theme,
-    look = Notebook, cover = m["dex.NotebookList"].draw,
+    look = Notebook, filters = Notebook.filters, cover = m["dex.NotebookList"].draw,
     spot = function(view) return view.tab == "INFO" and { x = 27, y = 29, scale = 1 } or nil end,
     entry = function(ui, view)
       Notebook.draw(ui, view)
@@ -46,7 +47,7 @@ end
 function Skins.dark(m)
   local Dark, pages = m["dex.Dark"], m["dex.DarkPages"]
   return { columns = 4, lines = 4, rows = pages.ROWS, textWidth = 222, textOnA = true, theme = Dark.theme,
-    look = Dark, cover = m["dex.DarkList"].draw,
+    look = Dark, filters = Dark.filters, cover = m["dex.DarkList"].draw,
     spot = function(view) return view.tab ~= "EVO" and { x = 112, y = 18, scale = 2 } or nil end,
     entry = function(ui, view)
       Dark.draw(ui, view)
