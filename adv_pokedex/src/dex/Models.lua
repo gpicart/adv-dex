@@ -1,7 +1,8 @@
 -- The new Pokedex's other models are won: the gym leader who makes it a
 -- number of badges gives a key item for each, and using it changes DEX STYLE.
 -- The professor keeps the ones that did not fit in the bag, or that a save
--- from before the mod had the badges for.
+-- from before the mod had the badges for.  With the first of them comes the
+-- DEX CASE, for the look it had.
 local Models = {}
 
 Models.OWNER = "adv_pokedex:models"
@@ -11,12 +12,15 @@ Models.OWNER = "adv_pokedex:models"
 -- have 700 to 710, and TMs from 751.
 Models.ROWS = {
   { style = "notebook", item = "FIELD_NOTEBOOK", number = 900, name = "NOTEBOOK", badges = 4,
-    description = "A notebook for\nthe POKéDEX. Use\nit to swap looks.",
+    description = "A notebook for\nthe POKéDEX. Use\nit for its look.",
     used = "The POKéDEX now looks like the\nNOTEBOOK!" },
   { style = "dark", item = "DARK_CASE", number = 901, name = "DARK CASE", badges = 8,
-    description = "A dark case for\nthe POKéDEX. Use\nit to swap looks.",
+    description = "A dark case for\nthe POKéDEX. Use\nit for its look.",
     used = "The POKéDEX is now in its\nDARK CASE!" },
 }
+Models.CASE = { style = "device", item = "DEX_CASE", number = 902, name = "DEX CASE",
+  description = "The POKéDEX's own\ncase. Use it for\nits first look.",
+  used = "The POKéDEX is back in its\nown case!" }
 
 Models.EFFECT = "ADV_DEX_MODEL"
 
@@ -29,7 +33,9 @@ Models.PROFESSORS = PROFESSORS
 local TEXT = {
   leader = "That makes %d BADGES! You've earned\\nthis, too.",
   professor = "%d BADGES already! There is something\\nI have been keeping for you.",
-  after = "Use it from your BAG and the POKéDEX\\nwill take its look. Use it again to\\lgo back.",
+  after = "Use it from your BAG and the POKéDEX\\nwill take its look.",
+  case = "And this is the POKéDEX's own case.\\nUse it when you want to go back.",
+  already = "The POKéDEX looks like that already.",
   leaderFull = "Oh, your BAG is full. PROF. %s\\nwill keep it for you.",
   professorFull = "Your BAG is full.\\nCome back when there's room.",
 }
@@ -40,32 +46,43 @@ local function key(env, name) return ("%s:%s:%s"):format(Models.OWNER, env.regio
 
 local byNumber, byStyle = {}, {}
 for _, row in ipairs(Models.ROWS) do byNumber[row.number], byStyle[row.style] = row, row end
+byNumber[Models.CASE.number] = Models.CASE
 
--- What using one does: its look, or back to the device from it.
+-- What using one does: its look.  Who has no DEX CASE yet goes back with the
+-- one in use.
+--   env            has(number), as in `owns`
 --   style(value)   DEX STYLE's value, set first when `value` is given
-function Models.use(style, number)
+function Models.use(env, style, number)
   local row = byNumber[number]
   if not row then return "failed" end
   if style() == row.style then
-    style("device")
-    return "kept", { "The POKéDEX has its own look again." }
+    if row == Models.CASE or env.has(Models.CASE.number) then return "kept", { TEXT.already } end
+    row = Models.CASE
   end
   style(row.style)
   return "kept", { row.used }
 end
 
--- The key items, in `content` (mod.content).  Returns the ids refused.
-function Models.register(content, style)
+-- The key items, in `content` (mod.content); `env` and `style` as in `use`.
+-- Returns the ids refused.
+function Models.register(content, env, style)
   local refused = {}
   content.item_effects:register(Models.EFFECT, {
-    field = true, battle = false, use = function(ctx) return Models.use(style, ctx.item.id) end,
+    field = true, battle = false, use = function(ctx) return Models.use(env, style, ctx.item.id) end,
   })
-  for _, row in ipairs(Models.ROWS) do
+  for _, row in ipairs(Models.items()) do
     local ok, reason = content.items:register(row.item, { name = row.name, index = row.number, price = 0,
       pocket = "KEY_ITEMS", effect = Models.EFFECT, description = row.description })
     if not ok then refused[#refused + 1] = row.item .. " (" .. tostring(reason) .. ")" end
   end
   return refused
+end
+
+-- The rows of every item, the DEX CASE's with them.
+function Models.items()
+  local out = { Models.CASE }
+  for _, row in ipairs(Models.ROWS) do out[#out + 1] = row end
+  return out
 end
 
 -- Whether the save has a style: those with no item, always.
@@ -81,6 +98,7 @@ function Models.set(env, style, on, look)
   local row = assert(byStyle[style], "no model " .. tostring(style))
   env.save:set("model." .. style, on or nil)
   env.put(row.number, on)
+  if on then env.put(Models.CASE.number, true) end
   if not on and look() == style then look("device") end
 end
 
@@ -113,22 +131,28 @@ end
 -- The scripts by key that give `rows`, one at a time, and the first one's.
 --   who = { name, start, stop, after }: "leader" or "professor", the rows
 --   around the talk, and the script to go on to with nothing to give.
+-- The DEX CASE goes last, to who has none; with no room it comes later
+-- (`giveCase`).
 function Models.build(R, env, rows, who)
   local scripts, first, full = {}, who.after, key(env, who.name .. "Full")
   scripts[full] = R.append(R.say(full), who.stop)
+  local case, done = key(env, who.name .. "Case"), key(env, who.name .. "Done")
+  scripts[done] = R.append({}, who.stop)
+  scripts[case] = R.append(R.ifHas(Models.CASE.number, done), R.say(key(env, "case")))
+  R.append(R.append(scripts[case], R.give(Models.CASE.number, done)), who.stop)
   for i = #rows, 1, -1 do
     local row, name = rows[i], key(env, who.name .. "." .. rows[i].style)
     local script = R.append(R.ifHas(row.number, first), who.start)
     R.append(script, R.say(name))
     R.append(script, R.give(row.number, full))
     R.append(script, R.say(key(env, "after")))
-    scripts[name], first = R.append(script, who.stop), name
+    scripts[name], first = R.append(script, R.jump(case)), name
   end
   return scripts, first
 end
 
 local function writeTexts(env, bundle)
-  local texts = { after = TEXT.after, professorFull = TEXT.professorFull,
+  local texts = { after = TEXT.after, case = TEXT.case, professorFull = TEXT.professorFull,
     leaderFull = TEXT.leaderFull:format(PROFESSORS[env.state().family].name) }
   for _, row in ipairs(Models.ROWS) do
     for _, who in ipairs({ "leader", "professor" }) do texts[who .. "." .. row.style] = TEXT[who]:format(row.badges) end
@@ -196,12 +220,22 @@ local function prepare(env, bundle, talk)
   writeTexts(env, bundle)
 end
 
+-- The DEX CASE for a save that has another model and not that one: from before
+-- there was one, or with the bag full.
+local function giveCase(env)
+  if env.has(Models.CASE.number) then return end
+  for _, row in ipairs(Models.ROWS) do
+    if env.has(row.number) then return env.put(Models.CASE.number, true) end
+  end
+end
+
 -- What the leaders and the professor have to give now.  A leader's badge is
 -- counted before it is won: nobody else's talk gets there.
 function Models.refresh(R, env)
   for _, row in ipairs(Models.ROWS) do
     if env.has(row.number) then env.save:set("model." .. row.style, true) end
   end
+  giveCase(env)
   local bundle = env.state() and env.bundle()
   local talk = bundle and bundle.scripts and professorsTalk(env, bundle)
   if not talk or not bundle.scripts[talk] then return end

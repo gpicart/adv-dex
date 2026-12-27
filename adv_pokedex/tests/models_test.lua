@@ -18,12 +18,13 @@ local styles, items = {}, {}
 for _, pair in ipairs(Settings.byKey.dexStyle.values) do styles[pair[1]] = true end
 local current, effect = "device", nil
 local function style(value) current = value or current; return current end
+local held = {}
 local refused = Models.register({
   item_effects = { register = function(_, id, record) effect = record; return id == Models.EFFECT end },
   items = { register = function(_, id, record) items[id] = record; return true end },
-}, style)
+}, { has = function(number) return held[number] == true end }, style)
 check(#refused == 0, "none refused")
-for _, row in ipairs(Models.ROWS) do
+for _, row in ipairs(Models.items()) do
   local item, art = items[row.item], ItemArt.PICTURES[row.item]
   check(item.index == row.number and item.pocket == "KEY_ITEMS", row.item .. " is a key item")
   check(styles[row.style] ~= nil, row.style .. " is a DEX STYLE")
@@ -38,12 +39,18 @@ end
 local result, said = effect.use({ item = { id = 900 } })
 check(result == "kept" and current == "notebook" and said[1]:find("NOTEBOOK"), "used: the notebook")
 effect.use({ item = { id = 900 } })
-check(current == "device", "again: the device")
-
+check(current == "device", "again, without the DEX CASE: the device")
+held[902] = true
 effect.use({ item = { id = 900 } })
+result, said = effect.use({ item = { id = 900 } })
+check(result == "kept" and current == "notebook" and said[1]:find("already"), "again, with it: nothing changes")
 effect.use({ item = { id = 901 } })
 check(current == "dark", "the other one over it: the dark")
-effect.use({ item = { id = 901 } })
+effect.use({ item = { id = 902 } })
+check(current == "device", "the DEX CASE: the device")
+style("game")
+effect.use({ item = { id = 902 } })
+check(current == "device", "and from the game's own too")
 
 -- Who gives it.  Two leaders: one's talk ends in the script of the badge, the
 -- other's in the one it jumps to.
@@ -65,6 +72,7 @@ local env = {
   mapId = function(name) return "EM_" .. name end, toText = function(text) return text end,
   flagId = function(name) return 100 + tonumber(name:match("BADGE(%d+)")) end,
   has = function(number) return bag[number] == true end,
+  put = function(number, on) bag[number] = on or nil end,
 }
 local function enter() handlers["map.entered"]() end
 Models.install(R, env, { on = function(_, name, fn) handlers[name] = fn end })
@@ -80,7 +88,11 @@ check(scripts[LEADER][1].op == "return" and scripts.birch == own, "the third bad
 state.badges = 3
 enter()
 local gift = scripts[scripts[LEADER][1].target]
-check(gift[1].op == "checkitem" and gift[1][1] == 900 and gift[#gift].op == "return", "the fourth does, once")
+check(gift[1].op == "checkitem" and gift[1][1] == 900, "the fourth does, once")
+local case = scripts[gift[#gift].target]
+check(case[1][1] == 902 and case[6][2] == 902 and case[#case].op == "return",
+  "and the DEX CASE after it, to who has none")
+check(not bag[902], "nobody has it before")
 check(bundle.text[LEADER .. ".notebook"]:find("4 BADGES"), "the leader says why")
 check(scripts.birch == own and not Models.news(env), "nothing at the professor's before")
 check(not Models.owns(env, "notebook") and Models.owns(env, "device") and Models.owns(env, "game"), "not won yet")
@@ -98,6 +110,7 @@ check(not Models.news(env), "collected")
 enter()
 bag[900] = nil
 enter()
+check(bag[902], "a save with the NOTEBOOK has the DEX CASE")
 check(Models.owns(env, "notebook") and scripts.birch == own and scripts[LEADER][1].op == "return",
   "once had, not given twice, wherever it is")
 
@@ -113,7 +126,6 @@ check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_pokedex:model
   "a save with the eight: the professor has both, one after the other")
 
 -- What a test asks for.
-function env.put(number, on) bag[number] = on or nil end
 style("notebook")
 Models.set(env, "notebook", true, style)
 check(Models.owns(env, "notebook") and bag[900], "a test has the notebook")
