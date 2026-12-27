@@ -29,17 +29,26 @@ local function scrollbar(ui, view)
   ui.box(view.accent.light, 126, 24 + math.floor((116 - h) * roster.top / (lines - roster.rows) + 0.5), 3, h, 1)
 end
 
-local function foot(ui, view)
-  local roster, x = view.roster, 0
-  local room = #roster.values.dex > 2 and 9 or 14
-  ui.box(view.look.BLACK, 0, 145, 240, 15)
-  for i, name in ipairs(roster.values.dex) do
-    local w = ui.width(name, true) + room
-    view.look.word(ui, view, name, x, w, i == roster.pick.dex and view.accent.main)
-    x = x + w
+-- Where the dexes' names go, each { name, x, w }, and the ball of the caught
+-- ones after them.
+function List.tabs(names, width)
+  local room, x, out = #names > 3 and 7 or #names > 2 and 9 or 14, 0, {}
+  for i, name in ipairs(names) do
+    out[i] = { name = name, x = x, w = width(name) + room }
+    x = x + out[i].w
   end
-  view.device.ball(ui, view.icons, 116, 149)
-  ui.text(tostring(roster.caught), 127, 146, ui.WHITE, true)
+  return out, math.max(116, x + 3)
+end
+
+local function foot(ui, view)
+  local roster = view.roster
+  local tabs, ball = List.tabs(roster.values.dex, function(name) return ui.width(name, true) end)
+  ui.box(view.look.BLACK, 0, 145, 240, 15)
+  for i, tab in ipairs(tabs) do
+    view.look.word(ui, view, tab.name, tab.x, tab.w, i == roster.pick.dex and view.accent.main)
+  end
+  view.device.ball(ui, view.icons, ball, 149)
+  ui.text(tostring(roster.caught), ball + 11, 146, ui.WHITE, true)
   ui.textTo(236, "START FILTER", 146, roster:filtered() and view.look.GUEST or view.look.SOFT)
 end
 

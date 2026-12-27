@@ -20,18 +20,32 @@ local function shell(ui, view)
   device.lights(ui, theme, 22, 11)
 end
 
+-- Where the dexes' names go, each { name, x, w }, and the ball of the caught
+-- ones after them.  Four take the room between the lamps and the edge.
+function Cover.tabs(names, width)
+  local tight = #names > 3
+  local x, room, gap = #names > 2 and 66 or 82, 14, 3
+  if tight then x, room, gap = 64, 8, 2 end
+  local out = {}
+  for i, name in ipairs(names) do
+    local w = width(name) + room
+    out[i] = { name = name, x = x, w = w }
+    x = x + w + gap
+  end
+  return out, tight and 206 or 197
+end
+
 -- The dexes' names, the one on show lit, and how many of it are caught.
 local function head(ui, view)
   local roster = view.roster
-  local x = #roster.values.dex > 2 and 66 or 82
-  for i, name in ipairs(roster.values.dex) do
-    local w, on = ui.width(name, true) + 14, i == roster.pick.dex
-    ui.box(on and view.theme.page or view.theme.dark, x, 3, w, 14, 3)
-    view.device.middle(ui, name, x + math.floor(w / 2), 3, on and ui.INK or view.theme.light)
-    x = x + w + 3
+  local tabs, ball = Cover.tabs(roster.values.dex, function(name) return ui.width(name, true) end)
+  for i, tab in ipairs(tabs) do
+    local on = i == roster.pick.dex
+    ui.box(on and view.theme.page or view.theme.dark, tab.x, 3, tab.w, 14, 3)
+    view.device.middle(ui, tab.name, tab.x + math.floor(tab.w / 2), 3, on and ui.INK or view.theme.light)
   end
-  view.device.ball(ui, view.icons, 197, 6)
-  ui.text(tostring(roster.caught), 207, 3, ui.WHITE, true, SHADE)
+  view.device.ball(ui, view.icons, ball, 6)
+  ui.text(tostring(roster.caught), ball + 10, 3, ui.WHITE, true, SHADE)
 end
 
 local function glass(ui, view)
