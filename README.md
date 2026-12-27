@@ -11,8 +11,8 @@ Lets you catch all 386 Pokemon in one save, without trading. For Ruby, Sapphire,
 - Pokemon from the other versions of your region appear in the wild, about one encounter in four. With WILD on NATIONAL they come from every region, and that is how you get to 386.
 - All the legendaries can be caught. Some are on the map, and for the event islands a sailor gives you the tickets. If you faint one or run, it stays there.
 - Trade evolutions work by level or by using the item. There is a clerk who sells those items.
-- A DexNav shows the wild Pokemon of the map you are on, with rates and levels. You can call one, and chaining it gives better IVs, an egg move and more shiny rolls.
-- A new Pokedex shows each Pokemon's stats, evolutions and moves, and where to find it in your save, on a map of the region. You can filter it by type, letter or what you are missing, and see each Pokemon's size beside you. Two gym leaders give you other designs for it.
+- A DexNav shows the wild Pokemon of the map you are on, with rates and levels. You can call one, and chaining it gives something every 5: three perfect IVs at 15, an egg move at 20 and the best shiny odds at 35.
+- A new Pokedex shows each Pokemon's stats, evolutions and moves, and where to find it in your save, on a map of the region. You can filter it by type, letter or what you are missing, and see each Pokemon's size beside you. Two gym leaders give you other designs for it, and the DEX CASE takes it back to the first one.
 - You can change the shiny odds. The default is 1 in 512.
 - Some Pokemon appear more at night and others by day.
 
