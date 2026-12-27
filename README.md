@@ -18,6 +18,15 @@ Lets you catch all 386 Pokemon in one save, without trading. For Ruby, Sapphire,
 
 You can change all of this on the ADVANCE DEX page of OPTIONS. Each save has its own settings.
 
+## New in the Pokedex
+
+These are finished, but the latest Release may not have them yet. The [CHANGELOG](CHANGELOG.md) says which version brings each one.
+
+- WHERE is a map of the region with every place of the Pokemon lit: red on land, blue in the water, orange for gifts, swaps and legendaries.
+- The filters have a page of their own: type, first letter, caught or missing, and the order, by name, height or weight.
+- SELECT on INFO shows the Pokemon beside you, each at its size.
+- Catching a new Pokemon opens its page in this Pokedex.
+
 ## The mods
 
 Advance Dex is a pack of five mods. You can also install them one by one. Each page has the details:
