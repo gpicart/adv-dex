@@ -89,6 +89,30 @@ function Device.lights(ui, theme, x, y)
   end
 end
 
+-- The device closed, under its list and its filters.
+function Device.shell(ui, view)
+  local theme = view.theme
+  Device.gradient(ui, theme.top, theme.mid, 0, 0, 240, 160)
+  ui.box(theme.dark, 0, 0, 9, 160)
+  for y = 6, 150, 24 do
+    ui.box(mix(theme.shell, WHITE, 0.1), 2, y, 5, 16, 2)
+    ui.box(theme.light, 2, y, 1, 16)
+  end
+  ui.box(theme.dark, 238, 0, 2, 160)
+  ui.box(theme.light, 9, 0, 229, 1)
+  Device.lights(ui, theme, 22, 11)
+end
+
+-- What is behind the filters (Filters.lua).
+function Device.filters(ui, view, title)
+  local theme = view.theme
+  Device.shell(ui, view)
+  ui.box(theme.dark, 12, 19, 224, 137, 4)
+  ui.box(theme.page, 13, 20, 222, 135, 3)
+  ui.text(title, 68, 1, ui.WHITE, false, TEXT_SHADE)
+  ui.textTo(234, "SELECT CLEAR", 3, ui.WHITE)
+end
+
 -- The first type that is not Normal gives the picture its colour.
 local function mainColor(types) return Device.typeColor(types[1] == 0 and types[2] or types[1]) end
 
@@ -153,7 +177,7 @@ function Device.draw(ui, view)
   ui.box(theme.dark, 84, 0, 156, 160)
   tabs(ui, view)
   ui.box(theme.page, 86, 19, 152, 126, 3)
-  ui.text(view.fresh and "NEW ENTRY" or "SELECT ORIGINAL", 90, 146, theme.light, true)
+  if view.fresh then ui.text("NEW ENTRY", 90, 146, theme.light, true) end
   ui.text("{B_BUTTON} BACK", 201, 146, ui.WHITE, true)
 end
 

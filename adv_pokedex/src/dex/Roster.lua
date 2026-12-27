@@ -1,27 +1,24 @@
 -- The closed Pokedex's list: which Pokemon are on the cover, in what order,
--- under which filters, and where the cursor is.  Pure Lua.
+-- under which filters (Filters.lua), and where the cursor is.  Pure Lua.
 local Roster = {}
 Roster.__index = Roster
 
--- The filters' rows, in the panel's order.  Each one's values are told by
--- `values(roster)`; the first is no filter.
+-- What each filter and the order can be; the first is none.
 local SHOW = { "ALL", "SEEN", "CAUGHT", "MISSING" }
+local ORDER = { "NUMBER", "A TO Z", "TALL", "SMALL", "HEAVY", "LIGHT" }
 local LETTERS = { "ANY" }
 for code = 65, 90 do LETTERS[#LETTERS + 1] = string.char(code) end
-Roster.FILTERS = {
-  { key = "dex", label = "POKEDEX" }, { key = "show", label = "SHOW" }, { key = "type", label = "TYPE" },
-  { key = "letter", label = "LETTER" },
-}
+local PICKS = { "show", "type", "letter", "order" }
 
 -- env = { dexes = { { name, species = { ... } } ... }, state(species),
---         types(species), name(species), typeNames = { { id, name } ... },
+--         types(species), name(species), size(species) (height, weight), typeNames = { { id, name } ... },
 --         columns, rows: how many are on the screen }
 function Roster.new(env)
   local self = setmetatable({ env = env, at = 1, top = 0, columns = env.columns, rows = env.rows }, Roster)
-  self.values = { dex = {}, show = SHOW, type = { "ANY" }, letter = LETTERS }
+  self.values = { dex = {}, show = SHOW, type = { "ANY" }, letter = LETTERS, order = ORDER }
   for i, dex in ipairs(env.dexes) do self.values.dex[i] = dex.name end
   for i, def in ipairs(env.typeNames) do self.values.type[i + 1] = def[2] end
-  self.pick = { dex = 1, show = 1, type = 1, letter = 1 }
+  self.pick = { dex = 1, show = 1, type = 1, letter = 1, order = 1 }
   self:refresh()
   return self
 end
@@ -55,14 +52,62 @@ function Roster:refresh()
       self.list[#self.list + 1], self.numbers[species] = species, number
     end
   end
+  self:sort()
+  self:findSome()
   self:go(1)
   if kept then self:find(kept) end
+end
+
+-- What the order in hand goes by, or nil for one whose name or size the
+-- player has not been told.
+function Roster:rank(species)
+  local order, state = ORDER[self.pick.order], self.env.state(species)
+  if order == "A TO Z" then return state ~= "unseen" and self.env.name(species) or nil end
+  if state ~= "caught" then return nil end
+  local height, weight = self.env.size(species)
+  return ({ TALL = -height, SMALL = height, HEAVY = -weight, LIGHT = weight })[order]
+end
+
+-- The list in its order; those with no rank go last, by number.
+function Roster:sort()
+  if self.pick.order == 1 then return end
+  local ranks, numbers = {}, self.numbers
+  for _, species in ipairs(self.list) do ranks[species] = self:rank(species) end
+  table.sort(self.list, function(a, b)
+    local first, second = ranks[a], ranks[b]
+    if first and second and first ~= second then return first < second end
+    if (first == nil) ~= (second == nil) then return first ~= nil end
+    return numbers[a] < numbers[b]
+  end)
+end
+
+-- `some`: the types and letters, by their place among the values, that
+-- would find a Pokemon with the other filters as they are.
+function Roster:findSome()
+  self.some = { type = {}, letter = {} }
+  local places, pick = {}, self.pick
+  for i, def in ipairs(self.env.typeNames) do places[def[1]] = i + 1 end
+  local type, letter = pick.type, pick.letter
+  for _, species in ipairs(self.env.dexes[pick.dex].species) do
+    if self.env.state(species) ~= "unseen" then
+      pick.type = 1
+      if self:fits(species) then
+        for _, id in ipairs(self.env.types(species)) do self.some.type[places[id] or 0] = true end
+      end
+      pick.type, pick.letter = type, 1
+      if self:fits(species) then self.some.letter[self.env.name(species):byte() - 63] = true end
+      pick.letter = letter
+    end
+  end
 end
 
 function Roster:species() return self.list and self.list[self.at] end
 function Roster:number(species) return self.numbers[species] end
 function Roster:filtered()
-  return self.pick.show > 1 or self.pick.type > 1 or self.pick.letter > 1
+  for _, key in ipairs(PICKS) do
+    if self.pick[key] > 1 then return true end
+  end
+  return false
 end
 
 -- The cursor on place `at`, its line on the screen.
@@ -98,16 +143,20 @@ function Roster:move(step)
   return self.at ~= before
 end
 
--- LEFT and RIGHT on a filter's row: its values go round.
+function Roster:set(key, value)
+  self.pick[key] = value
+  self:refresh()
+end
+
+-- The next value of a filter, or the one before: they go round.
 function Roster:turn(key, step)
   local count = #self.values[key]
-  self.pick[key] = (self.pick[key] - 1 + step) % count + 1
-  self:refresh()
+  self:set(key, (self.pick[key] - 1 + step) % count + 1)
   return count > 1
 end
 
 function Roster:clear()
-  self.pick.show, self.pick.type, self.pick.letter = 1, 1, 1
+  for _, key in ipairs(PICKS) do self.pick[key] = 1 end
   self:refresh()
 end
 

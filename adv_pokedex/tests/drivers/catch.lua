@@ -112,15 +112,14 @@ return function(game)
     check(untilTrue(function() return not ours() end, 200), key:upper() .. " leaves the entry")
   end
 
-  -- With DEVICE: its tabs, SELECT and A.
+  -- With DEVICE: its tabs and A.
   local function device(name)
     local species = catch(name)
     if not (species and check(reading(), name .. ": the new Pokedex's entry opens")) then return end
     check(view().species == species and view().caught and view().fresh, "it is its own, caught")
     shot("device")
-    press("select")
     press("down")
-    check(reading() and view().species == species, "SELECT and DOWN stay")
+    check(reading() and view().species == species, "DOWN stays")
     for _, tab in ipairs({ "WHERE", "STATS", "EVO", "MOVES" }) do
       press("right")
       check(view().tab == tab, "RIGHT: " .. tab)

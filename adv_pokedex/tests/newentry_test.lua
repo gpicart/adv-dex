@@ -89,9 +89,8 @@ local function newPage(textOnA)
 end
 local function press(page, key) page.handleInput({ wasPressed = function(_, button) return button == key end }) end
 local page = newPage(false)
-press(page, "select")
 press(page, "down")
-check(left == 0 and page.view.species == 4, "SELECT, UP and DOWN do nothing there")
+check(left == 0 and page.view.species == 4, "UP and DOWN do nothing there")
 press(page, "a")
 check(left == 1, "A on INFO leaves")
 press(page, "left")

@@ -3,8 +3,8 @@
 --
 -- A mod with regions exports `pokedexBooks()`: the books to show now, the
 -- player's region first, each { id, name, game, family, last, numberOf(species),
--- owns(mapId), open() }.  `game` and `family` are whose tables it is like
--- ("firered" and "frlg"), and open() has the game's own Pokedex on it.
+-- owns(mapId) }.  `game` and `family` are whose tables it is like
+-- ("firered" and "frlg").
 local Books = {}
 Books.__index = Books
 

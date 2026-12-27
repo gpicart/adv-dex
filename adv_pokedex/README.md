@@ -12,13 +12,13 @@ It works alone, and it is one of the parts of [Advance Dex](https://github.com/g
 
 ## The Pokedex
 
-With DEX STYLE on DEVICE the Pokedex is a new one, in the colour of the game you play. GAME leaves the game's own.
+With DEX STYLE on DEVICE the Pokedex is a new one, in the colour of the game you play. GAME leaves the game's own, with its AREA and SIZE pages and its habitats.
 
 It opens closed, with its list on the cover: 32 miniatures at a time, the ones you have never seen as grey shapes and the caught ones with a ball. A swipes the cover away and shows the entry of the one under the cursor; B brings it back.
 
-**START** opens the filters: all, seen, caught or missing; the type; the first letter; and, once you have the National Pokedex, which of the two is on the cover (in Ruby, Sapphire and Emerald, L and R too). SELECT clears them. The type and the letter leave the unseen ones out.
+**START** or **SELECT** opens the filters, on a page of their own: all, seen, caught or missing; the type; the first letter; the order (by number, by name, or the tallest, smallest, heaviest or lightest first); and, once you have the National Pokedex, which of them is on the cover (in Ruby, Sapphire and Emerald, L and R too). A picks one, a type or a letter picked again is let go, and at the foot you see how many fit and the first of them. The types and letters that would find none are pale. SELECT clears them all and B goes back to the list.
 
-**SELECT** opens the game's own Pokedex, with its habitats, orders and search; inside an entry, the game's own entry of that Pokemon. B comes back.
+The type and the letter leave the unseen ones out. In an order by name they go last, and by size so do those you have not caught.
 
 | Tab | What it says |
 | --- | --- |
@@ -28,7 +28,7 @@ It opens closed, with its list on the cover: 32 miniatures at a time, the ones y
 | EVO | The whole family and how each one evolves |
 | MOVES | What it learns by level, with type and power |
 
-- Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), B goes back to the cover and SELECT opens the game's own entry, with its AREA, CRY and SIZE.
+- Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), and B goes back to the cover.
 - What [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md)'s WILD put in the game is in orange. A place with several floors is one row, with its best floor's share.
 - INFO, STATS and MOVES wait until you catch it; WHERE and EVO help from the moment you see it.
 

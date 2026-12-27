@@ -1,7 +1,7 @@
 -- The new Pokedex's entry: one Pokemon and its five tabs.  LEFT and RIGHT
--- turn the tabs, UP and DOWN go through the list it was opened from, A is
--- the next page or its cry, and SELECT the game's own entry.  The one of a
--- new catch (NewEntry.lua) is alone, and A leaves it once all is read.
+-- turn the tabs, UP and DOWN go through the list it was opened from, and A
+-- is the next page or its cry.  The one of a new catch (NewEntry.lua) is
+-- alone, and A leaves it once all is read.
 local Entry = {}
 
 Entry.TABS = { "INFO", "WHERE", "STATS", "EVO", "MOVES" }
@@ -71,10 +71,10 @@ local function nextPage(view)
 end
 
 -- The entry as a screen: { draw, handleInput }.
---   list = { species = { ... }, at, number(species), back(at), original(at), game }:
---   the Pokemon to go through, the first one shown, their numbers, and what B
---   and SELECT leave to, and the game whose colours it has; `fresh`, a new
---   catch's, with no `original`; `skin`, its model's look (Skins.lua).
+--   list = { species = { ... }, at, number(species), back(at), game }:
+--   the Pokemon to go through, the first one shown, their numbers, what B
+--   leaves to, and the game whose colours it has; `fresh`, a new catch's;
+--   `skin`, its model's look (Skins.lua).
 function Entry.screen(m, env, list, skin)
   local view = Entry.view(m, env, list, skin)
   local screen = { view = view, at = list.at }
@@ -89,21 +89,20 @@ function Entry.screen(m, env, list, skin)
     env.sound("SE_SELECT")
     env.cry(species)
   end
-  local function leave(way)
-    if not list[way] then return end
+  local function leave()
     env.sound("SE_SELECT")
-    list[way](screen.at)
+    list.back(screen.at)
   end
   local function confirm()
     if nextPage(view) then return env.sound("SE_SELECT") end
-    if view.fresh then leave("back") else env.cry(view.species) end
+    if view.fresh then leave() else env.cry(view.species) end
   end
   local function sideways(step)
     turn(view, step)
     env.sound("SE_SELECT")
   end
   local BUTTONS = {
-    { "b", leave, "back" }, { "select", leave, "original" }, { "a", confirm },
+    { "b", leave }, { "a", confirm },
     { "left", sideways, -1 }, { "right", sideways, 1 }, { "up", go, -1 }, { "down", go, 1 },
   }
 

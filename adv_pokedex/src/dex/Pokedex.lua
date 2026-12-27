@@ -1,6 +1,6 @@
 -- The new Pokedex: closed, with the list on its cover, a swipe to the entry
--- of the one chosen (Entry.lua), and the filters on START.  How it looks is
--- its model's (Skins.lua).
+-- of the one chosen (Entry.lua), and the filters on START or SELECT
+-- (Filters.lua).  How it looks is its model's (Skins.lua).
 local Pokedex = {}
 
 Pokedex.LAYER = "adv_pokedex"
@@ -30,11 +30,8 @@ end
 local function coverView(m, env, roster, skin)
   local view = { device = m["dex.Device"], icons = m["shared.Icons"], roster = roster, state = env.state,
     typesOf = env.Pokemon.types, look = skin.look,
-    sceneOf = env.scene, filters = {} }
+    sceneOf = env.scene }
   function view.nameOf(species) return env.state(species) == "unseen" and "?????" or env.Pokemon.name(species) end
-  for _, filter in ipairs(m["dex.Roster"].FILTERS) do
-    if filter.key ~= "dex" or #roster.values.dex > 1 then view.filters[#view.filters + 1] = filter end
-  end
   return view
 end
 
@@ -48,24 +45,21 @@ local function newRoster(m, env, skin, dexes)
     if id ~= 9 and (id < 18 or env.hasFairy()) then names[#names + 1] = { id, m["dex.Device"].TYPES[id][1] } end
   end
   return m["dex.Roster"].new({ dexes = dexes, state = env.state, types = env.Pokemon.types,
-    name = env.Pokemon.name, typeNames = names, columns = skin.columns, rows = skin.lines })
+    name = env.Pokemon.name, size = env.size, typeNames = names, columns = skin.columns, rows = skin.lines })
 end
 
--- The filters' panel: UP and DOWN choose the row, LEFT and RIGHT its value.
-local function filterInput(screen, env, input)
-  local roster, rows = screen.roster, screen.view.filters
-  if input:wasPressed("select") then
-    roster:clear()
-  elseif input:wasPressed("b") or input:wasPressed("a") or input:wasPressed("start") then
+local function filterInput(m, env, screen, input)
+  local Filters = m["dex.Filters"]
+  if input:wasPressed("b") or input:wasPressed("start") then
     screen.filter = nil
+  elseif input:wasPressed("select") then
+    screen.roster:clear()
+  elseif input:wasPressed("a") then
+    Filters.pick(screen.filter)
   else
     local across, down = direction(screen, input)
     if not across then return end
-    if across ~= 0 then
-      roster:turn(rows[screen.filter].key, across)
-    else
-      screen.filter = (screen.filter - 1 + down) % #rows + 1
-    end
+    Filters.move(screen.filter, across, down)
   end
   env.sound("SE_SELECT")
 end
@@ -73,6 +67,12 @@ end
 local function drawCover(env, screen)
   screen.view.theme = screen.skin.theme(gameOf(env, onCover(screen)))
   screen.skin.cover(env.ui, screen.view)
+  love.graphics.setColor(1, 1, 1, 1)
+end
+
+local function drawFilters(m, env, screen)
+  screen.view.theme = screen.skin.theme(gameOf(env, onCover(screen)))
+  m["dex.Filters"].draw(env.ui, screen.view, screen.filter, screen.skin.filters)
   love.graphics.setColor(1, 1, 1, 1)
 end
 
@@ -94,10 +94,6 @@ local function open(m, env, screen)
     roster:find(species[i])
     swipe(m, env, screen, false)
   end
-  function list.original(i)
-    if dex.book then dex.book.open() end
-    env.originalEntry(species[i], dex.national)
-  end
   screen.entry = m["dex.Entry"].screen(m, env, list, screen.skin)
   swipe(m, env, screen, true)
 end
@@ -113,13 +109,8 @@ local function coverInput(m, env, screen, input)
   local roster = screen.roster
   if input:wasPressed("b") then return close(env, screen) end
   if input:wasPressed("a") then return open(m, env, screen) end
-  if input:wasPressed("select") then
-    local dex = onCover(screen)
-    if dex.book then dex.book.open() end
-    return env.original()
-  end
-  if input:wasPressed("start") then
-    screen.filter = 1
+  if input:wasPressed("start") or input:wasPressed("select") then
+    screen.filter = m["dex.Filters"].new(roster)
     return env.sound("SE_SELECT")
   end
   local turn = input:wasPressed("l") and -1 or input:wasPressed("r") and 1
@@ -142,9 +133,9 @@ function Pokedex.screen(m, env, onClose)
   function screen.draw()
     if screen.swipe then return m["dex.Swipe"].draw(screen.swipe) end
     if screen.entry then return screen.entry.draw() end
+    if screen.filter then return drawFilters(m, env, screen) end
     drawCover(env, screen)
     if screen.news then m["dex.Cover"].drawNews(env.ui, screen.view, screen.news) end
-    if screen.filter then m["dex.Cover"].drawFilters(env.ui, screen.view, screen.filter) end
     love.graphics.setColor(1, 1, 1, 1)
   end
   function screen.update(dt)
@@ -155,7 +146,7 @@ function Pokedex.screen(m, env, onClose)
   function screen.handleInput(input)
     if screen.swipe then return end
     if screen.entry then return screen.entry.handleInput(input) end
-    if screen.filter then return filterInput(screen, env, input) end
+    if screen.filter then return filterInput(m, env, screen, input) end
     if screen.news and input:wasPressed("a") then
       screen.news = nil
       return env.sound("SE_SELECT")
