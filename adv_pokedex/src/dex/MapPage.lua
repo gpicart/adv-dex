@@ -12,8 +12,6 @@ local LIT = { water = { 40, 112, 248 }, land = { 240, 64, 56 }, special = { 248,
 local NIGHT = { 10, 14, 40 }
 -- How dark the map is with places on it, and with none.
 local DIM, EMPTY = 0.22, 0.55
--- Room out of the map for the mark of a place at its edge.
-local PAST = 3
 local BLINK = 0.5
 -- The bar of the regions, and the names of the ones without the Pokemon.
 local BAR, GREY = 14, { 124, 130, 158 }
@@ -32,14 +30,17 @@ function MapPage.scroll(box, place, atlas)
   local function by(sum, whole, size)
     local middle = count > 0 and sum / count * atlas.SQUARE or whole / 2
     if size >= whole then return math.floor((whole - size) / 2) end
-    return math.max(-PAST, math.min(whole + PAST - size, math.floor(middle - size / 2)))
+    return math.max(0, math.min(whole - size, math.floor(middle - size / 2)))
   end
   return by(x, atlas.WIDTH, box.w), by(y, atlas.HEIGHT, box.h)
 end
 
--- A line `thick` wide around squares, `gap` pixels out of them.
-local function outline(ui, squares, x0, y0, rgb, gap, thick)
+-- A line `thick` wide around squares, `gap` pixels out of them, and never out
+-- of the map.
+local function outline(ui, atlas, squares, x0, y0, rgb, gap, thick)
   local has = {}
+  local function across(x) return math.max(x0, math.min(x0 + atlas.WIDTH - thick, x)) end
+  local function down(y) return math.max(y0, math.min(y0 + atlas.HEIGHT - thick, y)) end
   for _, one in ipairs(squares) do has[one.y * 64 + one.x] = true end
   for _, one in ipairs(squares) do
     local x, y = x0 + one.x * 8, y0 + one.y * 8
@@ -48,9 +49,11 @@ local function outline(ui, squares, x0, y0, rgb, gap, thick)
       local dx, dy = side[1], side[2]
       if not has[(one.y + dy) * 64 + one.x + dx] then
         if dx ~= 0 then
-          ui.box(rgb, dx < 0 and x - gap or x + 8 + gap - thick, y - out(0, -1), thick, 8 + out(0, -1) + out(0, 1))
+          ui.box(rgb, across(dx < 0 and x - gap or x + 8 + gap - thick), y - out(0, -1), thick,
+            8 + out(0, -1) + out(0, 1))
         else
-          ui.box(rgb, x - out(-1, 0), dy < 0 and y - gap or y + 8 + gap - thick, 8 + out(-1, 0) + out(1, 0), thick)
+          ui.box(rgb, x - out(-1, 0), down(dy < 0 and y - gap or y + 8 + gap - thick),
+            8 + out(-1, 0) + out(1, 0), thick)
         end
       end
     end
@@ -78,7 +81,9 @@ local function light(ui, view, places, hand, x0, y0)
       end
     end
   end
-  for kind, shape in pairs(shapes) do outline(ui, shape, x0, y0, view.device.mix(LIT[kind], WHITE, 0.6), 0, 1) end
+  for kind, shape in pairs(shapes) do
+    outline(ui, view.atlas, shape, x0, y0, view.device.mix(LIT[kind], WHITE, 0.6), 0, 1)
+  end
   for i = #places, 1, -1 do
     local place = places[i]
     for _, square in ipairs(place ~= hand and place.squares or {}) do
@@ -87,9 +92,7 @@ local function light(ui, view, places, hand, x0, y0)
   end
 end
 
-local function mark(ui, place, x0, y0, isOn)
-  outline(ui, place.squares, x0, y0, INK, 3, 1)
-  outline(ui, place.squares, x0, y0, WHITE, 2, 2)
+local function mark(ui, atlas, place, x0, y0, isOn)
   for _, square in ipairs(place.squares) do
     local x, y = x0 + square.x * 8, y0 + square.y * 8
     if square.inside then
@@ -99,6 +102,8 @@ local function mark(ui, place, x0, y0, isOn)
       tint(isOn and YELLOW or LIT[place.kind], 0.6, x, y, 8, 8)
     end
   end
+  outline(ui, atlas, place.squares, x0, y0, INK, 3, 1)
+  outline(ui, atlas, place.squares, x0, y0, WHITE, 2, 2)
 end
 
 local function label(ui, view, text, middle, y)
@@ -107,26 +112,17 @@ local function label(ui, view, text, middle, y)
   view.device.middle(ui, text, middle, y, WHITE)
 end
 
--- The map goes on a little out of its edges, whose own line is left out.
-local EDGE = 2
-local function drawPicture(atlas, page, x, y)
-  local picture, wide, tall = atlas.picture(page), atlas.WIDTH - 2 * EDGE, atlas.HEIGHT - 2 * EDGE
-  local inner, more = love.graphics.newQuad(EDGE, EDGE, wide, tall, picture:getDimensions()), 2 * (PAST + EDGE)
-  love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(picture, inner, x - PAST, y - PAST, 0, (wide + more) / wide, (tall + more) / tall)
-  love.graphics.draw(picture, inner, x + EDGE, y + EDGE)
-end
-
 local function drawMap(ui, view, box, spots)
   local atlas, hand = view.atlas, spots:place()
   local page, places = spots:open()
   local dx, dy = MapPage.scroll(box, hand, atlas)
   local x0, y0, empty = box.x - dx, box.y - dy, spots:empty()
   view.within(box.x, box.y, box.w, box.h, function()
-    drawPicture(atlas, page, x0, y0)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.draw(atlas.picture(page), x0, y0)
     tint(NIGHT, empty and EMPTY or DIM, box.x, box.y, box.w, box.h)
     light(ui, view, places, hand, x0, y0)
-    if hand and hand.page then mark(ui, hand, x0, y0, love.timer.getTime() % (2 * BLINK) < BLINK) end
+    if hand and hand.page then mark(ui, atlas, hand, x0, y0, love.timer.getTime() % (2 * BLINK) < BLINK) end
     if empty then label(ui, view, empty, box.x + math.floor(box.w / 2), box.y + math.floor(box.h / 2) - 7) end
     if #atlas.pages > 1 and #spots.regions == 1 then
       label(ui, view, page.name, box.x + box.w - 8 - math.floor(ui.width(page.name, true) / 2), box.y + box.h - 16)

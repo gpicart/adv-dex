@@ -48,7 +48,7 @@ end
 function Skins.device(m)
   return { columns = 8, lines = 4, rows = m["dex.Pages"].ROWS, textWidth = 144, theme = m["dex.Device"].theme,
     cover = m["dex.Cover"].draw, entry = deviceEntry(m), sheet = m["dex.Device"].sheet,
-    map = { x = 6, y = 20, w = 228, h = 115, foot = { x = 9, y = 136, right = 231 } }, mapFrame = m["dex.Device"].wide,
+    map = { x = 8, y = 20, w = 224, h = 115, foot = { x = 9, y = 136, right = 231 } }, mapFrame = m["dex.Device"].wide,
     size = { x = 18, y = 25, w = 212, floor = 118 },
     spot = function(view) return not view.onMap() and { x = 10, y = 29, scale = 1 } or nil end }
 end
@@ -75,7 +75,7 @@ function Skins.dark(m)
   local Dark, pages = m["dex.Dark"], m["dex.DarkPages"]
   return { columns = 4, lines = 4, rows = pages.ROWS, textWidth = 222, textOnA = true, theme = Dark.theme,
     look = Dark, sheet = Dark.sheet, cover = m["dex.DarkList"].draw,
-    map = { x = 6, y = 20, w = 228, h = 103, foot = { x = 9, y = 124, right = 231 } },
+    map = { x = 8, y = 20, w = 224, h = 103, foot = { x = 9, y = 124, right = 231 } },
     mapFrame = function(ui, view)
       Dark.draw(ui, view)
       ui.box(Dark.BLACK, 0, 20, 240, 125)

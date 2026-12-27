@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The map of WHERE no longer shows the towns and the coast at its edges twice.
+
 ## 1.1.0 (2026-12-27)
 
 - WHERE, in the new Pokedex, is a map of the region with every place of the Pokemon lit: red on land, blue in the water, orange for gifts, swaps and legendaries. The one in hand blinks, with its ways, its levels and how often it appears at the foot; A goes to the next one and SELECT shows the list there was. With A Tale Across the Sea the maps are its own: it opens on the region you are in, L and R change the region, on the map and on the list, and a red dot by each name says which ones have the Pokemon.

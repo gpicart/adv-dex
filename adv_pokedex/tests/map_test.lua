@@ -127,10 +127,12 @@ end
 local function at(name, dx, dy, x, y) check(dx == x and dy == y, ("%s: %s, %s"):format(name, dx, dy)) end
 local dx, dy = scroll(228, 126)
 at("a box with room has the map in its middle", dx, dy, -2, -3)
+dx, dy = scroll(224, 101, 27, 14)
+at("as wide as the map: it does not go out of it", dx, dy, 0, 19)
 dx, dy = scroll(188, 100, 0, 0)
-at("the first corner, with room for the mark", dx, dy, -3, -3)
+at("the first corner", dx, dy, 0, 0)
 dx, dy = scroll(188, 100, 27, 14)
-at("and the last", dx, dy, 39, 23)
+at("and the last", dx, dy, 36, 20)
 dx, dy = scroll(188, 100, 13, 7)
 at("the middle", dx, dy, 14, 10)
 
