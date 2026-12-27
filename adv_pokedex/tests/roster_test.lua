@@ -76,6 +76,22 @@ n:go(5)
 check(n:turn("dex", 1) and n:species() == 55 and n:number(55) == 55 and #n.list == 100, "NATIONAL, same one")
 check(n:find(1) and n.top == 0 and not n:find(400), "found, or not")
 
+-- The names of the dexes, by the narrow font's widths: up to four, clear of
+-- the ball and the number of the caught ones.
+local Cover = require("adv_pokedex.src.dex.Cover")
+local DarkList = require("adv_pokedex.src.dex.DarkList")
+local WIDTHS = { KANTO = 24, JOHTO = 24, HOENN = 24, ["NAT'L"] = 24, NATIONAL = 42 }
+local function width(name) return WIDTHS[name] end
+for _, names in ipairs({ { "HOENN" }, { "HOENN", "NATIONAL" }, { "KANTO", "HOENN", "NAT'L" },
+  { "KANTO", "JOHTO", "HOENN", "NAT'L" } }) do
+  for label, screen in pairs({ device = { Cover.tabs, 238 }, dark = { DarkList.tabs, 172 } }) do
+    local tabs, ball = screen[1](names, width)
+    local last = tabs[#tabs]
+    check(#tabs == #names and last.x + last.w < ball and ball + 11 + 18 <= screen[2],
+      ("%s, %d dexes: the names end at %d, the ball is at %d"):format(label, #names, last.x + last.w, ball))
+  end
+end
+
 -- The swipe.
 check(Swipe.ease(0) == 0 and Swipe.ease(1) == 1 and Swipe.ease(2) == 1 and Swipe.ease(0.3) > 0.6, "it starts fast")
 local swipe = Swipe.new(nil, nil, true)

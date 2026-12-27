@@ -3,7 +3,7 @@
 local List = {}
 
 local X, Y, ACROSS, DOWN = 22, 25, 37, 39
-local TABS = { { 216, 72, 64 }, { 72, 160, 88 }, { 72, 112, 200 } }
+local TABS = { { 216, 72, 64 }, { 72, 160, 88 }, { 72, 112, 200 }, { 152, 88, 184 } }
 local SHORT = { NATIONAL = "NAT.", ["NAT'L"] = "NAT." }
 
 -- With a dex for each region, its initial.
@@ -16,7 +16,7 @@ local function tabs(ui, view)
   local several = #roster.values.dex > 1 and roster.values.dex[2] ~= "NATIONAL"
   for i, name in ipairs(roster.values.dex) do
     local on, y = i == roster.pick.dex, 8 + (i - 1) * 36
-    view.look.mark(ui, view, TABS[i], y, on and 33 or 28, 32)
+    view.look.mark(ui, view, TABS[(i - 1) % #TABS + 1], y, on and 33 or 28, 32)
     view.device.middle(ui, tabName(name, several), on and 226 or 224, y + 9, ui.WHITE)
   end
 end
