@@ -1,7 +1,8 @@
 -- The new Pokedex's entry: one Pokemon and its five tabs.  LEFT and RIGHT
 -- turn the tabs, UP and DOWN go through the list it was opened from, and A
 -- is the next page, the next place of the map or its cry.  SELECT turns WHERE
--- from the map to the list, and INFO to the size beside the player.  The one
+-- from the map to the list, and INFO to the size beside the player; L and R
+-- turn WHERE to another region, which stays for the next Pokemon.  The one
 -- of a new catch (NewEntry.lua) is alone, and A leaves it once all is read.
 local Entry = {}
 
@@ -37,7 +38,7 @@ local function addPictures(m, env, view)
   function view.spots()
     atlas = atlas or env.atlas()
     view.atlas = atlas
-    view.found = view.found or m["dex.Spots"].new(atlas, env.where(view.species), env.regions())
+    view.found = view.found or m["dex.Spots"].new(atlas, env.where(view.species), env.regions(), view.region)
     return view.found
   end
   function view.compared()
@@ -67,17 +68,55 @@ function Entry.view(m, env, list, skin)
   return view
 end
 
+-- Where each region of the list starts, by its id, and the one on the screen.
+local function headsOf(view)
+  local heads, open = {}, nil
+  for i, row in ipairs(view.page()) do
+    if row.title and row.region then
+      heads[row.region] = heads[row.region] or i - 1
+      if i - 1 <= view.top then open = row.region end
+    end
+  end
+  return heads, open
+end
+
+-- A tab from its top; WHERE's list, from the region that is open.
+local function toTop(view)
+  view.top = 0
+  if not (view.region and view.listed and view.tab == "WHERE") then return end
+  view.top = headsOf(view)[view.region] or 0
+end
+
 local function turn(view, step)
   local at = 1
   for i, name in ipairs(view.tabs) do if name == view.tab then at = i end end
-  view.tab, view.top, view.reading = view.tabs[(at - 1 + step) % #view.tabs + 1], 0, false
-  view.size = false
+  view.tab, view.reading, view.size = view.tabs[(at - 1 + step) % #view.tabs + 1], false, false
+  toTop(view)
+end
+
+-- WHERE's other region, `step` away: on the list, one that is in it.  False
+-- where there is none.
+local function turnRegion(view, step)
+  if view.tab ~= "WHERE" then return false end
+  local spots, heads, open = view.spots(), nil, nil
+  if view.listed then
+    heads, open = headsOf(view)
+    if not open then return false end
+    spots:go(open)
+  end
+  repeat
+    if not spots:turn(step) then return false end
+  until not heads or heads[spots.region.id]
+  view.region = spots.region.id
+  if heads then view.top = heads[view.region] end
+  return not heads or view.region ~= open
 end
 
 -- The other face of a tab; false on one without it.
 local function flip(view)
   if view.tab == "WHERE" then
-    view.listed, view.top = not view.listed, 0
+    view.listed = not view.listed
+    toTop(view)
   elseif view.tab == "INFO" and view.caught then
     view.size = not view.size
   else
@@ -121,6 +160,7 @@ function Entry.screen(m, env, list, skin)
     if not species then return end
     screen.at = screen.at + step
     view.show(species)
+    toTop(view)
     env.sound("SE_SELECT")
     env.cry(species)
   end
@@ -137,9 +177,11 @@ function Entry.screen(m, env, list, skin)
     turn(view, step)
     env.sound("SE_SELECT")
   end
+  local function across(step) return turnRegion(view, step) and env.sound("SE_SELECT") end
   local function other() return flip(view) and env.sound("SE_SELECT") end
   local BUTTONS = {
     { "b", leave }, { "a", confirm }, { "select", other },
+    { "l", across, -1 }, { "r", across, 1 },
     { "left", sideways, -1 }, { "right", sideways, 1 }, { "up", go, -1 }, { "down", go, 1 },
   }
 

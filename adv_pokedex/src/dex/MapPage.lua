@@ -3,6 +3,8 @@
 -- is to know of that one.  A model says where it goes (Skins.lua's `map`):
 --
 --   { x, y, w, h, foot = { x, y, right } }
+--
+-- With several regions, their names are in a bar at the map's foot.
 local MapPage = {}
 
 local WHITE, INK, YELLOW = { 255, 255, 255 }, { 16, 18, 34 }, { 255, 224, 72 }
@@ -13,6 +15,8 @@ local DIM, EMPTY = 0.22, 0.55
 -- Room out of the map for the mark of a place at its edge.
 local PAST = 3
 local BLINK = 0.5
+-- The bar of the regions, and the names of the ones without the Pokemon.
+local BAR, GREY = 14, { 124, 130, 158 }
 local SIDES = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }
 
 local function tint(rgb, alpha, x, y, w, h)
@@ -124,18 +128,54 @@ local function drawMap(ui, view, box, spots)
     light(ui, view, places, hand, x0, y0)
     if hand and hand.page then mark(ui, hand, x0, y0, love.timer.getTime() % (2 * BLINK) < BLINK) end
     if empty then label(ui, view, empty, box.x + math.floor(box.w / 2), box.y + math.floor(box.h / 2) - 7) end
-    if #atlas.pages > 1 then
+    if #atlas.pages > 1 and #spots.regions == 1 then
       label(ui, view, page.name, box.x + box.w - 8 - math.floor(ui.width(page.name, true) / 2), box.y + box.h - 16)
     end
   end)
 end
 
+-- A button of the pad's shoulders, 11 wide.
+local function key(ui, view, letter, x, y)
+  ui.box(GREY, x, y + 1, 11, 10, 3)
+  ui.box(WHITE, x, y, 11, 10, 3)
+  view.device.middle(ui, letter, x + 6, y - 2, INK)
+end
+
+-- The regions between L and R: the open one with the name of its page, and a
+-- dot by each that has the Pokemon.
+local function drawRegions(ui, view, box, spots)
+  local page = spots:open()
+  local names, room = {}, box.w - 2 * 18
+  for i, region in ipairs(spots.regions) do
+    names[i] = region == spots.region and page.name or region.name
+    room = room - ui.width(names[i], true) - 8
+  end
+  local gap = math.floor(room / (#names + 1))
+  local x, y = box.x + 18 + gap, box.y + box.h - BAR
+  ui.box(INK, box.x, y, box.w, BAR)
+  key(ui, view, "L", box.x + 3, y + 2)
+  key(ui, view, "R", box.x + box.w - 14, y + 2)
+  for i, region in ipairs(spots.regions) do
+    local w, isOpen, has = ui.width(names[i], true) + 8, region == spots.region, region.own > 0
+    if isOpen then ui.box(WHITE, x - 4, y + 1, w + 7, BAR - 2, 3) end
+    if has then ui.box(LIT.land, x, y + 5, 5, 5, 2) else ui.box(GREY, x + 1, y + 7, 3, 1) end
+    ui.text(names[i], x + 8, y - 1, isOpen and INK or has and WHITE or GREY, true)
+    x = x + w + gap
+  end
+end
+
 -- The place in hand: how to get it there, its levels and how often.
 local function drawFoot(ui, view, foot, spots)
   local place, theme = spots:place(), view.theme
-  if not place then return end
-  local ink, soft, row = theme.ink or ui.INK, theme.soft or theme.mid, place.rows[1]
+  local ink, soft = theme.ink or ui.INK, theme.soft or theme.mid
   local x, y = foot.x, foot.y
+  if place or #spots.regions > 1 then ui.textTo(foot.right, "SELECT LIST", y + 9, soft) end
+  if not place then
+    local others = spots:elsewhere()
+    if #others > 0 then ui.text("FOUND IN " .. table.concat(others, ", "), x + 3, y - 1, ink, true) end
+    return
+  end
+  local row, places = place.rows[1], spots.region.places
   for _, way in ipairs(place.ways) do
     view.tile(ui, view, way, x, y + 3)
     x = x + 18
@@ -149,17 +189,18 @@ local function drawFoot(ui, view, foot, spots)
     x = x + 3 + ui.width(view.percent(view.best(row)), true)
     if row.side then ui.drawing(view.icons.HOURS[row.side], x, y + 13) end
   end
-  if #spots.places > 1 then
-    local count, w = ("%d/%d"):format(spots.at, #spots.places), ui.width("{A_BUTTON}", true)
+  if #places > 1 then
+    local count, w = ("%d/%d"):format(spots.region.at, #places), ui.width("{A_BUTTON}", true)
     if not theme.ink then ui.box(theme.dark, foot.right - w - 1, y, w + 2, 12, 4) end
     ui.textTo(foot.right, "{A_BUTTON}", y - 1, ui.WHITE)
     ui.textTo(foot.right - w - 5, count, y - 1, ink)
   end
-  ui.textTo(foot.right, "SELECT LIST", y + 9, soft)
 end
 
 function MapPage.draw(ui, view, box, spots)
-  drawMap(ui, view, box, spots)
+  local several = #spots.regions > 1
+  drawMap(ui, view, several and { x = box.x, y = box.y, w = box.w, h = box.h - BAR } or box, spots)
+  if several then drawRegions(ui, view, box, spots) end
   drawFoot(ui, view, box.foot, spots)
 end
 

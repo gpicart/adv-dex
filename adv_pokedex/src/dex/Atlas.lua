@@ -163,12 +163,14 @@ function Atlas:find(region, name)
   end
 end
 
--- The first page of `region`, or the first of all.
-function Atlas:home(region)
+-- The first page of `region`, or nil.
+function Atlas:has(region)
   for i, page in ipairs(self.pages) do
     if page.region == region then return i end
   end
-  return 1
 end
+
+-- The same, or the first of all.
+function Atlas:home(region) return self:has(region) or 1 end
 
 return Atlas

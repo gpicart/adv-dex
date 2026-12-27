@@ -1,5 +1,5 @@
--- The WHERE tab's map: the places of a Pokemon, one after the other, and
--- which page of the map (Atlas.lua) has each.  Pure Lua.
+-- The WHERE tab's map: the places of a Pokemon in the region that is open, one
+-- after the other, and which page of the map (Atlas.lua) has each.  Pure Lua.
 local Spots = {}
 Spots.__index = Spots
 
@@ -35,48 +35,116 @@ local function gather(atlas, rows)
   return out
 end
 
--- `regions`: their ids, the player's first, or nothing in a game with one.
--- The places go by region and by page, the likeliest first in each, and the
--- ones on no page at the end.
-function Spots.new(atlas, rows, regions)
-  local rank, last = {}, #regions + 1
-  for i, id in ipairs(regions) do rank[id] = i end
-  local places = gather(atlas, rows)
-  local function placed(place) return place.page and (rank[place.region] or last) or last + 1 end
-  table.sort(places, function(a, b)
-    local first, second = placed(a), placed(b)
-    if first ~= second then return first < second end
-    if a.page ~= b.page then return (a.page or 0) < (b.page or 0) end
-    return a.order < b.order
-  end)
-  return setmetatable({ atlas = atlas, places = places, at = 1, home = atlas:home(regions[1]) }, Spots)
+-- The regions with a page, in the order of the pages: { id, name, page, at,
+-- places, own }.  `own`: how many places are the region's.
+local function regionsOf(atlas, ids)
+  local out = {}
+  for _, id in ipairs(ids) do
+    local page = atlas:has(id)
+    if page then
+      out[#out + 1] = { id = id, name = atlas.pages[page].name, page = page, at = 1, places = {}, own = 0 }
+    end
+  end
+  table.sort(out, function(a, b) return a.page < b.page end)
+  return out
 end
 
-function Spots:place() return self.places[self.at] end
+-- By page, the likeliest first in each, and the ones on no page at the end.
+local function sort(places)
+  table.sort(places, function(a, b)
+    if a.page ~= b.page then return (a.page or math.huge) < (b.page or math.huge) end
+    return a.order < b.order
+  end)
+end
 
--- To the next place, the first after the last; false with only one.
+-- Each region with its places; one of no region, as evolving, is in all.
+local function share(regions, places)
+  local byId = {}
+  for _, region in ipairs(regions) do byId[region.id] = region end
+  for _, place in ipairs(places) do
+    local own = byId[place.region]
+    if own then own.own = own.own + 1 end
+    for _, region in ipairs(own and { own } or regions) do table.insert(region.places, place) end
+  end
+end
+
+-- `ids`: the regions, the player's first, or nothing in a game with one.
+-- `open`: the one to open, or nil for the player's.
+function Spots.new(atlas, rows, ids, open)
+  local self, places = setmetatable({ atlas = atlas }, Spots), gather(atlas, rows)
+  self.regions = regionsOf(atlas, ids)
+  if #self.regions > 1 then
+    share(self.regions, places)
+  else
+    self.regions = { { id = ids[1], page = atlas:home(ids[1]), at = 1, places = places, own = #places } }
+  end
+  for _, region in ipairs(self.regions) do sort(region.places) end
+  self.region = self.regions[1]
+  if not self:go(open) then self:go(ids[1]) end
+  return self
+end
+
+-- Opens the region `id`; false when it has no map.
+function Spots:go(id)
+  for _, region in ipairs(self.regions) do
+    if region.id == id then
+      self.region = region
+      return true
+    end
+  end
+  return false
+end
+
+-- Opens the region `step` away, and round; false with only one.
+function Spots:turn(step)
+  local count = #self.regions
+  if count < 2 then return false end
+  for i, region in ipairs(self.regions) do
+    if region == self.region then
+      self.region = self.regions[(i - 1 + step) % count + 1]
+      return true
+    end
+  end
+end
+
+function Spots:place() return self.region.places[self.region.at] end
+
+-- To the next place of the region, the first after the last; false with only
+-- one.
 function Spots:next()
-  if #self.places < 2 then return false end
-  self.at = self.at % #self.places + 1
+  local region = self.region
+  if #region.places < 2 then return false end
+  region.at = region.at % #region.places + 1
   return true
 end
 
 -- The page that is open, and its places.
 function Spots:open()
-  local place = self:place()
-  local number = place and place.page or self.places[1] and self.places[1].page or self.home
+  local region, place = self.region, self:place()
+  local number = place and (place.page or region.places[1].page) or region.page
   local out = {}
-  for _, one in ipairs(self.places) do
+  for _, one in ipairs(region.places) do
     if one.page == number then out[#out + 1] = one end
   end
   return self.atlas.pages[number], out
 end
 
+-- The names of the other regions that have it.
+function Spots:elsewhere()
+  local out = {}
+  for _, region in ipairs(self.regions) do
+    if region ~= self.region and region.own > 0 then out[#out + 1] = region.name end
+  end
+  return out
+end
+
 -- What to say over a map with nothing on it; nil when there is something.
 function Spots:empty()
-  if #self.places == 0 then return "NOT IN THIS GAME" end
-  if self.places[1].page then return nil end
-  for _, place in ipairs(self.places) do
+  local region = self.region
+  if region.own == 0 and #self:elsewhere() > 0 then return "NOT IN " .. region.name end
+  if #region.places == 0 then return "NOT IN THIS GAME" end
+  if region.places[1].page then return nil end
+  for _, place in ipairs(region.places) do
     if place.rows[1].share then return "NOT ON THE MAP" end
   end
   return "NOT FOUND IN THE WILD"
