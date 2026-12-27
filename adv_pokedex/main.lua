@@ -88,10 +88,6 @@ local function installModels(app)
     if value then app.m.Settings.set(app.mod.save, "dexStyle", value) end
     return app.option("dexStyle")
   end
-  local refused = Models.register(app.mod.content, look)
-  for _, id in ipairs(refused) do print("[adv_pokedex] item refused: " .. id) end
-  for _, row in ipairs(Models.ROWS) do numbers[row.number] = row.item end
-  app.m.ItemArt.install(parts, numbers)
   local env = Story.new(parts)
   env.save = app.mod.save
   function env.has(number)
@@ -99,6 +95,10 @@ local function installModels(app)
     return session ~= nil and session.bag ~= nil and parts.Bag.has(session.bag, number, 1)
   end
   function env.put(number, on) parts.Bag.set(env.session().bag, number, on and 1 or 0) end
+  local refused = Models.register(app.mod.content, env, look)
+  for _, id in ipairs(refused) do print("[adv_pokedex] item refused: " .. id) end
+  for _, row in ipairs(Models.items()) do numbers[row.number] = row.item end
+  app.m.ItemArt.install(parts, numbers)
   app.models, app.look, app.homes = env, look, {}
   for _, id in ipairs({ "hoenn", "kanto" }) do
     app.homes[id] = modelsHome(app, env, id)

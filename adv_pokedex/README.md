@@ -39,7 +39,7 @@ The first time you catch a Pokemon its entry opens here too, marked NEW, before 
 
 ## Other models
 
-The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live; use it again to go back. The leader of your eighth badge gives you the **DARK CASE**: a dark Pokedex in the colours of each Pokemon's types, with its picture twice the size; there, A on INFO shows and hides the game's text. Everything else works the same, and DEX STYLE has each one from then on. If your bag was full, or your save already had the badges, the professor has them in the lab, and the Pokedex says so when you open it.
+The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live. The **DEX CASE** comes with it: use that one to go back. The leader of your eighth badge gives you the **DARK CASE**: a dark Pokedex in the colours of each Pokemon's types, with its picture twice the size; there, A on INFO shows and hides the game's text. Everything else works the same, and DEX STYLE has each one from then on. If your bag was full, or your save already had the badges, the professor has them in the lab, and the Pokedex says so when you open it.
 
 ## With other mods
 

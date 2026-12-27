@@ -15,7 +15,7 @@ local KANTO = VERSION == "firered" or VERSION == "leafgreen"
 local PREFIX = KANTO and "FR_" or ({ emerald = "EM_", ruby = "RU_", sapphire = "SA_" })[VERSION]
 local LAB = KANTO and { "OAKS_LAB", 6, 4 } or { "LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB", 6, 5 }
 local GYM = KANTO and "CELADON_CITY_GYM" or "LAVARIDGE_TOWN_GYM_1F"
-local NOTEBOOK, DARK = 900, 901
+local NOTEBOOK, DARK, CASE = 900, 901, 902
 
 return function(game)
   local fails, checks = 0, 0
@@ -64,18 +64,23 @@ return function(game)
   end
   -- A until whoever is talking is done; a picture as the item is given.
   local function listen(name)
-    local seen = false
+    local seen, case = false, has(CASE)
     untilTrue(function()
       if name and not seen and (has() or has(DARK)) then
         seen = true
         U.wait(30)
         shot(name)
       end
+      if name and not case and has(CASE) then
+        case = true
+        U.wait(60)
+        shot(name .. "-case")
+      end
       if not Space.getVm():isRunning() then return true end
       U.tap(game, "a")
       U.wait(3)
       return false
-    end, 600)
+    end, 1000)
     check(not Space.getVm():isRunning(), "the talk ends")
   end
   -- The scripts that set badge `n`.
@@ -106,6 +111,7 @@ return function(game)
     Space.startScript(badgeScript(4))
     listen("leader")
     check(Flags.countBadges(Space.getStore()) == 4 and has(), "the fourth gives the NOTEBOOK")
+    check(has(CASE), "and the DEX CASE")
   end
 
   local function using()
@@ -119,7 +125,13 @@ return function(game)
     check(Stack.top().mod.roster.at == 6, "DOWN goes one line of five")
     Stack.clear()
     ItemUse.useField(session, session.bag, NOTEBOOK)
-    check(dex.option("dexStyle") == "device", "used again: the device")
+    check(dex.option("dexStyle") == "notebook", "used again: still the notebook")
+    ItemUse.useField(session, session.bag, CASE)
+    check(dex.option("dexStyle") == "device", "the DEX CASE: the device")
+    -- A save from before the DEX CASE.
+    Bag.remove(session.bag, CASE, 1)
+    goTo(LAB[1], LAB[2], LAB[3] + 3)
+    check(has(CASE), "a save with the NOTEBOOK gets it on the next map")
   end
 
   local function bagScreen()

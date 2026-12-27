@@ -14,6 +14,7 @@
 - Catching a new Pokemon opens its entry in the new Pokedex, with its five tabs and the look of DEX STYLE, before the question about its nickname. It was still the game's own page. GAME keeps that one.
 - In the Pokedex every Pokemon stands on its shadow, which has its size; the ones that fly or float hang over a smaller one, and Diglett and Dugtrio, in the ground, have none. The short ones were left hanging far above it.
 - FireRed and LeafGreen with WILD on NATIONAL: a Pokemon past Kanto's 151 is written down in the Pokedex when met or caught, also before the game gives the National one.
+- DEX CASE: a new key item that gives the Pokedex its own look back after the NOTEBOOK or the DARK CASE. It comes with the first of them, and a save that has one already gets it on the next map. Using the NOTEBOOK or the DARK CASE again no longer goes back.
 - DEXNAV CHAIN gives something every 5: three IVs of 31 come at 15 (it was 20), and one more shiny roll every 5 (it was every 10), so the seven are there at 35 and not at 70. The egg move stays at 20.
 
 ## 1.0.0 (2026-12-25)
