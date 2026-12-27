@@ -37,7 +37,8 @@ check(Chain.after(chain, 7, "run", "A") == nil and Chain.after(chain, 7, "lose",
   "running or losing ends it")
 check(Chain.after({ species = 7, map = "A", count = 999 }, 7, "win", "A").count == 999, "it stops at 999")
 
-for _, case in ipairs({ { 0, 0, 0 }, { 4, 0, 0 }, { 5, 1, 0 }, { 10, 2, 1 }, { 20, 3, 2 }, { 500, 3, 7 } }) do
+for _, case in ipairs({ { 0, 0, 0 }, { 4, 0, 0 }, { 5, 1, 1 }, { 9, 1, 1 }, { 10, 2, 2 }, { 14, 2, 2 }, { 15, 3, 3 },
+  { 19, 3, 3 }, { 20, 3, 4 }, { 30, 3, 6 }, { 34, 3, 6 }, { 35, 3, 7 }, { 500, 3, 7 } }) do
   local bonus = Chain.bonus(case[1])
   check(bonus.perfect == case[2] and bonus.rolls == case[3] and bonus.eggMove == (case[1] >= 20),
     "bonus at " .. case[1])
@@ -75,7 +76,7 @@ end
 for _ = 1, 20 do fight({ species = 7, level = 5 }, "win") end
 check(installed.count(7) == 20 and installed.count(8) == 0, "twenty in a row")
 local best = fight({ species = 7, level = 5 }, "catch")
-check(best.ivs and best.moves[4] == 9 and best.shinyRolls == 2, "the next one has it all")
+check(best.ivs and best.moves[4] == 9 and best.shinyRolls == 4, "the next one has it all")
 raise = true
 best = fight({ species = 7, level = 5 }, "win")
 check(best.moves[1] == 8 and best.moves[4] == 9 and installed.count(7) == 22,
