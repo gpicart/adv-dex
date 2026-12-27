@@ -103,14 +103,15 @@ function Device.shell(ui, view)
   Device.lights(ui, theme, 22, 11)
 end
 
--- What is behind the filters (Filters.lua).
-function Device.filters(ui, view, title)
+-- A page without tabs, for the filters (Filters.lua) and the size; `word` at
+-- its right.
+function Device.sheet(ui, view, title, word)
   local theme = view.theme
   Device.shell(ui, view)
   ui.box(theme.dark, 12, 19, 224, 137, 4)
   ui.box(theme.page, 13, 20, 222, 135, 3)
   ui.text(title, 68, 1, ui.WHITE, false, TEXT_SHADE)
-  ui.textTo(234, "SELECT CLEAR", 3, ui.WHITE)
+  ui.textTo(234, word, 3, ui.WHITE)
 end
 
 -- The first type that is not Normal gives the picture its colour.
@@ -170,6 +171,17 @@ local function tabs(ui, view)
   end
 end
 
+-- With the page over both halves, for the map.
+function Device.wide(ui, view)
+  local theme = view.theme
+  Device.gradient(ui, theme.top, theme.mid, 0, 0, 84, 18)
+  ui.box(theme.dark, 84, 0, 156, 18)
+  ui.box(theme.dark, 0, 18, 240, 142)
+  tabs(ui, view)
+  ui.text(view.name, 6, 1, ui.WHITE, false, TEXT_SHADE)
+  ui.box(theme.page, 5, 18, 230, 140, 3)
+end
+
 -- Everything but the page's own content (Pages.lua).
 function Device.draw(ui, view)
   local theme = view.theme
@@ -177,7 +189,9 @@ function Device.draw(ui, view)
   ui.box(theme.dark, 84, 0, 156, 160)
   tabs(ui, view)
   ui.box(theme.page, 86, 19, 152, 126, 3)
-  if view.fresh then ui.text("NEW ENTRY", 90, 146, theme.light, true) end
+  if view.fresh and view.tab ~= "WHERE" then ui.text("NEW ENTRY", 90, 146, theme.light, true) end
+  if view.tab == "INFO" and view.caught then ui.textTo(195, "SELECT SIZE", 146, theme.light) end
+  if view.tab == "WHERE" then ui.text("SELECT MAP", 90, 146, theme.light, true) end
   ui.text("{B_BUTTON} BACK", 201, 146, ui.WHITE, true)
 end
 

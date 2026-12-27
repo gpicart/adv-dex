@@ -141,9 +141,10 @@ local function drawFound(ui, view, list)
   for i = 0, 2 do ui.box(theme.mid, X + W - 8 + i * 3, STRIP_Y + 11, 2, 2) end
 end
 
--- `behind(ui, view, title)`: the model's own page (Skins.lua).
-function Filters.draw(ui, view, self, behind)
-  behind(ui, view, self.rows[self.at].title)
+-- `sheet`: the model's own page (Skins.lua), in the colours of the type picked.
+function Filters.draw(ui, view, self, sheet)
+  local type = self.roster.env.typeNames[self.roster.pick.type - 1]
+  sheet(ui, view, self.rows[self.at].title, "SELECT CLEAR", type and { type[1], type[1] })
   drawRows(ui, view, self)
   drawFound(ui, view, self.roster.list)
 end
