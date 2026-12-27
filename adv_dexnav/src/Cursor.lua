@@ -21,6 +21,21 @@ function Cursor.new(ways)
   return self
 end
 
+-- Keeps the cursor's line among those on screen.
+local function scroll(self)
+  self.top = math.max(self.line - Cursor.ON_SCREEN, math.min(self.top, self.line - 1))
+end
+
+-- Goes to `species` by the way of that key, if it is there.
+function Cursor:seek(key, species)
+  for n, line in ipairs(self.lines) do
+    for col, row in ipairs(line.cells) do
+      if line.way.key == key and row.species == species then self.line, self.col = n, col end
+    end
+  end
+  scroll(self)
+end
+
 -- The way and the row under the cursor; nil on a map without wild Pokemon.
 function Cursor:at()
   local line = self.lines[self.line]
@@ -28,11 +43,6 @@ function Cursor:at()
 end
 
 local function wrap(i, count) return (i - 1) % count + 1 end
-
--- Keeps the cursor's line among those on screen.
-local function scroll(self)
-  self.top = math.max(self.line - Cursor.ON_SCREEN, math.min(self.top, self.line - 1))
-end
 
 -- One Pokemon left (-1) or right (1), through every line and around.
 function Cursor:sideways(step)

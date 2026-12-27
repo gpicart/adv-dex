@@ -32,11 +32,16 @@ function WildLink.new(find)
     return wild and wild.hour()
   end
 
-  -- What marks a map's Pokemon by the hour, for Ways.of; `now`: with this
-  -- hour's shares.
-  function link.marker(mapId, now)
+  -- What marks a map's Pokemon by the hour, for Ways.of; `when`: with the
+  -- shares of "day" or "night", or with this hour's (true).
+  function link.marker(mapId, when)
     local wild = find()
-    return wild and wild.marker(mapId, now)
+    local mark = wild and wild.marker(mapId, when == true)
+    if not mark or type(when) ~= "string" then return mark end
+    return function(key, rows)
+      mark(key, rows)
+      for _, row in ipairs(rows) do row.share = row[when] or row.share end
+    end
   end
 
   -- The legendaries' spots.
