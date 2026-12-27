@@ -4,7 +4,7 @@
 
 - WHERE, in the new Pokedex, is a map of the region with every place of the Pokemon lit: red on land, blue in the water, orange for gifts, swaps and legendaries. The one in hand blinks, with its ways, its levels and how often it appears at the foot; A goes to the next one and SELECT shows the list there was. With A Tale Across the Sea the maps are its own: it opens on the region you are in, L and R change the region, on the map and on the list, and a red dot by each name says which ones have the Pokemon.
 - SELECT on INFO shows the Pokemon beside you, with the sizes the games give them.
-- With Johto in A Tale Across the Sea, WHERE no longer says that Hoenn's first partners, tickets and roaming Pokemon are in Johto too.
+- With Johto in A Tale Across the Sea, WHERE no longer says that Hoenn's first partners, tickets and roaming Pokemon are in Johto too, and has Johto's own: its first partners, the four swaps, and Raikou and Entei on the roads.
 - The new Pokedex's filters are a whole page, in the look of each model: every type and letter in sight, how many Pokemon fit and the first of them. They also put the list in order, by name, height or weight.
 - SELECT on the new Pokedex's list opens the filters, and no longer the game's own Pokedex, which stays with DEX STYLE on GAME.
 - With four Pokedexes, as A Tale Across the Sea has with Johto's, the NOTEBOOK's list no longer closes the game, and the last name is no longer under the number of caught Pokemon.

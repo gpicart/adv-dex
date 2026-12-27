@@ -60,7 +60,7 @@ for method = 1, 15 do
 end
 
 -- Where: the best share of a place's maps, legends, scripts, tickets.
-local NUMBERS = { LATIAS = 20, LATIOS = 21, MEW = 22, KYOGRE = 23 }
+local NUMBERS = { LATIAS = 20, LATIOS = 21, MEW = 22, KYOGRE = 23, RAIKOU = 24 }
 local wild = "region"
 local env = {
   species = function(name) return NUMBERS[name] end,
@@ -128,6 +128,7 @@ end
 local roaming = 0
 for _, own in ipairs(rows(20)) do roaming = roaming + (own.region == "johto" and 100 or own.region and 1 or 0) end
 check(roaming > 0 and roaming < 100, "a region that plays by Hoenn's rules has not Hoenn's roamers")
+check(#rows(24) == 1 and rows(24)[1].region == "johto" and rows(24)[1].name == "ALL OVER JOHTO", "but its own")
 env.regions = oneRegion
 found[9] = nil
 check(rows(9)[1].name == "EGG OF #8", "nothing else: the egg")

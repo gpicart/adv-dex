@@ -6,7 +6,7 @@
 -- DexNav's ways.
 local Where = {}
 
-local HOENN, KANTO = "rse", "frlg"
+local HOENN, KANTO, JOHTO = "rse", "frlg", "johto"
 local STONE_ISLE = "WITH THE %s"
 local NOTES = { gift = "GIFT", egg = "EGG, A GIFT", battle = "WAITS THERE" }
 local WHEN = { badges = "WITH 8 BADGES", league = "AFTER THE LEAGUE" }
@@ -42,10 +42,19 @@ Where.EXTRAS = {
     { names = "LUGIA HO_OH", icon = "ticket", place = "NAVEL ROCK", ticket = "MYSTIC TICKET", wild = "national" },
     { names = "DEOXYS", icon = "ticket", place = "BIRTH ISLAND", ticket = "AURORA TICKET", wild = "national" },
   },
+  [JOHTO] = {
+    { names = "CHIKORITA CYNDAQUIL TOTODILE", icon = "gift", place = "NEW BARK TOWN", note = "FIRST PARTNER" },
+    { names = "RAIKOU ENTEI", icon = "land", place = "ALL OVER JOHTO", note = "ROAMS, LV 40" },
+    { names = "MACHOP", icon = "trade", place = "GOLDENROD CITY", note = "SWAP IN THE STORE" },
+    { names = "ONIX", icon = "trade", place = "VIOLET CITY", note = "SWAP IN A HOUSE" },
+    { names = "VOLTORB", icon = "trade", place = "OLIVINE CITY", note = "SWAP IN A HOUSE" },
+    { names = "DODRIO", icon = "trade", place = "BLACKTHORN CITY", note = "SWAP IN A HOUSE" },
+  },
 }
 
--- With several regions, whose each family's are: Johto plays by Hoenn's rules.
-local EXTRAS_OF = { [HOENN] = "hoenn", [KANTO] = "kanto" }
+-- With several regions, the ones of each: Johto plays by Hoenn's rules, but
+-- has its own.
+local EXTRAS_OF = { hoenn = HOENN, kanto = KANTO, johto = JOHTO }
 
 local RANK = { game = 0, region = 1, national = 2 }
 
@@ -123,8 +132,9 @@ end
 
 -- `region` is nil when the game has only one.
 local function addExtras(index, env, book, region)
-  if region and region ~= EXTRAS_OF[book.family] then return end
-  for _, extra in ipairs(Where.EXTRAS[book.family] or {}) do
+  local own = book.family
+  if region then own = EXTRAS_OF[region] end
+  for _, extra in ipairs(Where.EXTRAS[own] or {}) do
     local due = (not extra.only or extra.only[book.game]) and RANK[env.game().wild] >= RANK[extra.wild or "game"]
     for name in (due and extra.names or ""):gmatch("%S+") do
       add(index, env.species(name), { icon = extra.icon, name = extra.place, region = region,
