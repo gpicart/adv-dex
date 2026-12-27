@@ -61,7 +61,7 @@ function Books.addPages(out, group, rows, fit)
   for at, row in ipairs(rows) do
     if (at - 1) % each == 0 then
       pad(out, fit)
-      out[#out + 1] = { title = group.name, game = group.game, page = (at - 1) / each + 1,
+      out[#out + 1] = { title = group.name, region = group.id, game = group.game, page = (at - 1) / each + 1,
         pages = math.ceil(#rows / each) }
     end
     out[#out + 1] = row

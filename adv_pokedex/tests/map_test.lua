@@ -72,29 +72,52 @@ local function row(name, icon, share, region) return { name = name, icon = icon,
 local rows = { row("ISLE", "land", 90, "kanto"), row("TOWN", "water", 80, "hoenn"), row("TOWN", "old", 70, "hoenn"),
   row("TOWN", "land", 60, "kanto"), row("TOWN", "gift", nil, "hoenn"), row("EVOLVE X", "evolve"),
   row("TOWN", "good", 5, "hoenn") }
+local function order(spots)
+  local out = {}
+  for i, place in ipairs(spots.region.places) do out[i] = place.name end
+  return table.concat(out, ", ")
+end
 local spots = Spots.new(sea, rows, { "kanto", "hoenn" })
-local order = {}
-for i, place in ipairs(spots.places) do order[i] = place.name .. " " .. (place.region or "-") end
-equal(table.concat(order, ", "), "TOWN kanto, ISLE kanto, TOWN hoenn, EVOLVE X -",
-  "by region, the player's first, then by page, and the ones on none last")
-local town = spots.places[3]
-check(#town.rows == 4 and table.concat(town.ways, " ") == "water old gift" and town.kind == "water",
-  "one place, up to three of its ways, the colour of the best")
+equal(order(spots), "TOWN, ISLE, EVOLVE X", "the player's region, by page, and the ones on none last")
 local open, on = spots:open()
 check(open.name == "KANTO" and #on == 1, "the page of the first")
 spots:next()
 open = spots:open()
-check(open.name == "SEVII" and spots:place().name == "ISLE", "the next is on another page")
-spots:next()
+check(open.name == "SEVII" and spots:place().name == "ISLE", "the next is on another page of the region")
 spots:next()
 open = spots:open()
 check(open.name == "KANTO" and not spots:empty(), "one on no page: the first page stays")
-check(spots:next() and spots.at == 1, "and round")
+check(spots:next() and spots.region.at == 1, "and round, without leaving the region")
+spots:next()
+check(spots:turn(1) and spots.region.id == "hoenn", "R: the other region")
+equal(order(spots), "TOWN, EVOLVE X", "with its own places")
+local town = spots:place()
+check(#town.rows == 4 and table.concat(town.ways, " ") == "water old gift" and town.kind == "water",
+  "one place, up to three of its ways, the colour of the best")
+check(spots:turn(-1) and spots.region.id == "kanto" and spots:place().name == "ISLE",
+  "L: back, on the same place")
+equal(spots.regions[1].id, "hoenn", "the regions stay in the order of the pages")
+equal(Spots.new(sea, rows, { "kanto", "hoenn" }, "hoenn").region.id, "hoenn", "opened on the one that was open")
+equal(Spots.new(sea, rows, { "kanto", "hoenn" }, "johto").region.id, "kanto",
+  "and on the player's when that has no map")
 
-local function empty(list) return Spots.new(sea, list, { "kanto" }):empty() end
+local function empty(list) return Spots.new(sea, list, { "kanto", "hoenn" }):empty() end
 equal(empty({}), "NOT IN THIS GAME", "nothing at all")
 equal(empty({ row("EVOLVE X", "evolve") }), "NOT FOUND IN THE WILD", "only by evolving")
 equal(empty({ row("MOON", "land", 5, "kanto") }), "NOT ON THE MAP", "a wild one on no page")
+equal(empty({ row("TOWN", "land", 5, "hoenn"), row("EVOLVE X", "evolve") }), "NOT IN KANTO", "only in the other region")
+local away = Spots.new(sea, { row("TOWN", "land", 5, "hoenn") }, { "kanto", "hoenn" })
+check(away:open().name == "KANTO" and not away:place() and not away:next(), "its map is seen all the same")
+equal(table.concat(away:elsewhere(), ", "), "HOENN", "and the ones that have it are said")
+
+-- A game with one region, and one whose maps nobody has.
+local one = Spots.new(four, { row("PLACE 4", "land", 5), row("PLACE 1", "land", 9) }, {})
+check(#one.regions == 1 and one:place().name == "PLACE 1" and one:next() and one:place().name == "PLACE 4",
+  "one region: A goes through all its pages")
+check(not one:turn(1), "and L and R do nothing")
+local blind = Spots.new(Atlas.new(hoenn, function() end, "hoenn"), rows, { "kanto", "hoenn" })
+check(#blind.regions == 1 and #blind.region.places == 4 and blind:place().region == "hoenn",
+  "without the other's maps, all of them together")
 check(not Spots.new(sea, { rows[1] }, {}):next(), "with only one there is no next")
 
 -- How far the map goes.

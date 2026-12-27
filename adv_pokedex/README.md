@@ -29,7 +29,7 @@ The type and the letter leave the unseen ones out. In an order by name they go l
 | MOVES | What it learns by level, with type and power |
 
 - Left and right turn the tabs, up and down go to the next Pokemon you have seen, A shows the next page of a long tab (or plays the cry), and B goes back to the cover.
-- On the map of WHERE the places where it is found on land are red, the ones in the water blue, and gifts, swaps and legendaries orange; a dot is a cave or a tower. The one that blinks is told at the foot, and A goes to the next one, the likeliest first.
+- On the map of WHERE the places where it is found on land are red, the ones in the water blue, and gifts, swaps and legendaries orange; a dot is a cave or a tower. The one that blinks is told at the foot, and A goes to the next one, the likeliest first. With several regions, L and R change the region, and a red dot by its name says which ones have the Pokemon.
 - What [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md)'s WILD put in the game is in orange. A place with several floors is one row, with its best floor's share.
 - INFO, STATS and MOVES wait until you catch it; WHERE and EVO help from the moment you see it.
 
@@ -43,7 +43,7 @@ The gym leader of your fourth badge, whoever it is, gives you a key item, the **
 
 ## With other mods
 
-- **A Tale Across the Sea**: WHERE has its maps, with every region, the one you are in first.
+- **A Tale Across the Sea**: WHERE has its maps. It opens on the region you are in, A goes through the places there, and L and R change the region.
 - **Advance Wild**: WHERE counts its guests, its legendaries and its tickets, with both shares of the Pokemon that come out more by day or at night. On NATIONAL the National Pokedex is there from the start; without it, when the game gives it.
 - **Advance Evolutions**: EVO and WHERE say how each trade evolution goes with TRADE EVOS on. Without it they say TRADE, as in the game.
 - **Advance Moves**: the MOVES tab, the types and the filters use its learnsets, its moves and the Fairy type.

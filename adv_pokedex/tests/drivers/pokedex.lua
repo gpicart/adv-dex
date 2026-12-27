@@ -205,17 +205,23 @@ return function(game)
     Dex.setSeen(session.dex, common)
     view().show(common)
     local spots = view().spots()
-    check(view().onMap() and #spots.places > 5 and spots:place().page == 1, "TENTACOOL: " .. #spots.places .. " places")
+    check(view().onMap() and #spots.region.places > 5 and spots:place().page == 1,
+      "TENTACOOL: " .. #spots.region.places .. " places")
     shot("map")
     press("a")
-    check(spots.at == 2, "A: the next place")
+    check(spots.region.at == 2, "A: the next place")
+    -- In FireRed and LeafGreen R is the game's help.
+    if not KANTO then
+      press("r")
+      check(spots.region.at == 2 and #spots.regions == 1, "R: nothing in a game with one region")
+    end
     press("select")
     check(not view().onMap() and #view().page() > 5, "SELECT: the list")
     press("a")
     check(view().top > 0, "and A its next page")
     shot("list")
     press("select")
-    check(view().onMap() and view().spots().at == 2, "SELECT: the map again, on the same place")
+    check(view().onMap() and view().spots().region.at == 2, "SELECT: the map again, on the same place")
     view().show(ids[1])
   end
 
