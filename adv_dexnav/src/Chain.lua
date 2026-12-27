@@ -84,8 +84,9 @@ end
 
 -- `Bridge`, the engine's battle_bridge; `events`, the mod's; `save`, its
 -- bucket; `env` = { on(), map(), random(n), moves(species, level),
--- eggMoves(species) }.  Answers { count(species) }, for the card, and
--- set(species, count), for a test (`exports.tests`); 0 ends it.  Installed
+-- eggMoves(species) }.  Answers { count(species) }, for the card, rolls(species),
+-- the shiny rolls the next one gets, and set(species, count), for a test
+-- (`exports.tests`); 0 ends it.  Installed
 -- after Advance Shiny and ChainShiny, so that the shiny rolls come after the bonus.
 function Chain.install(Bridge, events, save, env)
   local fighting, eggMove
@@ -122,7 +123,8 @@ function Chain.install(Bridge, events, save, env)
   local function set(species, n)
     save:set(KEY, n > 0 and { species = species, count = math.min(Chain.MAX_COUNT, n), map = env.map() } or nil)
   end
-  return { count = count, set = set }
+  local function rolls(species) return env.on() and Chain.bonus(count(species)).rolls or 0 end
+  return { count = count, rolls = rolls, set = set }
 end
 
 return Chain

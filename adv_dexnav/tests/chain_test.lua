@@ -77,6 +77,7 @@ for _ = 1, 20 do fight({ species = 7, level = 5 }, "win") end
 check(installed.count(7) == 20 and installed.count(8) == 0, "twenty in a row")
 local best = fight({ species = 7, level = 5 }, "catch")
 check(best.ivs and best.moves[4] == 9 and best.shinyRolls == 4, "the next one has it all")
+check(installed.rolls(7) == 4 and installed.rolls(8) == 0, "its rolls, for one seen on the map")
 raise = true
 best = fight({ species = 7, level = 5 }, "win")
 check(best.moves[1] == 8 and best.moves[4] == 9 and installed.count(7) == 22,
@@ -97,18 +98,23 @@ check(installed.count(7) == Chain.MAX_COUNT and bucket.data.chain.map == "A", "a
 installed.set(7, 0)
 check(bucket.data.chain == nil, "0 ends it")
 on = false
-check(fight({ species = 7, level = 5 }, "win").shinyRolls == nil and installed.count(7) == 0, "off: nothing counts")
+check(fight({ species = 7, level = 5 }, "win").shinyRolls == nil and installed.count(7) == 0
+  and installed.rolls(7) == 0, "off: nothing counts")
 
 -- The shiny rolls without Advance Shiny.
-local lone, asked = true, nil
+local lone, asked, onMap = true, nil, false
 local Plain = { startWild = function(_, _, encounter) return encounter end }
-ChainShiny.install(Plain, { session = function() return "save" end, roll = function(_, species, _, rolls)
+local maker = { session = function() return "save" end }
+function maker.roll(_, species, _, rolls)
   asked = species .. "x" .. rolls
   return 99
-end }, function() return lone end)
+end
+ChainShiny.install(Plain, ChainShiny.roll(maker), function() return lone end, function() return onMap end)
 check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == 99 and asked == "7x3", "it rolls them")
 check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 0 }).personality == nil, "none to roll")
-lone = false
+onMap = true
+check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == nil, "rolled on the map")
+onMap, lone = false, false
 check(Plain.startWild(nil, nil, { species = 7, shinyRolls = 3 }).personality == nil, "Advance Shiny's to roll")
 
 t.finish()
