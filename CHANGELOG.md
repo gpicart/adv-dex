@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-27)
 
 - WHERE, in the new Pokedex, is a map of the region with every place of the Pokemon lit: red on land, blue in the water, orange for gifts, swaps and legendaries. The one in hand blinks, with its ways, its levels and how often it appears at the foot; A goes to the next one and SELECT shows the list there was. With A Tale Across the Sea the maps are its own: it opens on the region you are in, L and R change the region, on the map and on the list, and a red dot by each name says which ones have the Pokemon.
 - SELECT on INFO shows the Pokemon beside you, with the sizes the games give them.
@@ -11,9 +11,6 @@
 - With Advance Movesets, the MOVES tab of the new Pokedex also lists the moves a Pokemon can learn from its pre-evolutions, at their levels.
 - With TRADE EVOS on, the vitamin clerk of a region added by another mod, as Johto's in GOLDENROD, no longer closes the game.
 - With Advance Wild, the people whom A Tale Across the Sea draws for Johto, as its gym leaders and its Elite Four, are seen on the map again. A blue square stood in their place.
-
-## 1.0.1 (2026-12-26)
-
 - Catching a new Pokemon opens its entry in the new Pokedex, with its five tabs and the look of DEX STYLE, before the question about its nickname. It was still the game's own page. GAME keeps that one.
 - In the Pokedex every Pokemon stands on its shadow, which has its size; the ones that fly or float hang over a smaller one, and Diglett and Dugtrio, in the ground, have none. The short ones were left hanging far above it.
 - FireRed and LeafGreen with WILD on NATIONAL: a Pokemon past Kanto's 151 is written down in the Pokedex when met or caught, also before the game gives the National one.
