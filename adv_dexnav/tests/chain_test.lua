@@ -67,6 +67,7 @@ local bucket = Kit.bucket()
 local installed = Chain.install(Bridge, events, bucket, {
   on = function() return on end, map = function() return "A" end, random = first,
   moves = function(species) return { species, 2, 3, 4 } end, eggMoves = function() return { 9 } end,
+  rolledSpecies = function(encounter) return encounter.personality == 77 and 7 or nil end,
 })
 local function fight(encounter, result, opts)
   Bridge.startWild(nil, nil, encounter, opts)
@@ -83,6 +84,9 @@ best = fight({ species = 7, level = 5 }, "win")
 check(best.moves[1] == 8 and best.moves[4] == 9 and installed.count(7) == 22,
   "raised and evolved on the way: its new moves, the egg move and the same chain")
 raise = false
+best = fight({ species = 8, level = 40, personality = 77 }, "win")
+check(best.moves[1] == 8 and best.shinyRolls == 4 and installed.count(7) == 23, "evolved on the map: the same chain")
+installed.set(7, 22)
 check(fight({ species = 7, roamer = true }, "win").ivs == nil and installed.count(7) == 22,
   "a roaming one is left alone")
 fight({ species = 7 }, "win", { frontier = true })

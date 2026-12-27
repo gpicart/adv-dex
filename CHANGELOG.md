@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 (2026-12-27)
 
 - With Vivid Worlds, the wild Pokemon on the map that are shiny because of SHINY ODDS or of the DexNav's chain are seen shiny there. The roll was made in the battle, so they looked like any other until then. The odds are the same.
+- The DexNav's chain goes on when WILD SCALING, from Advance Challenge 1.1.1, evolves one of its species on Vivid Worlds' map.
 
 ## 1.1.0 (2026-12-27)
 
