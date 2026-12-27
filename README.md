@@ -12,20 +12,11 @@ Lets you catch all 386 Pokemon in one save, without trading. For Ruby, Sapphire,
 - All the legendaries can be caught. Some are on the map, and for the event islands a sailor gives you the tickets. If you faint one or run, it stays there.
 - Trade evolutions work by level or by using the item. There is a clerk who sells those items.
 - A DexNav shows the wild Pokemon of the map you are on, with rates and levels. You can call one, and chaining it gives better IVs, an egg move and more shiny rolls.
-- A new Pokedex shows where to find each Pokemon in your save, its stats, evolutions and moves. Two gym leaders give you other designs for it.
+- A new Pokedex shows each Pokemon's stats, evolutions and moves, and where to find it in your save, on a map of the region. You can filter it by type, letter or what you are missing, and see each Pokemon's size beside you. Two gym leaders give you other designs for it.
 - You can change the shiny odds. The default is 1 in 512.
 - Some Pokemon appear more at night and others by day.
 
 You can change all of this on the ADVANCE DEX page of OPTIONS. Each save has its own settings.
-
-## New in the Pokedex
-
-These are finished, but the latest Release may not have them yet. The [CHANGELOG](CHANGELOG.md) says which version brings each one.
-
-- WHERE is a map of the region with every place of the Pokemon lit: red on land, blue in the water, orange for gifts, swaps and legendaries.
-- The filters have a page of their own: type, first letter, caught or missing, and the order, by name, height or weight.
-- SELECT on INFO shows the Pokemon beside you, each at its size.
-- Catching a new Pokemon opens its page in this Pokedex.
 
 ## The mods
 
