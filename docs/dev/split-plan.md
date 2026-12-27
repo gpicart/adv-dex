@@ -58,7 +58,7 @@ What one mod knows and another asks goes through exports, not through shared cod
 
 - `adv_wild`: `option`, `guests()`, `legends()`, the share of guests, and the hour and its marks by map.
 - `adv_evos`: `option` and the level of the trade evolutions.
-- `adv_shiny`: `option`. It reads `encounter.shinyRolls`, which the chain sets, as now.
+- `adv_shiny`: `option`. It reads `encounter.shinyRolls`, which the chain sets, as now; for a Pokemon that Vivid Worlds shows on the map it asks adv_dexnav's `chainRolls(species)` when it appears (shared/SeenWild.lua).
 - `adv_pokedex`: `where(species)`.
 
 ## The pack

@@ -15,7 +15,7 @@
 
 local MODULES = {
   "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.Icons", "shared.Paint",
-  "shared.Places", "shared.Screens", "shared.ShinyRoll", "shared.Ways", "shared.WildLink",
+  "shared.Places", "shared.Screens", "shared.SeenWild", "shared.ShinyRoll", "shared.Ways", "shared.WildLink",
   "shared.Regions",
   "Options", "Cursor", "AreaView", "CardView", "DexNav", "Call", "Field", "Chain", "ChainShiny", "PokeNav", "Select",
 }
@@ -91,7 +91,13 @@ local function installChain(app)
   -- Only the first of a family has the list.
   function env.eggMoves(species) return Pokemon.eggMoves(parts.Breeding.eggSpecies(species)) end
   local maker = app.m["shared.ShinyRoll"].maker(parts, function() return "game" end)
-  app.m.ChainShiny.install(parts.Bridge, maker, function() return app.find("adv_shiny") == nil end)
+  local roll = app.m.ChainShiny.roll(maker)
+  local function alone() return app.find("adv_shiny") == nil end
+  local rolled = app.m["shared.SeenWild"].install(app.mod, app.mod.id, function(encounter)
+    local rolls = app.chain.rolls(encounter.species)
+    if rolls > 0 and alone() then roll(encounter, rolls) end
+  end)
+  app.m.ChainShiny.install(parts.Bridge, roll, alone, rolled)
   app.chain = app.m.Chain.install(parts.Bridge, app.mod.events, app.mod.save, env)
 end
 
@@ -180,5 +186,8 @@ return function(mod)
   installPokeNav(app)
   mod.exports = mod.exports or {}
   app.m.Settings.export(mod.exports, mod.save)
+  -- The shiny rolls the chain gives the next one of a species here (Advance
+  -- Shiny asks it for the ones seen on the map).
+  function mod.exports.chainRolls(species) return app.chain and app.chain.rolls(species) or 0 end
   mod.exports.tests = newTests(app)
 end

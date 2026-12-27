@@ -2,7 +2,9 @@
 -- game's 1 in 8192, wherever a Pokemon is made for the player.
 --
 -- The roll happens once, where the Pokemon is made:
---   * every wild battle, scripted ones too (`BattleBridge.startWild`);
+--   * every wild battle, scripted ones too (`BattleBridge.startWild`), but the
+--     ones seen on the map before it when they appear there
+--     (src/shared/SeenWild.lua);
 --   * roaming Pokemon, when they start to roam (`Roamer.init`, `initRse`);
 --   * gifts, starters, prizes, fossils and gift Eggs (`Party.giveMon`);
 --   * the Day Care's Eggs (`Breeding.setInitialEggData`).
@@ -16,17 +18,21 @@ local function rollsInBattle(encounter, opts)
   return not (opts and (opts.roamer or opts.frontier or opts.oldManTutorial or opts.tutorialKind))
 end
 
--- `force.shiny`: the next one is shiny, once (`exports.tests`).
-local function wrapWild(Bridge, maker, force)
+-- What rolls for a wild `encounter`, with `extra` more rolls.  `force.shiny`:
+-- the next one is shiny, once (`exports.tests`).
+function Shiny.wildRoll(maker, force)
+  return function(encounter, extra)
+    local species = encounter.species or encounter.id
+    local shiny = maker.roll(maker.session(), species, encounter.personality, extra, force.shiny)
+    force.shiny = nil
+    encounter.personality = shiny or encounter.personality
+  end
+end
+
+local function wrapWild(Bridge, roll, rolled)
   local startWild = Bridge.startWild
   function Bridge.startWild(mod, game, encounter, opts)
-    if rollsInBattle(encounter, opts) then
-      local species = encounter.species or encounter.id
-      local shiny = maker.roll(maker.session(), species, encounter.personality, encounter.shinyRolls,
-        force.shiny)
-      force.shiny = nil
-      encounter.personality = shiny or encounter.personality
-    end
+    if rollsInBattle(encounter, opts) and not rolled(opts) then roll(encounter, encounter.shinyRolls) end
     return startWild(mod, game, encounter, opts)
   end
 end
@@ -72,10 +78,10 @@ local function wrapEggs(Breeding, maker)
 end
 
 -- `engine`: its modules Bridge (battle_bridge), Breeding, Party and Roamer.
--- `maker`: ShinyRoll.maker's, with SHINY ODDS' value.  `force`: what a test
--- asks for (optional).
-function Shiny.install(engine, maker, force)
-  wrapWild(engine.Bridge, maker, force or {})
+-- `maker`: ShinyRoll.maker's, with SHINY ODDS' value.  `roll`: wildRoll's.
+-- `rolled(opts)`: whether a battle's Pokemon had its roll on the map.
+function Shiny.install(engine, maker, roll, rolled)
+  wrapWild(engine.Bridge, roll, rolled)
   wrapRoamer(engine.Roamer, maker)
   wrapGifts(engine.Party, maker)
   wrapEggs(engine.Breeding, maker)

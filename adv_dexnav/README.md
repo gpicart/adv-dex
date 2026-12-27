@@ -40,7 +40,7 @@ With DEXNAV CHAIN on, beat or catch the same species again and again on one map,
 | 20 | the same IVs, one of its egg moves and four more shiny rolls |
 | 25, 30, 35 | five, six and seven more shiny rolls, which is the most |
 
-The rolls are made at the game's odds. With [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) each of them is also made at SHINY ODDS'.
+The rolls are made at the game's odds. With [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) each of them is also made at SHINY ODDS'. With Vivid Worlds, the Pokemon on the map get theirs when they appear.
 
 ## With other mods
 

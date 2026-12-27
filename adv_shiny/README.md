@@ -12,6 +12,8 @@ It works alone, and it is one of the parts of [Advance Dex](https://github.com/g
 
 SHINY ODDS is one more roll, on top of the game's 1 in 8192, made once when a Pokemon is created for you: every wild and scripted battle, roaming Pokemon (rolled when they start to roam), gifts, starters, prizes, fossils and Eggs. GAME turns it off.
 
+With [Vivid Worlds](https://github.com/poooooby/wilds-of-hoenn), which shows wild Pokemon on the map, they get their roll when they appear there and not in the battle: a shiny one is seen shiny before you touch it, at the same odds.
+
 A Pokemon it makes shiny is shiny for good, also in the PC and without the mod. Its nature, gender, ability and Unown letter are the ones the game drew. Left alone: trades, the Battle Frontier, trainers' Pokemon, the first battle and the catching lessons.
 
 Other mods read it with `mod.find("adv_shiny").exports.option("shinyOdds")`: `"game"` or the one in how many, `"512"`, `"1"` for ALWAYS. A mod that starts a wild battle can ask for more rolls with `encounter.shinyRolls`.

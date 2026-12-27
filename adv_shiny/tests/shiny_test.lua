@@ -38,7 +38,17 @@ local engine = {
   Breeding = { setInitialEggData = function() return { personality = 99 } end },
 }
 local force = {}
-Shiny.install(engine, ShinyRoll.maker(engine, function() return odds end), force)
+local maker = ShinyRoll.maker(engine, function() return odds end)
+local roll = Shiny.wildRoll(maker, force)
+-- Vivid Worlds, as far as this mod knows it.
+local ready, filter, vivid = nil, nil, {}
+function vivid.addSpawnFilter(_, fn) filter = fn; return true end
+local mod = {
+  events = { on = function(_, name, fn) if name == "game.ready" then ready = fn end end },
+  find = function(id) return id == "wilds_of_hoenn" and { exports = vivid } or nil end,
+}
+local rolled = require("shared.SeenWild").install(mod, "adv_shiny", function(encounter) roll(encounter, 0) end)
+Shiny.install(engine, maker, roll, rolled)
 local key = bit.bxor(ID, SECRET)
 local function shiny(p) return p ~= nil and ShinyRoll.isShiny(p, key) end
 
@@ -77,6 +87,19 @@ check(battle({ species = 280, personality = 3 }, { frontier = true }) == 3, "not
 check(battle({ species = 280, personality = 3 }, { tutorialKind = "wally" }) == 3, "not in Wally's lesson")
 check(battle({ species = 13, personality = 3 }, { oldManTutorial = true }) == 3, "not in the old man's lesson")
 
+-- The ones Vivid Worlds shows on the map.
+local SEEN = { wildsOfHoenn = true, speciesLocked = true }
+check(shiny(battle({ species = 13, personality = 3 }, SEEN)), "without its filter, in the battle")
+ready()
+check(shiny(filter({ species = 13, personality = 3 }).personality), "with it, when they appear")
+check(battle({ species = 13, personality = 3 }, SEEN) == 3, "and not again in the battle")
+check(shiny(battle({ species = 13, personality = 3 }, {})), "one not seen, in the battle as ever")
+vivid.addSpawnFilter = nil
+ready()
+check(shiny(battle({ species = 13, personality = 3 }, SEEN)), "a Vivid Worlds without filters: in the battle")
+vivid.addSpawnFilter = function(_, fn) filter = fn; return true end
+ready()
+
 engine.Roamer.init(session, 0)
 check(shiny(session.roamer.personality), "a roamer, when it starts to roam")
 check(engine.Roamer.initRse(session) == false, "no roamer made: nothing to roll")
@@ -98,6 +121,8 @@ check(battle({ species = 243, personality = 3, roamer = true }) == 3 and force.s
   "a roamer does not spend the test's")
 check(shiny(battle({ species = 13, personality = 3 })), "a test's next one is shiny, on GAME too")
 check(battle({ species = 13, personality = 3 }) == 3, "and only that one")
+force.shiny = true
+check(shiny(filter({ species = 13, personality = 3 }).personality) and not force.shiny, "or the next one to appear")
 
 odds = "64"
 local hits, rolls = 0, 64000
