@@ -103,12 +103,14 @@ local function label(ui, view, text, middle, y)
   view.device.middle(ui, text, middle, y, WHITE)
 end
 
--- The edges go on a little out of the map.
+-- The map goes on a little out of its edges, whose own line is left out.
+local EDGE = 2
 local function drawPicture(atlas, page, x, y)
-  local picture, wide, tall = atlas.picture(page), atlas.WIDTH, atlas.HEIGHT
+  local picture, wide, tall = atlas.picture(page), atlas.WIDTH - 2 * EDGE, atlas.HEIGHT - 2 * EDGE
+  local inner, more = love.graphics.newQuad(EDGE, EDGE, wide, tall, picture:getDimensions()), 2 * (PAST + EDGE)
   love.graphics.setColor(1, 1, 1, 1)
-  love.graphics.draw(picture, x - PAST, y - PAST, 0, (wide + 2 * PAST) / wide, (tall + 2 * PAST) / tall)
-  love.graphics.draw(picture, x, y)
+  love.graphics.draw(picture, inner, x - PAST, y - PAST, 0, (wide + more) / wide, (tall + more) / tall)
+  love.graphics.draw(picture, inner, x + EDGE, y + EDGE)
 end
 
 local function drawMap(ui, view, box, spots)
