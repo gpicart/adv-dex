@@ -148,6 +148,20 @@ return function(game)
     return true
   end
 
+  -- SELECT: the other half of the day, which must be what the wild has then.
+  local function lookAhead(view, hour, side)
+    local before = view.ways
+    press("select")
+    if not view.now then return check(view.ways == before, "no clock: SELECT does nothing") end
+    check(view.hour ~= side and view.now == side, "SELECT shows the other half of the day")
+    shot(side .. "-other")
+    setHour((hour + 12) % 24)
+    matchesTheWild(view.ways, view.hour .. " seen from the " .. side)
+    setHour(hour)
+    press("select")
+    check(view.hour == side, "and SELECT again goes back")
+  end
+
   local function byTheHour()
     for hour, side in pairs({ [12] = "day", [22] = "night" }) do
       local clock = setHour(hour)
@@ -158,6 +172,7 @@ return function(game)
       check((sides.day and sides.night or false) == clock, "its Pokemon have their marks, with a clock")
       matchesTheWild(view.ways, side)
       shot(side)
+      lookAhead(view, hour, side)
       local first = view.ways[1].rows[1]
       check(not clock or first.side == side or not first.side, "the first one is of the hour")
       press("a")

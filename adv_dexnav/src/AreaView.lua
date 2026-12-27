@@ -4,19 +4,33 @@ local AreaView = {}
 
 local PITCH, LINE_H, LEFT, TOP, FOOT = 26, 28, 25, 20, 132
 
--- Lit while SELECT opens the DexNav.
-local function selectMark(ui, view)
+local OFF = { 72, 78, 104 }
+local SKY = { day = { 255, 236, 176 }, night = { 120, 144, 232 } }
+
+-- START's mark, lit while SELECT on the map opens the DexNav.
+local function startMark(ui, view)
   local lit = view.onSelect()
-  ui.box(lit and ui.GREEN or { 72, 78, 104 }, 150, 4, 36, 12, 2)
-  ui.text("SELECT", 168 - math.floor(ui.width("SELECT", true) / 2), 3, lit and ui.WHITE or ui.EDGE, true)
+  ui.box(lit and ui.GREEN or OFF, 157, 4, 32, 12, 2)
+  ui.text("START", 173 - math.floor(ui.width("START", true) / 2), 3, lit and ui.WHITE or ui.EDGE, true)
+end
+
+-- SELECT's: day and night, the one shown lit and the game's own underlined.
+local function hourMark(ui, view)
+  if not view.byHour then return end
+  ui.textTo(125, "SELECT", 3, ui.EDGE)
+  for i, hour in ipairs({ "day", "night" }) do
+    local x = 115 + i * 13
+    ui.box(hour == view.hour and SKY[hour] or OFF, x, 3, 13, 12)
+    ui.drawing(view.icons.HOURS[hour], x + 3, 6)
+    if hour == view.now then ui.box(ui.WHITE, x + 2, 16, 9, 1) end
+  end
 end
 
 local function head(ui, view)
   ui.box(ui.DARK, 0, 0, 240, 19)
   ui.text(view.title, 6, 2, ui.WHITE)
-  selectMark(ui, view)
-  local now = view.icons.HOURS[view.hour]
-  if now then ui.drawing(now, 139, 7) end
+  hourMark(ui, view)
+  startMark(ui, view)
   ui.textTo(226, view.own .. "/" .. view.all, 4, ui.WHITE)
   ui.drawing(view.icons.BALL, 228, 6)
 end
@@ -48,6 +62,7 @@ end
 local function foot(ui, view)
   ui.box(ui.PANEL, 0, FOOT, 240, 28)
   ui.box(ui.EDGE, 0, FOOT, 240, 1)
+  if view.notice then return ui.text(view.notice, 6, FOOT + 6, ui.INK) end
   local way, row = view.cursor:at()
   if not row then return end
   ui.text(view.name(row.species), 6, FOOT, ui.INK)

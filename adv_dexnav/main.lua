@@ -47,10 +47,11 @@ end
 -- What the map is and has, for the screens.
 local function addMap(app, env, parts)
   local Ways, Places, Map = app.m["shared.Ways"], app.m["shared.Places"], parts.Map
-  function env.ways()
+  -- `hour`: "day" or "night", or nil without a clock.
+  function env.ways(hour)
     local header, def = Places.wildTable(parts, Map.current), Map.currentDef()
     return Ways.of(header, app.wild.guests(header), app.m["shared.Areas"], app.wild.guestOdds(),
-      Ways.landOf(def and tonumber(def.mapType)), app.wild.marker(Map.current, true))
+      Ways.landOf(def and tonumber(def.mapType)), app.wild.marker(Map.current, hour or true))
   end
   env.hour = app.wild.hour
   function env.title() return Places.name(parts, Map.current, Map.currentDef()) end

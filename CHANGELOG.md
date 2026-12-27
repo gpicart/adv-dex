@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- SELECT inside the DexNav shows the map's Pokemon by day or at night, with their shares, without changing the game's hour. Putting the DexNav on the map's SELECT, which was SELECT too, is now START, and the screen says so when you do it.
+
 ## 1.1.1 (2026-12-27)
 
 - With Vivid Worlds, the wild Pokemon on the map that are shiny because of SHINY ODDS or of the DexNav's chain are seen shiny there. The roll was made in the battle, so they looked like any other until then. The odds are the same.

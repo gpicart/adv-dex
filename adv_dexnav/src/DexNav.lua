@@ -6,17 +6,28 @@ local DexNav = {}
 
 DexNav.LAYER = "adv_dexnav"
 
+-- The map's Pokemon as they come at `hour`, the cursor on the one it was on.
+local function showHour(m, env, view, hour)
+  local way, row
+  if view.cursor then way, row = view.cursor:at() end
+  view.hour, view.ways = hour, env.ways(hour)
+  view.cursor = m.Cursor.new(view.ways)
+  if row then view.cursor:seek(way.key, row.species) end
+end
+
 -- What the two screens draw.  `env` is the game as main.lua hands it.
 function DexNav.view(m, env)
-  local ways, Pokemon = env.ways(), env.Pokemon
-  local view = { title = env.title(), icons = m["shared.Icons"], cursor = m.Cursor.new(ways),
-    ways = ways, state = env.state, percent = m["shared.Ways"].percent,
-    levels = m["shared.Ways"].levels, types = Pokemon.types }
-  view.onSelect, view.hour = env.select.get, env.hour()
+  local Pokemon, now = env.Pokemon, env.hour()
+  local view = { title = env.title(), icons = m["shared.Icons"], state = env.state, now = now,
+    percent = m["shared.Ways"].percent, levels = m["shared.Ways"].levels, types = Pokemon.types }
+  showHour(m, env, view, now)
+  local ways = view.ways
+  view.onSelect = env.select.get
+  view.byHour = now ~= nil and m["shared.Ways"].hourMatters(ways)
   view.calls, view.chain, view.marks = env.calls, env.chain, m.Chain.MARKS
   view.own, view.all = m["shared.Ways"].count(ways, function(sp) return env.state(sp) == "caught" end)
   function view.name(species) return env.state(species) == "unseen" and "?????" or Pokemon.name(species) end
-  function view.meeting(species) return m["shared.Ways"].meeting(ways, species) end
+  function view.meeting(species) return m["shared.Ways"].meeting(view.ways, species) end
   return view
 end
 
@@ -48,6 +59,26 @@ local function call(m, env, view)
   env.fight(DexNav.LAYER, m.Call.encounter(row, env.random))
 end
 
+-- SELECT: the other half of the day, to look at; the game's hour stays.
+local function otherHour(m, env, view)
+  if not view.byHour then return false end
+  showHour(m, env, view, view.hour == "day" and "night" or "day")
+  return true
+end
+
+-- START: the DexNav on the map's SELECT or off it, and the foot says which.
+local function assign(env, view)
+  env.select.toggle()
+  view.notice = env.select.get() and "SELECT on the map now opens it." or "SELECT on the map is free again."
+  return true
+end
+
+-- The area's own buttons; true when one did something.
+local function areaButton(m, env, view, input)
+  if input:wasPressed("select") then return otherHour(m, env, view) end
+  if input:wasPressed("start") then return assign(env, view) end
+end
+
 -- The screen as a layer of the engine's menus.  `held`: SELECT opened it, and
 -- that press is not one of its own.
 function DexNav.screen(m, env, held)
@@ -65,13 +96,13 @@ function DexNav.screen(m, env, held)
     if screen.card then screen.card = false else env.close(DexNav.LAYER) end
   end
   function screen.handleInput(input)
-    local select = input:wasPressed("select")
-    if select and held then return end
+    if held and input:wasPressed("select") then return end
     held = false
     if input:wasPressed("a") and screen.card then return call(m, env, screen.view) end
-    if select then
-      env.select.toggle()
-    elseif input:wasPressed("b") then
+    if not screen.card and areaButton(m, env, screen.view, input) then
+      return env.sound("SE_SELECT")
+    end
+    if input:wasPressed("b") then
       back()
     elseif input:wasPressed("a") and screen.view.all > 0 then
       openCard()
@@ -80,6 +111,7 @@ function DexNav.screen(m, env, held)
     else
       return
     end
+    screen.view.notice = nil
     env.sound("SE_SELECT")
   end
   return screen

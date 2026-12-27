@@ -1,4 +1,4 @@
--- The DexNav on SELECT, the way the game registers an item there: SELECT in
+-- The DexNav on SELECT, the way the game registers an item there: START in
 -- the DexNav puts it on the button and takes it off, and SELECT on the map
 -- opens it.  The button holds one thing, so registering an item takes the
 -- DexNav's place, and the DexNav an item's.

@@ -17,7 +17,10 @@ local wild = {
   guests = function() return { ["3:19"] = slots } end,
   guestOdds = 4,
   hour = function() return "night" end,
-  marker = function(mapId, now) return mapId .. tostring(now) end,
+  marker = function(mapId, now)
+    if mapId == "ROUTE" then return mapId .. tostring(now) end
+    return function(_, rows) rows[1].share, rows[1].night = 50, 10 end
+  end,
   legends = function() return { "MEW" } end,
 }
 local link = WildLink.new(function() return wild end)
@@ -29,5 +32,9 @@ wild.guestsOf = function(asked) return asked == header and "by its table" or nil
 check(link.guests(header) == "by its table", "asked by the table, since two regions number their maps alike")
 mode = "game"
 check(link.guests(header) == nil, "WILD on GAME: no guests")
+
+local rows = { { share = 30 }, { share = 70 } }
+link.marker("CITY", "night")("land", rows)
+check(rows[1].share == 10 and rows[2].share == 70, "the shares of the half of the day asked for")
 
 t.finish()

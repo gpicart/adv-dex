@@ -72,6 +72,16 @@ function Ways.meeting(ways, species)
   return out
 end
 
+-- Whether day and night bring different shares.
+function Ways.hourMatters(ways)
+  for _, way in ipairs(ways) do
+    for _, row in ipairs(way.rows) do
+      if row.day and math.abs(row.day - row.night) > 1e-6 then return true end
+    end
+  end
+  return false
+end
+
 -- How many species there are, and how many of them `caught(species)`.
 function Ways.count(ways, caught)
   local seen, all, own = {}, 0, 0
