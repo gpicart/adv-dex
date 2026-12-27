@@ -13,6 +13,22 @@ local M, check, equal = Kit.M, Kit.check, Kit.equal
 local NOTEBOOK = 900
 local mods, regions, Pokemon
 
+-- START as the game has it: the POKéPAD's tiles are the Sea's to check.
+local function classicMenu()
+  local class, menu = require("mods.adv_across_the_sea.src.RegionOptions"), require("src.ui.game3.start_menu")
+  local pair, options = class.pair, nil
+  function class.pair(self, row)
+    options = self
+    return pair(self, row)
+  end
+  menu.show({ session = Kit.session(), game = Kit.game })
+  menu.close(true)
+  class.pair = pair
+  for _, row in ipairs(options.ROWS) do
+    while row.key == "menu" and options:get("menu") ~= "classic" do options:step(row, 1) end
+  end
+end
+
 local function start()
   Pokemon = require("src.core.game3.pokemon")
   mods, regions = Kit.game.mods.exports, {}
@@ -21,6 +37,7 @@ local function start()
   for _, name in ipairs({ "POKEDEX", "POKEMON" }) do
     Kit.setFlag(regions.hoenn.flag("FLAG_SYS_" .. name .. "_GET"))
   end
+  classicMenu()
 end
 
 -- START, down to the DexNav's row, A.
