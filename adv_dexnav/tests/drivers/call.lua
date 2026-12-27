@@ -203,7 +203,7 @@ return function(game)
       endBattle(i == 1 and "win" or "catch")
       check(chain() and chain().species == species and chain().count == i, "the chain is at " .. i)
     end
-    for _, step in ipairs({ { 5, 1 }, { 10, 2 }, { 20, 3 } }) do
+    for _, step in ipairs({ { 5, 1 }, { 10, 2 }, { 15, 3 }, { 20, 3 } }) do
       chain().count = step[1]
       local foe = called("land", "chain-" .. step[1])
       if foe then

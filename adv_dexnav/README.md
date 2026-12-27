@@ -34,10 +34,11 @@ With DEXNAV CHAIN on, beat or catch the same species again and again on one map,
 
 | Chain | The next one has |
 | --- | --- |
-| 5 | one IV of 31 |
-| 10 | two IVs of 31 |
-| 20 | three IVs of 31 and one of its egg moves |
-| every 10 | one more shiny roll, up to seven more |
+| 5 | one IV of 31 and one more shiny roll |
+| 10 | two IVs of 31 and two more shiny rolls |
+| 15 | three IVs of 31 and three more shiny rolls |
+| 20 | the same IVs, one of its egg moves and four more shiny rolls |
+| 25, 30, 35 | five, six and seven more shiny rolls, which is the most |
 
 The rolls are made at the game's odds. With [Advance Shiny](https://github.com/gpicart/adv-dex/blob/main/adv_shiny/README.md) each of them is also made at SHINY ODDS'.
 

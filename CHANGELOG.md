@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- The map of WHERE no longer shows the towns and the coast at its edges twice.
-
 ## 1.1.0 (2026-12-27)
 
 - WHERE, in the new Pokedex, is a map of the region with every place of the Pokemon lit: red on land, blue in the water, orange for gifts, swaps and legendaries. The one in hand blinks, with its ways, its levels and how often it appears at the foot; A goes to the next one and SELECT shows the list there was. With A Tale Across the Sea the maps are its own: it opens on the region you are in, L and R change the region, on the map and on the list, and a red dot by each name says which ones have the Pokemon.
@@ -18,6 +14,7 @@
 - Catching a new Pokemon opens its entry in the new Pokedex, with its five tabs and the look of DEX STYLE, before the question about its nickname. It was still the game's own page. GAME keeps that one.
 - In the Pokedex every Pokemon stands on its shadow, which has its size; the ones that fly or float hang over a smaller one, and Diglett and Dugtrio, in the ground, have none. The short ones were left hanging far above it.
 - FireRed and LeafGreen with WILD on NATIONAL: a Pokemon past Kanto's 151 is written down in the Pokedex when met or caught, also before the game gives the National one.
+- DEXNAV CHAIN gives something every 5: three IVs of 31 come at 15 (it was 20), and one more shiny roll every 5 (it was every 10), so the seven are there at 35 and not at 70. The egg move stays at 20.
 
 ## 1.0.0 (2026-12-25)
 

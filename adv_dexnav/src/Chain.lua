@@ -4,26 +4,31 @@
 --   * any wild battle counts, not only the DexNav's calls: a win or a catch
 --     adds one, and with another species a new chain starts at one;
 --   * running away, losing or leaving the map ends it;
---   * from 5, one of the next one's IVs is 31; from 10, two; from 20, three,
---     and it knows one of its egg moves; every 10 give one more shiny roll,
---     up to seven more (Advance Shiny rolls them, or src/ChainShiny.lua).
+--   * every step of 5 gives something: from 5, one of the next one's IVs is
+--     31; from 10, two; from 15, three; from 20 it knows one of its egg
+--     moves.  Each step is also one more shiny roll, up to seven more, at 35
+--     (Advance Shiny rolls them, or src/ChainShiny.lua).
 --
 -- The chain is { species, count, map } in the mod's save bucket.  Roaming
 -- Pokemon and the Battle Frontier's are left alone.
 local Chain = {}
 
-Chain.MAX_COUNT, Chain.MAX_ROLLS, Chain.PERFECT = 999, 7, 31
+Chain.MAX_COUNT, Chain.PERFECT = 999, 31
+-- The count between two steps, and the most each prize goes up to.
+Chain.STEP, Chain.MAX_PERFECT, Chain.MAX_ROLLS = 5, 3, 7
+Chain.EGG_MOVE = 20
 Chain.IVS = { "hp", "atk", "def", "spe", "spa", "spd" }
 -- The card's marks, and the count that lights each.
-Chain.MARKS = { { "1 IV", 5 }, { "2 IV", 10 }, { "3 IV", 20 }, { "EGG", 20 } }
+Chain.MARKS = { { "1 IV", 5 }, { "2 IV", 10 }, { "3 IV", 15 }, { "EGG", Chain.EGG_MOVE } }
 
 local KEY = "chain"
 local COUNTS = { win = true, catch = true }
 
 -- What a count gives: { perfect, eggMove, rolls }.
 function Chain.bonus(count)
-  local perfect = count >= 20 and 3 or count >= 10 and 2 or count >= 5 and 1 or 0
-  return { perfect = perfect, eggMove = count >= 20, rolls = math.min(Chain.MAX_ROLLS, math.floor(count / 10)) }
+  local steps = math.floor(count / Chain.STEP)
+  return { perfect = math.min(Chain.MAX_PERFECT, steps), eggMove = count >= Chain.EGG_MOVE,
+    rolls = math.min(Chain.MAX_ROLLS, steps) }
 end
 
 -- The chain after a battle with `species` on `map`, nil when it ends.
