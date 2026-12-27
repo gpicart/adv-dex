@@ -90,6 +90,10 @@ local function installChain(app)
   function env.moves(species, level) return (Pokemon.movesAtLevel(species, level)) or {} end
   -- Only the first of a family has the list.
   function env.eggMoves(species) return Pokemon.eggMoves(parts.Breeding.eggSpecies(species)) end
+  function env.rolledSpecies(encounter)
+    local scaling = app.find("adv_scaling")
+    return scaling and scaling.rolledSpecies and scaling.rolledSpecies(encounter)
+  end
   local maker = app.m["shared.ShinyRoll"].maker(parts, function() return "game" end)
   local roll = app.m.ChainShiny.roll(maker)
   local function alone() return app.find("adv_shiny") == nil end

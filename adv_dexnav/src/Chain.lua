@@ -84,10 +84,13 @@ end
 
 -- `Bridge`, the engine's battle_bridge; `events`, the mod's; `save`, its
 -- bucket; `env` = { on(), map(), random(n), moves(species, level),
--- eggMoves(species) }.  Answers { count(species) }, for the card, rolls(species),
--- the shiny rolls the next one gets, and set(species, count), for a test
--- (`exports.tests`); 0 ends it.  Installed
--- after Advance Shiny and ChainShiny, so that the shiny rolls come after the bonus.
+-- eggMoves(species), rolledSpecies(encounter) }, the last one what a Pokemon
+-- that WILD SCALING evolved on the map was before, nil for any other: the
+-- chain goes by the species that lives there.  Answers { count(species) }, for
+-- the card, rolls(species), the shiny rolls the next one gets, and
+-- set(species, count), for a test (`exports.tests`); 0 ends it.  Installed
+-- after Advance Shiny and ChainShiny, so that the shiny rolls come after the
+-- bonus.
 function Chain.install(Bridge, events, save, env)
   local fighting, eggMove
   local function count(species)
@@ -99,7 +102,7 @@ function Chain.install(Bridge, events, save, env)
   function Bridge.startWild(mod, game, encounter, opts)
     fighting = nil
     if not (env.on() and counts(encounter, opts)) then return startWild(mod, game, encounter, opts) end
-    local species = tonumber(encounter.species or encounter.id)
+    local species = env.rolledSpecies(encounter) or tonumber(encounter.species or encounter.id)
     local bonus = Chain.bonus(count(species))
     bless(env, encounter, bonus)
     fighting, eggMove = species, bonus.eggMove
