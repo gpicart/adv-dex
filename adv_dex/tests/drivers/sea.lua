@@ -130,7 +130,9 @@ local function stores()
   Kit.go("FR_CELADON_CITY", 11, 16)
   for _, key in ipairs(keys) do equal(#Marts.itemsFor(key), 14, "Celadon's " .. tostring(key) .. " sells") end
   Kit.go("EM_LILYCOVE_CITY", 24, 15)
-  for _, key in ipairs(keys) do equal(#Marts.itemsFor(key), 18, "Lilycove's " .. tostring(key) .. " sells") end
+  local stoneClerk = mods.adv_across_the_sea.hasStoneClerk
+  local count = stoneClerk and stoneClerk("hoenn") and 12 or 18  -- the six stones, when another clerk has them
+  for _, key in ipairs(keys) do equal(#Marts.itemsFor(key), count, "Lilycove's " .. tostring(key) .. " sells") end
 end
 
 -- The script of the badge, as its leader runs it.
