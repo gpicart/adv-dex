@@ -12,18 +12,25 @@ local function hoennText(parts, species)
   return items[#items].text
 end
 
--- Every map with wild Pokemon, its place and its ways, WILD's guests in.
+-- The ways of a map, WILD's guests in, with whoever comes at any hour.
+local function waysOf(own, id, header, land)
+  local Ways, lists = own.m["shared.Ways"], own.mapHours.of(id)
+  local function ways(wild, mark)
+    return Ways.of(wild, own.wild.guests(wild), own.m["shared.Areas"], own.wild.guestOdds(), land, mark)
+  end
+  if lists then return own.m["shared.MapHours"].whole(lists, ways) end
+  return ways(header, own.wild.marker(id))
+end
+
+-- Every map with wild Pokemon, its place and its ways.
 local function eachMap(own, fn)
-  local Ways, areas = own.m["shared.Ways"], own.m["shared.Areas"]
   for id, def in pairs(own.maps()) do
     local header = own.wildTable(id)
     local wild = false
     for _, field in ipairs(FIELDS) do wild = wild or (header and header[field] ~= nil) end
     if wild then
-      local guests = own.wild.guests(header)
-      local land = Ways.landOf(tonumber(def.mapType))
-      fn(own.placeName(id, def), Ways.of(header, guests, areas, own.wild.guestOdds(), land, own.wild.marker(id)),
-        own.shelf:regionOf(id))
+      local land = own.m["shared.Ways"].landOf(tonumber(def.mapType))
+      fn(own.placeName(id, def), waysOf(own, id, header, land), own.shelf:regionOf(id))
     end
   end
 end

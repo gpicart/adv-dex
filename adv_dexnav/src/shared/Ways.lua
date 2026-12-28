@@ -72,11 +72,12 @@ function Ways.meeting(ways, species)
   return out
 end
 
--- Whether day and night bring different shares.
+-- Whether the parts of the day bring different shares.
 function Ways.hourMatters(ways)
   for _, way in ipairs(ways) do
     for _, row in ipairs(way.rows) do
-      if row.day and math.abs(row.day - row.night) > 1e-6 then return true end
+      local day, night, morning = row.day, row.night, row.morning or row.day
+      if day and math.max(math.abs(day - night), math.abs(day - morning)) > 1e-6 then return true end
     end
   end
   return false

@@ -3,9 +3,10 @@
 local AreaView = {}
 
 local PITCH, LINE_H, LEFT, TOP, FOOT = 26, 28, 25, 20, 132
+local LONG = 85 -- a map's name that reaches SELECT's mark
 
 local OFF = { 72, 78, 104 }
-local SKY = { day = { 255, 236, 176 }, night = { 120, 144, 232 } }
+local SKY = { morning = { 255, 208, 184 }, day = { 255, 236, 176 }, night = { 120, 144, 232 } }
 
 -- START's mark, lit while SELECT on the map opens the DexNav.
 local function startMark(ui, view)
@@ -14,15 +15,18 @@ local function startMark(ui, view)
   ui.text("START", 173 - math.floor(ui.width("START", true) / 2), 3, lit and ui.WHITE or ui.EDGE, true)
 end
 
--- SELECT's: day and night, the one shown lit and the game's own underlined.
+-- SELECT's: the parts of the day, the one shown lit and the game's own
+-- underlined.  Three of them, or two by a long name, are narrower.
 local function hourMark(ui, view)
   if not view.byHour then return end
-  ui.textTo(125, "SELECT", 3, ui.EDGE)
-  for i, hour in ipairs({ "day", "night" }) do
-    local x = 115 + i * 13
-    ui.box(hour == view.hour and SKY[hour] or OFF, x, 3, 13, 12)
-    ui.drawing(view.icons.HOURS[hour], x + 3, 6)
-    if hour == view.now then ui.box(ui.WHITE, x + 2, 16, 9, 1) end
+  local w = (#view.parts > 2 or ui.width(view.title) > LONG) and 11 or 13
+  local left = 154 - w * #view.parts
+  ui.textTo(left - 3, "SELECT", 3, ui.EDGE)
+  for i, hour in ipairs(view.parts) do
+    local x = left + (i - 1) * w
+    ui.box(hour == view.hour and SKY[hour] or OFF, x, 3, w, 12)
+    ui.drawing(view.icons.HOURS[hour], x + (w - 7) / 2, 6)
+    if hour == view.now then ui.box(ui.WHITE, x + 2, 16, w - 4, 1) end
   end
 end
 
@@ -40,12 +44,21 @@ local function tile(ui, def, x, y)
   ui.drawing(def, x + 3, y + 3)
 end
 
+-- The sun or the moon of a Pokemon, only while its own hour is on view: a
+-- moon among those of the day looks like a mistake.  The card says it always.
+function AreaView.mark(view, row)
+  if row.side == view.hour then return view.icons.HOURS[row.side] end
+  local isOfBoth = row.side == "day" and view.hour == "morning" and 2 * (row.morning or 0) > row.day
+  return isOfBoth and view.icons.HOURS.day or nil
+end
+
 local function cell(ui, view, row, x, y, chosen)
   if chosen then ui.frame({ 248, 168, 32 }, { 255, 240, 200 }, x, y + 1, PITCH, LINE_H - 3) end
   if row.guest then ui.corner(x + PITCH - 2, y + 2) end
   local state = view.state(row.species)
   ui.icon(row.species, x - 3, y - 5, state == "unseen")
-  if row.side then ui.drawing(view.icons.HOURS[row.side], x + 2, y + 17) end
+  local mark = AreaView.mark(view, row)
+  if mark then ui.drawing(mark, x + 2, y + 17) end
   if state == "caught" then ui.drawing(view.icons.BALL, x + 17, y + 17) end
 end
 
@@ -67,7 +80,8 @@ local function foot(ui, view)
   if not row then return end
   ui.text(view.name(row.species), 6, FOOT, ui.INK)
   ui.textTo(234, view.levels(row), FOOT + 2, ui.INK)
-  if row.side then ui.drawing(view.icons.HOURS[row.side], 97, FOOT + 18) end
+  local mark = AreaView.mark(view, row)
+  if mark then ui.drawing(mark, 97, FOOT + 18) end
   ui.text(way.label .. (row.guest and "  GUEST" or ""), 6, FOOT + 14, row.guest and ui.ORANGE or ui.GREY, true)
   ui.share(110, FOOT + 19, 70, row.share)
   ui.text(view.percent(row.share), 184, FOOT + 14, ui.INK, true)

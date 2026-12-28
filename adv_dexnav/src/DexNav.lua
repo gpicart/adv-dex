@@ -15,6 +15,16 @@ local function showHour(m, env, view, hour)
   if row then view.cursor:seek(way.key, row.species) end
 end
 
+-- The ways of every part of the day, one after the other.
+local function wholeDay(env, view)
+  if not view.byHour then return view.ways end
+  local out = {}
+  for _, part in ipairs(view.parts) do
+    for _, way in ipairs(env.ways(part)) do out[#out + 1] = way end
+  end
+  return out
+end
+
 -- What the two screens draw.  `env` is the game as main.lua hands it.
 function DexNav.view(m, env)
   local Pokemon, now = env.Pokemon, env.hour()
@@ -23,9 +33,12 @@ function DexNav.view(m, env)
   showHour(m, env, view, now)
   local ways = view.ways
   view.onSelect = env.select.get
+  view.waysNow, view.parts = ways, env.parts()
   view.byHour = now ~= nil and m["shared.Ways"].hourMatters(ways)
   view.calls, view.chain, view.marks = env.calls, env.chain, m.Chain.MARKS
-  view.own, view.all = m["shared.Ways"].count(ways, function(sp) return env.state(sp) == "caught" end)
+  view.own, view.all = m["shared.Ways"].count(wholeDay(env, view), function(species)
+    return env.state(species) == "caught"
+  end)
   function view.name(species) return env.state(species) == "unseen" and "?????" or Pokemon.name(species) end
   function view.meeting(species) return m["shared.Ways"].meeting(view.ways, species) end
   return view
@@ -44,26 +57,42 @@ local function move(screen, input, onCard)
   end
 end
 
+-- The row under the cursor as it is at the game's hour; nil when it does not
+-- come out now.
+local function rowNow(m, view)
+  local way, row = view.cursor:at()
+  for _, meeting in ipairs(m["shared.Ways"].meeting(view.waysNow, row.species)) do
+    if meeting.way.key == way.key then return meeting.row end
+  end
+end
+
 -- Why the Pokemon on the card cannot be called, in words; nil when it can.
 local function readRefusal(m, env, view)
   local Call, way = m.Call, view.cursor:at()
-  view.refusal = env.calls() and Call.REFUSALS[Call.refusal(way.key, env.around())] or nil
+  view.refusal = nil
+  if not env.calls() then return end
+  local reason = "hour"
+  if rowNow(m, view) then reason = Call.refusal(way.key, env.around()) end
+  view.refusal = Call.REFUSALS[reason]
 end
 
 -- A on the card: the battle, when calls are on and nothing stands in the way.
 local function call(m, env, view)
   if not env.calls() then return end
   if view.refusal then return env.sound("SE_FAILURE") end
-  local _, row = view.cursor:at()
   env.sound("SE_SELECT")
-  env.fight(DexNav.LAYER, m.Call.encounter(row, env.random))
+  env.fight(DexNav.LAYER, m.Call.encounter(rowNow(m, view), env.random))
 end
 
--- SELECT: the other half of the day, to look at; the game's hour stays.
+-- SELECT: the next part of the day, to look at; the game's hour stays.
 local function otherHour(m, env, view)
   if not view.byHour then return false end
-  showHour(m, env, view, view.hour == "day" and "night" or "day")
-  return true
+  for i, part in ipairs(view.parts) do
+    if part == view.hour then
+      showHour(m, env, view, view.parts[i % #view.parts + 1])
+      return true
+    end
+  end
 end
 
 -- START: the DexNav on the map's SELECT or off it, and the foot says which.

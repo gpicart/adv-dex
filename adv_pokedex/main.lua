@@ -17,7 +17,7 @@
 local MODULES = {
   "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.Icons", "shared.Paint",
   "shared.Places", "shared.Screens", "shared.ScriptRows", "shared.Story", "shared.Ways", "shared.WildLink",
-  "shared.Regions",
+  "shared.MapHours", "shared.Regions",
   "Options", "ItemArt",
   "dex.Books", "dex.Scripted", "dex.Where", "dex.Family", "dex.Facts", "dex.Marks", "dex.Device", "dex.Pages",
   "dex.StatsPage", "dex.Atlas", "dex.Spots", "dex.MapPage", "dex.SizePage", "dex.Ground", "dex.Entry",
@@ -113,7 +113,7 @@ local function pokedexOwn(app, parts)
     m = app.m, option = app.option, evos = function() return app.find("adv_evos") end,
     lineMoves = function() return (app.find("adv_movesets") or {}).lineMoves end,
     screens = screens,
-    wild = app.wild, mapId = app.models.mapId,
+    wild = app.wild, mapHours = app.m["shared.MapHours"].forMod(app.mod), mapId = app.models.mapId,
     -- A mod that joins several regions in one game (src/dex/Books.lua).
     books = function(all)
       local sea = app.find("adv_across_the_sea")

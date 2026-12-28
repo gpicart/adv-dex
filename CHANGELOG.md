@@ -4,6 +4,11 @@
 
 - SELECT inside the DexNav shows the map's Pokemon by day or at night, with their shares, without changing the game's hour. Putting the DexNav on the map's SELECT, which was SELECT too, is now START, and the screen says so when you do it.
 
+- In the Johto of A Tale Across the Sea, SELECT inside the DexNav shows who really comes in the morning, by day and at night, as ODDISH in ILEX FOREST, who comes only at night. A half sun is the morning's mark. Whoever does not come at this hour cannot be called, and the count at the top is of the whole day.
+- The DexNav marks with the sun or the moon only who comes out more at the hour on view, in every region: there is no moon by day. The card still says when each one comes more.
+- The Pokedex's WHERE has them at any hour too: it had only those of the hour you opened it.
+- TIME OF DAY leaves alone the maps of Johto that have a list for each hour: it changed them once more on top.
+
 ## 1.1.1 (2026-12-27)
 
 - With Vivid Worlds, the wild Pokemon on the map that are shiny because of SHINY ODDS or of the DexNav's chain are seen shiny there. The roll was made in the battle, so they looked like any other until then. The odds are the same.

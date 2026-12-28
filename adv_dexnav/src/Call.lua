@@ -10,6 +10,7 @@ Call.RODS = { old = 262, good = 263, super = 264 }
 Call.REFUSALS = {
   foot = "ONLY ON FOOT", surf = "SURF FIRST", water = "FACE THE WATER", rod = "NEEDS THIS ROD",
   rock = "FACE A ROCK", smash = "NEEDS ROCK SMASH", party = "NOBODY CAN FIGHT",
+  hour = "NOT AT THIS HOUR",
 }
 
 -- Nil when a call on `way` (its key) works, else a key of REFUSALS.
