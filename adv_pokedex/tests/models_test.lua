@@ -54,7 +54,7 @@ check(current == "device", "and from the game's own too")
 
 -- Who gives it.  Two leaders: one's talk ends in the script of the badge, the
 -- other's in the one it jumps to.
-local bag, state = {}, { badges = 2, family = "rse" }
+local bag, state, flags = {}, { badges = 2, own = 2 }, {}
 local own = { { op = "lock" }, { op = "end" } }
 local bundle = {
   events = { EM_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB = { objects = { { localId = 2, scriptKey = "birch" } } } },
@@ -63,14 +63,18 @@ local bundle = {
     flannery = { { op = "setflag", 104, flag = 104 }, { op = "release" }, { op = "end" } },
     roxanne = { { op = "setflag", 101, flag = 101 }, { op = "goto", "tm", target = "tm" }, { op = "end" } },
     tm = { { op = "callstd", 4 }, { op = "release" }, { op = "end" } },
+    -- As A Tale Across the Sea writes Johto's.
+    whitney = { { op = "setflag", 103 }, { op = "goto", "talk", target = "talk" } },
+    talk = { { op = "closemessage" }, { op = "releaseall" }, { op = "end" } },
   },
   text = {},
 }
 local scripts, handlers = bundle.scripts, {}
 local env = {
   region = "hoenn", save = Kit.bucket(), state = function() return state end, bundle = function() return bundle end,
-  mapId = function(name) return "EM_" .. name end, toText = function(text) return text end,
-  flagId = function(name) return 100 + tonumber(name:match("BADGE(%d+)")) end,
+  professor = function() return { name = "BIRCH", map = "EM_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB", localId = 2 } end,
+  toText = function(text) return text end,
+  badgeFlag = function(number) return 100 + number end, getFlag = function(flag) return flags[flag] == true end,
   has = function(number) return bag[number] == true end,
   put = function(number, on) bag[number] = on or nil end,
 }
@@ -79,31 +83,49 @@ Models.install(R, env, { on = function(_, name, fn) handlers[name] = fn end })
 enter()
 enter()
 local LEADER = "adv_pokedex:models:hoenn:leader"
-check(scripts.flannery[2].target == LEADER and scripts.flannery[3].op == "release" and #scripts.flannery == 4,
+-- Where a leader's script goes once their badge is given, or nil.
+local function gives(number)
+  local rows = scripts[LEADER .. number]
+  if rows[1].op == "return" then return nil end
+  check(rows[1].op == "checkflag" and rows[1][1] == 100 + number and rows[3].op == "return", "not before the badge")
+  return scripts[rows[2].target]
+end
+local function win(count)
+  state.badges, state.own = count, count
+  enter()
+end
+check(scripts.flannery[2].target == LEADER .. 4 and scripts.flannery[3].op == "release" and #scripts.flannery == 4,
   "a leader calls it once, before letting go")
-check(scripts.tm[2].target == LEADER and #scripts.roxanne == 3, "after the TM, when that is another script")
+check(scripts.tm[2].target == LEADER .. 1 and #scripts.roxanne == 3, "after the TM, when that is another script")
 check(#scripts.other == 3, "and nobody else does")
-check(scripts[LEADER][1].op == "return" and scripts.birch == own, "the third badge gives nothing")
+check(scripts.talk[1].target == LEADER .. 3 and scripts.talk[2].op == "closemessage" and #scripts.talk == 4,
+  "in Johto too, before the words are closed")
+check(gives(4)[1].op == "return" and scripts.birch == own, "the third badge gives nothing")
 
-state.badges = 3
-enter()
-local gift = scripts[scripts[LEADER][1].target]
+win(3)
+local gift = gives(4)
 check(gift[1].op == "checkitem" and gift[1][1] == 900, "the fourth does, once")
 local case = scripts[gift[#gift].target]
 check(case[1][1] == 902 and case[6][2] == 902 and case[#case].op == "return",
   "and the DEX CASE after it, to who has none")
 check(not bag[902], "nobody has it before")
-check(bundle.text[LEADER .. ".notebook"]:find("4 BADGES"), "the leader says why")
+check(gift[4].op == "loadword" and gift[4].value == LEADER .. ".notebook"
+  and bundle.text[LEADER .. ".notebook"]:find("4 BADGES"), "the leader says why")
+flags[103] = true
+enter()
+check(gives(3) == nil and gives(4)[1][1] == 900, "who gave their badge already has nothing")
 check(scripts.birch == own and not Models.news(env), "nothing at the professor's before")
 check(not Models.owns(env, "notebook") and Models.owns(env, "device") and Models.owns(env, "game"), "not won yet")
 
-state.badges = 4
-enter()
+win(4)
 gift = scripts[scripts.birch[1].target]
 check(gift[3].target == "adv_pokedex:models:hoenn:own" and scripts[gift[3].target] == own,
   "missed it: the professor has it")
-check(scripts[LEADER][1].op == "return", "the fifth leader does not give the fourth's")
-check(Models.news(env) == "PROF. BIRCH HAS A GIFT FOR YOU", "and the Pokedex tells")
+gift = gives(5)
+check(gift[1][1] == 900 and gift[4].value == "adv_pokedex:models:hoenn:late", "and so does the fifth leader")
+check(Models.news(env) == "THE NEXT GYM LEADER HAS A GIFT", "and the Pokedex tells")
+state.own = 8
+check(Models.news(env) == "PROF. BIRCH HAS A GIFT FOR YOU", "of the professor, with no leader left in the region")
 
 bag[900] = true
 check(not Models.news(env), "collected")
@@ -111,19 +133,20 @@ enter()
 bag[900] = nil
 enter()
 check(bag[902], "a save with the NOTEBOOK has the DEX CASE")
-check(Models.owns(env, "notebook") and scripts.birch == own and scripts[LEADER][1].op == "return",
+check(Models.owns(env, "notebook") and scripts.birch == own and gives(5)[1].op == "return",
   "once had, not given twice, wherever it is")
 
-state.badges = 7
-enter()
-gift = scripts[scripts[LEADER][1].target]
+win(7)
+gift = gives(8)
 check(gift[1][1] == 901 and scripts.birch == own, "the eighth gives the dark one")
 env.save:set("model.notebook", false)
-state.badges = 8
-enter()
+win(8)
 check(#Models.due(env, 8) == 2 and scripts.birch[1].target == "adv_pokedex:models:hoenn:professor.notebook"
   and scripts["adv_pokedex:models:hoenn:professor.notebook"][3].target == "adv_pokedex:models:hoenn:professor.dark",
   "a save with the eight: the professor has both, one after the other")
+
+local both = scripts["adv_pokedex:models:hoenn:professor.notebook"]
+check(both[#both].target == "adv_pokedex:models:hoenn:professor.dark", "and in the same talk")
 
 -- What a test asks for.
 style("notebook")

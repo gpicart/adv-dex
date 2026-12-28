@@ -97,7 +97,7 @@ return function(game)
     local calls = 0
     for _, rows in pairs(Space.bundle.scripts) do
       for _, row in ipairs(rows) do
-        if tostring(row.target):find("^adv_pokedex:models:%a+:leader$") then calls = calls + 1 end
+        if tostring(row.target):find("^adv_pokedex:models:%a+:leader%d$") then calls = calls + 1 end
       end
     end
     check(calls >= 7, "the leaders have it: " .. calls)
@@ -183,7 +183,7 @@ return function(game)
     goTo(GYM, 5, 14)
     Space.startScript(badgeScript(8))
     listen("eighth")
-    check(has(DARK) and not has(), "the eighth leader gives the dark one alone")
+    check(has(DARK) and has(), "the eighth leader gives the dark one, and the notebook nobody gave before")
     ItemUse.useField(session, session.bag, DARK)
     check(dex.option("dexStyle") == "dark", "used: DARK")
     local Dex = require("src.core.game3.dex")

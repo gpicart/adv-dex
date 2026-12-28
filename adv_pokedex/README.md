@@ -39,7 +39,7 @@ The first time you catch a Pokemon its entry opens here too, marked NEW, before 
 
 ## Other models
 
-The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live. The **DEX CASE** comes with it: use that one to go back. The leader of your eighth badge gives you the **DARK CASE**: a dark Pokedex in the colours of each Pokemon's types, with its picture twice the size; there, A on INFO shows and hides the game's text. Everything else works the same, and DEX STYLE has each one from then on. If your bag was full, or your save already had the badges, the professor has them in the lab, and the Pokedex says so when you open it.
+The gym leader of your fourth badge, whoever it is, gives you a key item, the **NOTEBOOK**. Use it and the Pokedex becomes a field notebook, with photos of the Pokemon where they live. The **DEX CASE** comes with it: use that one to go back. The leader of your eighth badge gives you the **DARK CASE**: a dark Pokedex in the colours of each Pokemon's types, with its picture twice the size; there, A on INFO shows and hides the game's text. Everything else works the same, and DEX STYLE has each one from then on. If your bag was full, or your save already had the badges, the next gym leader you beat gives you what is waiting, and so does the professor in the lab. The Pokedex says so when you open it.
 
 ## With other mods
 
@@ -47,7 +47,7 @@ The gym leader of your fourth badge, whoever it is, gives you a key item, the **
 - **Advance Wild**: WHERE counts its guests, its legendaries and its tickets, with both shares of the Pokemon that come out more by day or at night. On NATIONAL the National Pokedex is there from the start; without it, when the game gives it.
 - **Advance Evolutions**: EVO and WHERE say how each trade evolution goes with TRADE EVOS on. Without it they say TRADE, as in the game.
 - **Advance Moves**: the MOVES tab, the types and the filters use its learnsets, its moves and the Fairy type.
-- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: a book for each region, the one you are in first, and WHERE with each region's places apart. A book is there once you have been to its region or seen a Pokemon of its own. The badges of both regions count for the other models, and either region's leader or professor gives them.
+- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: a book for each region, the one you are in first, and WHERE with each region's places apart. A book is there once you have been to its region or seen a Pokemon of its own. The badges of every region count for the other models, and any region's leaders or professor give them: in Johto, its eight leaders and PROF. ELM.
 - **Advance Challenge**: WHERE shows the levels before WILD SCALING raises them.
 
 None of them is needed. Other mods read the option with `mod.find("adv_pokedex").exports.option("dexStyle")`, and a species' WHERE rows with `exports.where(species)`. A mod that adds regions to a game gives their books in its own `exports.pokedexBooks()` (src/dex/Books.lua).

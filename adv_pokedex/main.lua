@@ -23,7 +23,7 @@ local MODULES = {
   "dex.StatsPage", "dex.Atlas", "dex.Spots", "dex.MapPage", "dex.SizePage", "dex.Ground", "dex.Entry",
   "dex.NewEntry", "dex.Roster", "dex.Filters", "dex.Cover", "dex.Swipe",
   "dex.Notebook", "dex.NotebookPages", "dex.NotebookList", "dex.Dark", "dex.DarkPages", "dex.DarkList",
-  "dex.Skins", "dex.Models",
+  "dex.Skins", "dex.Models", "dex.Homes",
   "dex.Pokedex", "dex.Game", "dex.Native",
   "Tests",
 }
@@ -60,20 +60,8 @@ local function installOptions(app)
   end)
 end
 
--- A region's leaders and professor, who count the badges of all of them.
-local function modelsHome(app, env, id)
-  local home = app.m["shared.Story"].of(env, app.regions, id)
-  local state = home.state
-  function home.state()
-    local own = state()
-    if own then own.badges = env.state().badges end
-    return own
-  end
-  return home
-end
-
--- The Pokedex's other models: their items, their pictures and the professor
--- who gives them.
+-- The Pokedex's other models: their items, their pictures and who gives them
+-- in each region.
 local function installModels(app)
   local Story = app.m["shared.Story"]
   local parts = app.engine.parts(Story.PARTS, {
@@ -99,11 +87,8 @@ local function installModels(app)
   for _, id in ipairs(refused) do print("[adv_pokedex] item refused: " .. id) end
   for _, row in ipairs(Models.items()) do numbers[row.number] = row.item end
   app.m.ItemArt.install(parts, numbers)
-  app.models, app.look, app.homes = env, look, {}
-  for _, id in ipairs({ "hoenn", "kanto" }) do
-    app.homes[id] = modelsHome(app, env, id)
-    Models.install(app.m["shared.ScriptRows"], app.homes[id], app.mod.events)
-  end
+  app.models, app.look, app.homes = env, look, app.m["dex.Homes"].new(Story, env, app.regions)
+  for _, home in pairs(app.homes) do Models.install(app.m["shared.ScriptRows"], home, app.mod.events) end
 end
 
 -- What the Pokedex takes from the other steps (src/dex/Game.lua).
@@ -126,7 +111,7 @@ local function pokedexOwn(app, parts)
     maps = function() return parts.Runtime._game.data.maps end,
     wildTable = function(id) return Places.wildTable(parts, id) end,
     placeName = function(id, def) return Places.name(parts, id, def) end,
-    news = function() return app.m["dex.Models"].news(app.homes[app.regions.list()[1].id]) end,
+    news = function() return app.m["dex.Models"].news(app.m["dex.Homes"].here(app.homes, app.regions)) end,
     national = function()
       local session = parts.Runtime.getSession()
       return app.wild.mode() == "national" or parts.PokedexData.isNationalUnlocked(session, session.dex)
