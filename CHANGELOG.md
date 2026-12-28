@@ -7,6 +7,7 @@
 - In the Johto of A Tale Across the Sea, SELECT inside the DexNav shows who really comes in the morning, by day and at night, as ODDISH in ILEX FOREST, who comes only at night. A half sun is the morning's mark. Whoever does not come at this hour cannot be called, and the count at the top is of the whole day.
 - The DexNav marks with the sun or the moon only who comes out more at the hour on view, in every region: there is no moon by day. The card still says when each one comes more.
 - The Pokedex's WHERE has them at any hour too: it had only those of the hour you opened it.
+- With the Johto of A Tale Across the Sea, CELEBI no longer waits in PETALBURG WOODS and in VIRIDIAN FOREST: it comes to ILEX FOREST with the GS BALL. Without Johto both are where they were, and one you caught stays yours.
 - TIME OF DAY leaves alone the maps of Johto that have a list for each hour: it changed them once more on top.
 
 ## 1.1.1 (2026-12-27)

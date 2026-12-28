@@ -21,6 +21,9 @@ local Encounters, Pokemon, wild, regions
 -- LeafGreen's.
 local lent
 
+-- Johto open has a story of its own for CELEBI.
+local function hasJohto() return Kit.hasJohto ~= nil and Kit.hasJohto() end
+
 local function start()
   Encounters, Pokemon = require("src.core.game3.encounters"), require("src.core.game3.pokemon")
   local exports = Kit.game.mods.exports
@@ -103,7 +106,7 @@ local function apart()
 end
 
 local function coverage()
-  local found, missing = Coverage.closure(Coverage.sources(wild, GIVEN)), {}
+  local found, missing = Coverage.closure(Coverage.sources(wild, GIVEN .. (hasJohto() and " CELEBI" or ""))), {}
   for species = 1, 411 do
     if (species < 252 or species > 276) and not found[species] then missing[#missing + 1] = Pokemon.keyName(species) end
   end
@@ -140,6 +143,9 @@ local function spots()
   for _, spot in ipairs(wild.legends()) do names[spot.map] = spot end
   check(names.FR_POKEMON_MANSION_B1F and not names.FR_ROCK_TUNNEL_B1F, "Kanto has MEW and no REGIROCK")
   check(names.EM_ROUTE118 and not names.EM_VICTORY_ROAD_B2F, "Hoenn has RAIKOU and no MEWTWO")
+  local waits = not hasJohto()
+  check((names.EM_PETALBURG_WOODS ~= nil) == waits and (names.FR_VIRIDIAN_FOREST ~= nil) == waits,
+    waits and "CELEBI is in both" or "CELEBI is left to Johto")
   return names
 end
 
@@ -147,6 +153,13 @@ local function visit(spot)
   Kit.go(spot.map, spot.x, spot.y + 1, "up")
   check(standing(spot.map, "adv_wild:legends"), spot.name .. " stands on " .. spot.map)
   Kit.shot("legend-" .. spot.name:lower() .. "-" .. spot.map:sub(1, 2):lower())
+end
+
+local function noCelebi()
+  Kit.go("EM_PETALBURG_WOODS", 42, 10, "up")
+  check(not standing("EM_PETALBURG_WOODS", "adv_wild"), "nobody in PETALBURG WOODS")
+  Kit.go("FR_VIRIDIAN_FOREST", 12, 31, "up")
+  check(not standing("FR_VIRIDIAN_FOREST", "adv_wild"), "nor in VIRIDIAN FOREST")
 end
 
 local function legends()
@@ -159,6 +172,7 @@ local function legends()
   check(standing("EM_ROUTE118", "adv_wild"), "but RAIKOU is in Hoenn")
   win(regions.kanto)
   for _, spot in pairs(names) do visit(spot) end
+  if hasJohto() then noCelebi() end
 end
 
 local function tickets(map, wanted, name)
