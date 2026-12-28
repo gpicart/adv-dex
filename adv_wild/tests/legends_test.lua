@@ -27,6 +27,7 @@ function Objects.removeRuntimeObject(id)
   end
 end
 -- Emerald alone; `joined`, with Kanto in it.
+local johto = false -- open, with its own CELEBI
 local joined, shift, Kanto151 = false, 0, { MEW = true, MEWTWO = true, ARTICUNO = true, ZAPDOS = true, MOLTRES = true }
 local bundle = { events = { EM_LILYCOVE_CITY_HARBOR = {} }, scripts = {}, text = {} }
 for _, spot in ipairs(Hoenn.SPOTS) do bundle.events["EM_" .. spot.map] = {} end
@@ -43,7 +44,7 @@ local env = {
   clearFlag = function(flag) flags[flag] = nil end,
   caught = function(name) return caught[name] == true end,
   sprite = function(picture) return picture + shift end,
-  across = function(name) return joined and Kanto151[name] == true end,
+  across = function(name) return joined and (Kanto151[name] or name == "CELEBI" and johto) == true end,
   joined = function() return joined end,
 }
 local handlers = {}
@@ -166,6 +167,26 @@ emit("map.entered")
 check(not spotsNow().MEWTWO and not spotsNow().ZAPDOS and spotsNow().RAIKOU, "joined: Kanto's own are in Kanto")
 check(standing("VICTORY_ROAD_B2F") == 0 and standing("MT_CHIMNEY") == 1, "on the map too")
 check(run() == 275 and run() == 371 and run() == nil, "and Hoenn's sailor has only Hoenn's tickets")
+
+-- With Johto open, CELEBI is left to its story there.
+state.league = true
+emit("map.entered")
+check(standing("PETALBURG_WOODS") == 1 and spotsNow().CELEBI, "Johto closed: CELEBI is in the woods")
+johto = true
+emit("map.entered")
+check(standing("PETALBURG_WOODS") == 0 and not spotsNow().CELEBI, "Johto opens: the one left standing goes")
+check(standing("MT_CHIMNEY") == 1 and spotsNow().ENTEI, "and nobody else does")
+check(env.save:get("legend.CELEBI") == nil, "it is not taken for caught")
+johto = false
+emit("map.entered")
+check(standing("PETALBURG_WOODS") == 1, "without Johto it is back")
+env.save:set("legend.CELEBI", true)
+for _, isOpen in ipairs({ true, false }) do
+  johto = isOpen
+  emit("map.entered")
+  check(standing("PETALBURG_WOODS") == 0, "one that was caught does not come again")
+end
+env.save:set("legend.CELEBI", nil)
 joined, flags = false, {}
 emit("map.entered")
 

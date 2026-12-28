@@ -21,6 +21,9 @@ Regions.PARTS = {
 -- The National numbers that live in the other region, where the player of a
 -- joined game can go for them.
 local ACROSS = { hoenn = { 1, 151 }, kanto = { 252, 386 } }
+-- And those of Johto's own story, which waits for them there once it is open:
+-- CELEBI comes to ILEX FOREST with the GS BALL.
+local IN_JOHTO = { [251] = true }
 
 -- The running game as its only region.
 local function ownRow(parts)
@@ -65,13 +68,24 @@ function Regions.new(parts, find)
     return region and region.game ~= parts.Profile.active().id and region or nil
   end
 
-  -- Whether a species, by its name, is left to the other region: it lives
+  -- Whether a region that is read from no game is open: Johto, which list()
+  -- leaves out because it has no game's tables to play by.
+  function regions.drawn(id)
+    local sea = find()
+    for _, row in ipairs(sea and sea.drawnRegions and sea.drawnRegions() or {}) do
+      if row.id == id then return true end
+    end
+    return false
+  end
+
+  -- Whether a species, by its name, is left to another region: it lives
   -- there, and the player of `id` can sail to it.
   function regions.across(id, name)
     local range = ACROSS[id]
     if not (range and regions.joined()) then return false end
     local species = parts.Pokemon.speciesFromName(name)
     local number = species and parts.Pokemon.national(species) or 0
+    if IN_JOHTO[number] and regions.drawn("johto") then return true end
     return number >= range[1] and number <= range[2]
   end
   return regions

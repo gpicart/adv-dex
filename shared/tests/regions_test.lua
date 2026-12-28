@@ -9,7 +9,7 @@ local check = t.check
 
 local profile = { id = "firered", family = "frlg" }
 local set, sea = { [0x82C] = true }, nil
-local NATIONAL = { MEW = 151, RAIKOU = 243, REGICE = 378 }
+local NATIONAL = { MEW = 151, RAIKOU = 243, REGICE = 378, CELEBI = 251 }
 local parts = {
   Flags = {
     active = function() return { IDS = { FLAG_SYS_GAME_CLEAR = 0x82C, FLAG_BADGE01_GET = 0x820 } } end,
@@ -59,5 +59,16 @@ check(kanto.sprite(62) == 10062 and hoenn.sprite(62) == 62, "and pictures")
 check(hoenn.across("MEW") and not hoenn.across("RAIKOU") and not hoenn.across("REGICE"),
   "Hoenn leaves Kanto's 151 to it")
 check(kanto.across("REGICE") and not kanto.across("RAIKOU") and not kanto.across("MEW"), "Kanto leaves Hoenn's to it")
+
+-- Johto, with a story of its own for CELEBI.
+local open = {}
+check(not regions.drawn("johto") and not hoenn.across("CELEBI"), "a version that says nothing of Johto has it closed")
+sea.drawnRegions = function() return open end
+check(not regions.drawn("johto") and not hoenn.across("CELEBI") and not kanto.across("CELEBI"),
+  "Johto closed: CELEBI is in both")
+open[1] = { id = "johto" }
+check(regions.drawn("johto") and #regions.list() == 2, "Johto open, and still not in the list")
+check(hoenn.across("CELEBI") and kanto.across("CELEBI"), "CELEBI is left to it")
+check(not hoenn.across("RAIKOU") and not kanto.across("RAIKOU"), "and nobody else")
 
 t.finish()
