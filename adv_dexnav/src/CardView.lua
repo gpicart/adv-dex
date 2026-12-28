@@ -13,6 +13,7 @@ local TYPES = {
   { "FAIRY", 238, 153, 172 },
 }
 local STATES = { caught = "CAUGHT", seen = "SEEN, NOT CAUGHT", unseen = "NOT SEEN YET" }
+local WHEN = { morning = "IN THE MORNING", day = "MORE BY DAY", night = "MORE AT NIGHT" }
 local SHADE = { 0, 0, 0, 0.35 }
 local WAYS_SHOWN, WAY_H, X = 4, 11, 82
 
@@ -58,7 +59,7 @@ local function who(ui, view, row)
   ui.text(view.levels(row), X, 54, ui.INK, true)
   ui.text(STATES[state], X, 66, state == "caught" and ui.GREEN or ui.GREY, true)
   if row.side then
-    local text = row.side == "night" and "MORE AT NIGHT" or "MORE BY DAY"
+    local text = WHEN[row.side]
     ui.textTo(234, text, 66, ui.INK)
     ui.drawing(view.icons.HOURS[row.side], 224 - ui.width(text, true), 70)
   end

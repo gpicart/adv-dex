@@ -7,14 +7,16 @@
 --   * DEXNAV CALL: a battle with one of them (src/Call.lua, src/Field.lua);
 --   * DEXNAV CHAIN: the same species again and again (src/Chain.lua).
 --
--- With Advance Wild it also shows the guests and the hour; with Advance Shiny
+-- With Advance Wild it also shows the guests and the hour, and with A Tale
+-- Across the Sea who comes at each hour in Johto; with Advance Shiny
 -- the chain's rolls follow SHINY ODDS too.
 --
 -- Its options are on the ADVANCE DEX page of OPTIONS.  Other mods read them
 -- through `mod.find("adv_dexnav").exports.option(key)`.
 
 local MODULES = {
-  "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.Icons", "shared.Paint",
+  "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.Icons", "shared.MapHours",
+  "shared.Paint",
   "shared.Places", "shared.Screens", "shared.SeenWild", "shared.ShinyRoll", "shared.Ways", "shared.WildLink",
   "shared.Regions",
   "Options", "Cursor", "AreaView", "CardView", "DexNav", "Call", "Field", "Chain", "ChainShiny", "PokeNav", "Select",
@@ -35,6 +37,7 @@ local function newApp(mod)
   end
   app.wild = m["shared.WildLink"].new(function() return app.find("adv_wild") end)
   app.regions = m["shared.Regions"].forMod(mod, app.engine)
+  app.mapHours = m["shared.MapHours"].forMod(mod)
   return app
 end
 
@@ -46,14 +49,28 @@ end
 
 -- What the map is and has, for the screens.
 local function addMap(app, env, parts)
-  local Ways, Places, Map = app.m["shared.Ways"], app.m["shared.Places"], parts.Map
-  -- `hour`: "day" or "night", or nil without a clock.
-  function env.ways(hour)
-    local header, def = Places.wildTable(parts, Map.current), Map.currentDef()
+  local Ways, Places, Map, MapHours = app.m["shared.Ways"], app.m["shared.Places"], parts.Map, app.m["shared.MapHours"]
+  local function waysOf(header, mark)
+    local def = Map.currentDef()
     return Ways.of(header, app.wild.guests(header), app.m["shared.Areas"], app.wild.guestOdds(),
-      Ways.landOf(def and tonumber(def.mapType)), app.wild.marker(Map.current, hour or true))
+      Ways.landOf(def and tonumber(def.mapType)), mark)
   end
-  env.hour = app.wild.hour
+  -- `hour`: one of env.parts(), or nil for the game's own.
+  function env.ways(hour)
+    local lists = app.mapHours.of(Map.current)
+    if lists then return MapHours.ways(lists, hour or lists.now, waysOf) end
+    return waysOf(Places.wildTable(parts, Map.current), app.wild.marker(Map.current, hour or true))
+  end
+  -- The part of the day it is, nil without a clock, and those there are.
+  function env.hour()
+    local lists = app.mapHours.of(Map.current)
+    if lists then return lists.now end
+    return app.wild.hour()
+  end
+  function env.parts()
+    local lists = app.mapHours.of(Map.current)
+    return lists and lists.parts or { "day", "night" }
+  end
   function env.title() return Places.name(parts, Map.current, Map.currentDef()) end
 end
 

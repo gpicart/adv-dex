@@ -19,7 +19,7 @@
 
 local MODULES = {
   "shared.Engine", "shared.Settings", "shared.OptionsPage", "shared.Areas", "shared.ScriptRows", "shared.Story",
-  "shared.Regions",
+  "shared.MapHours", "shared.Regions",
   "Options", "Guests", "guests.Hoenn", "guests.Kanto", "national.Hoenn", "national.Kanto", "Wild",
   "Hours", "HourTables", "DexAreas", "NationalDex",
   "legends.Hoenn", "legends.Kanto", "LegendArt", "Legends", "Tickets", "Beasts",
@@ -39,6 +39,7 @@ local function newApp(mod)
     return other and other.exports
   end
   app.regions = m["shared.Regions"].forMod(mod, app.engine)
+  app.mapHours = m["shared.MapHours"].forMod(mod)
   return app
 end
 
@@ -144,7 +145,8 @@ local function hoursEnv(app, parts)
   function env.outdoors(mapId)
     local game = parts.Runtime._game
     local def = game and game.data.maps[mapId]
-    return def ~= nil and OPEN_SKY[tonumber(def.mapType)] == true
+    if not (def and OPEN_SKY[tonumber(def.mapType)]) then return false end
+    return app.mapHours.of(mapId) == nil -- its own lists say who comes at each hour
   end
   function env.random(n) return parts.Rng.Random() % n end
   return env

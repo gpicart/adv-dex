@@ -18,7 +18,7 @@ With DEXNAV on, the START menu has a DEXNAV row once you have the Pokedex. It op
 
 **On SELECT**: START inside the DexNav assigns it to the map's SELECT, and its START mark lights up green; from then on SELECT on the map opens it. The button holds one thing, as in the game: the DexNav takes the registered item's place, registering an item takes it back, and START inside the DexNav frees the button.
 
-**Day and night**: with Advance Wild's TIME OF DAY on, SELECT inside the DexNav shows who comes at the other half of the day, and how often. It is only to look: the game's hour, underlined at the top, stays as it is. Where the hour changes nothing, as in the caves, the sun and the moon are not there.
+**Day and night**: with Advance Wild's TIME OF DAY on, SELECT inside the DexNav shows who comes at the other half of the day, and how often. It is only to look: the game's hour, underlined at the top, stays as it is. Where the hour changes nothing, as in the caves, the sun and the moon are not there. The Johto of A Tale Across the Sea has a list of its own for the morning, the day and the night, also without Advance Wild: SELECT goes through the three, and whoever does not come at this hour cannot be called.
 
 - A line for each way of meeting them: grass, cave or inside a building, SURF, ROCK SMASH and the three rods. The likeliest come first; the ones you have never seen are grey shapes, the caught ones carry a ball, and [Advance Wild](https://github.com/gpicart/adv-dex/blob/main/adv_wild/README.md)'s guests an orange corner.
 - At the foot, the one under the cursor: its levels and how often it appears that way, guests counted in.

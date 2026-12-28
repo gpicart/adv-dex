@@ -173,8 +173,21 @@ Icons.BALL = {
   },
 }
 
--- The half of the day a Pokemon comes out more in.
+-- The part of the day a Pokemon comes out more in.  The morning, a sun half
+-- out, is only of the maps with a list of their own for it (MapHours.lua).
 Icons.HOURS = {
+  morning = {
+    ink = { o = { 224, 72, 24 }, y = { 255, 152, 40 }, h = { 40, 44, 88 } },
+    rows = {
+      "...o...",
+      ".o...o.",
+      "..ooo..",
+      "ooyyyoo",
+      ".oyyyo.",
+      "hhhhhhh",
+      ".hhhhh.",
+    },
+  },
   day = {
     ink = { o = { 224, 72, 24 }, y = { 255, 152, 40 } },
     rows = {
