@@ -1,17 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-28)
 
-- In the Johto of the next A Tale Across the Sea, its gym leaders give the NOTEBOOK and the DARK CASE for the new Pokedex, as those of Kanto and Hoenn do, and PROF. ELM keeps what did not fit in the bag. Before, the Pokedex sent you to PROF. BIRCH in Hoenn.
 - A NOTEBOOK or a DARK CASE you have not collected yet comes from the next gym leader you beat, in any game, and no longer from the professor alone. The Pokedex says THE NEXT GYM LEADER HAS A GIFT.
 - SELECT inside the DexNav shows the map's Pokemon by day or at night, with their shares, without changing the game's hour. Putting the DexNav on the map's SELECT, which was SELECT too, is now START, and the screen says so when you do it.
-
-- In the Johto of A Tale Across the Sea, SELECT inside the DexNav shows who really comes in the morning, by day and at night, as ODDISH in ILEX FOREST, who comes only at night. A half sun is the morning's mark. Whoever does not come at this hour cannot be called, and the count at the top is of the whole day.
 - The DexNav marks with the sun or the moon only who comes out more at the hour on view, in every region: there is no moon by day. The card still says when each one comes more.
 - The Pokedex's WHERE has them at any hour too: it had only those of the hour you opened it.
-- With the Johto of A Tale Across the Sea, CELEBI no longer waits in PETALBURG WOODS and in VIRIDIAN FOREST: it comes to ILEX FOREST with the GS BALL. Without Johto both are where they were, and one you caught stays yours.
-- TIME OF DAY leaves alone the maps of Johto that have a list for each hour: it changed them once more on top.
-- With TRADE EVOS on beside the next A Tale Across the Sea, the vitamin clerks of LILYCOVE's DEPT. STORE and of GOLDENROD's no longer sell the evolution stones: a clerk at the same counter has them all. The other evolution items stay with the vitamins.
+- With TRADE EVOS on beside the next A Tale Across the Sea, the vitamin clerk of LILYCOVE's DEPT. STORE no longer sells the evolution stones: a clerk at the same counter has them all. The other evolution items stay with the vitamins.
 
 ## 1.1.1 (2026-12-27)
 
