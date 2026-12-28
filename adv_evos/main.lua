@@ -28,6 +28,10 @@ return function(mod)
     TradeEvos.install(parts, on)
     mod.content.items:patch("MOON_STONE", EvoShop.MOON_STONE)
     parts.regions = Regions.forMod(mod, Engine)
+    function parts.hasStoneClerk(id)
+      local sea = mod.find("adv_across_the_sea")
+      return sea ~= nil and sea.exports.hasStoneClerk ~= nil and sea.exports.hasStoneClerk(id)
+    end
     EvoShop.install(parts, on)
   end
 

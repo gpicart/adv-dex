@@ -9,7 +9,7 @@
 - The Pokedex's WHERE has them at any hour too: it had only those of the hour you opened it.
 - With the Johto of A Tale Across the Sea, CELEBI no longer waits in PETALBURG WOODS and in VIRIDIAN FOREST: it comes to ILEX FOREST with the GS BALL. Without Johto both are where they were, and one you caught stays yours.
 - TIME OF DAY leaves alone the maps of Johto that have a list for each hour: it changed them once more on top.
-- In the Johto of A Tale Across the Sea, the vitamin clerk of GOLDENROD's DEPT. STORE no longer sells the evolution stones with TRADE EVOS on: a clerk at the same counter has them all. The other evolution items stay with the vitamins.
+- With TRADE EVOS on beside the next A Tale Across the Sea, the vitamin clerks of LILYCOVE's DEPT. STORE and of GOLDENROD's no longer sell the evolution stones: a clerk at the same counter has them all. The other evolution items stay with the vitamins.
 
 ## 1.1.1 (2026-12-27)
 

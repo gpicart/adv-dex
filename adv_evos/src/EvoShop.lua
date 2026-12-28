@@ -15,12 +15,12 @@ EvoShop.ITEMS = { 187, 199, 201, 218, 192, 193, 93, 94, 95, 96, 97, 98 }
 -- other stones'.
 EvoShop.MOON_STONE = { price = 2100 }
 
--- What another clerk of the region's store already sells: Celadon's 4th floor
--- has four stones, and Goldenrod's all six.
-EvoShop.SOLD = {
-  kanto = { [95] = true, [96] = true, [97] = true, [98] = true },
-  johto = { [93] = true, [94] = true, [95] = true, [96] = true, [97] = true, [98] = true },
-}
+-- Celadon's 4th floor already sells these.
+local SOLD_IN_KANTO = { [95] = true, [96] = true, [97] = true, [98] = true }
+
+-- What a clerk who sells only stones has: "A Tale Across the Sea" puts one in
+-- Lilycove's store and one in Goldenrod's.
+local STONES = { [93] = true, [94] = true, [95] = true, [96] = true, [97] = true, [98] = true }
 
 local function isVitamins(items)
   if #items < #VITAMINS then return false end
@@ -46,13 +46,21 @@ local function regionId(engine)
   return region and region.id or engine.regions.drawn("johto") and "johto" or nil
 end
 
--- `engine`: Map, Marts and `regions` (shared/Regions.lua).
+-- What another clerk of the region already sells.
+local function elsewhere(engine)
+  local region = regionId(engine)
+  if engine.hasStoneClerk(region) then return STONES end
+  return region == "kanto" and SOLD_IN_KANTO or nil
+end
+
+-- `engine`: Map, Marts, `regions` (shared/Regions.lua) and `hasStoneClerk(id)`,
+-- whether somebody sells only stones in that region.
 function EvoShop.install(engine, enabled)
   local itemsFor = engine.Marts.itemsFor
   function engine.Marts.itemsFor(key)
     local items, entry = itemsFor(key)
     if not items or not enabled() or not isVitamins(items) then return items, entry end
-    return EvoShop.extend(items, EvoShop.SOLD[regionId(engine) or ""]), entry
+    return EvoShop.extend(items, elsewhere(engine)), entry
   end
 end
 
