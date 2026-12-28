@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In the Johto of the next A Tale Across the Sea, its gym leaders give the NOTEBOOK and the DARK CASE for the new Pokedex, as those of Kanto and Hoenn do, and PROF. ELM keeps what did not fit in the bag. Before, the Pokedex sent you to PROF. BIRCH in Hoenn.
+- A NOTEBOOK or a DARK CASE you have not collected yet comes from the next gym leader you beat, in any game, and no longer from the professor alone. The Pokedex says THE NEXT GYM LEADER HAS A GIFT.
 - SELECT inside the DexNav shows the map's Pokemon by day or at night, with their shares, without changing the game's hour. Putting the DexNav on the map's SELECT, which was SELECT too, is now START, and the screen says so when you do it.
 
 - In the Johto of A Tale Across the Sea, SELECT inside the DexNav shows who really comes in the morning, by day and at night, as ODDISH in ILEX FOREST, who comes only at night. A half sun is the morning's mark. Whoever does not come at this hour cannot be called, and the count at the top is of the whole day.

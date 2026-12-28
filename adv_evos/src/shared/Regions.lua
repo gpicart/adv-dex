@@ -68,15 +68,16 @@ function Regions.new(parts, find)
     return region and region.game ~= parts.Profile.active().id and region or nil
   end
 
-  -- Whether a region that is read from no game is open: Johto, which list()
-  -- leaves out because it has no game's tables to play by.
-  function regions.drawn(id)
+  -- What is said of a region that is read from no game, nil while it is
+  -- closed: Johto, which list() leaves out because it has no game's tables to
+  -- play by.
+  function regions.drawnRow(id)
     local sea = find()
     for _, row in ipairs(sea and sea.drawnRegions and sea.drawnRegions() or {}) do
-      if row.id == id then return true end
+      if row.id == id then return row end
     end
-    return false
   end
+  function regions.drawn(id) return regions.drawnRow(id) ~= nil end
 
   -- Whether a species, by its name, is left to another region: it lives
   -- there, and the player of `id` can sail to it.

@@ -1,7 +1,8 @@
 -- The new Pokedex's other models are won: the gym leader who makes it a
 -- number of badges gives a key item for each, and using it changes DEX STYLE.
--- The professor keeps the ones that did not fit in the bag, or that a save
--- from before the mod had the badges for.  With the first of them comes the
+-- The ones that did not fit in the bag, or that a save from before the mod had
+-- the badges for, come from the next leader who is beaten, or from the
+-- professor.  With the first of them comes the
 -- DEX CASE, for the look it had.
 local Models = {}
 
@@ -24,14 +25,11 @@ Models.CASE = { style = "device", item = "DEX_CASE", number = 902, name = "DEX C
 
 Models.EFFECT = "ADV_DEX_MODEL"
 
-local PROFESSORS = {
-  rse = { map = "LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB", localId = 2, name = "BIRCH" },
-  frlg = { map = "OAKS_LAB", localId = 4, name = "OAK" },
-}
-Models.PROFESSORS = PROFESSORS
+local LEADERS = 8 -- of a region
 
 local TEXT = {
   leader = "That makes %d BADGES! You've earned\\nthis, too.",
+  late = "You had earned this before we met.\\nIt has been waiting for you.",
   professor = "%d BADGES already! There is something\\nI have been keeping for you.",
   after = "Use it from your BAG and the POKéDEX\\nwill take its look.",
   case = "And this is the POKéDEX's own case.\\nUse it when you want to go back.",
@@ -40,7 +38,9 @@ local TEXT = {
   professorFull = "Your BAG is full.\\nCome back when there's room.",
 }
 
--- Two joined regions have leaders and a professor each, so the keys say whose
+local NEWS = { leader = "THE NEXT GYM LEADER HAS A GIFT", professor = "PROF. %s HAS A GIFT FOR YOU" }
+
+-- Joined regions have leaders and a professor each, so the keys say whose
 -- they are.
 local function key(env, name) return ("%s:%s:%s"):format(Models.OWNER, env.region, name) end
 
@@ -111,26 +111,18 @@ function Models.due(env, badges)
   return out
 end
 
--- Those that badge number `count` itself wins: a leader says how many it
--- makes, so what an earlier one won is left for the professor.
-function Models.earned(env, count)
-  local out = {}
-  for _, row in ipairs(Models.due(env, count)) do
-    if row.badges == count then out[#out + 1] = row end
-  end
-  return out
-end
-
--- What the Pokedex tells when the professor of `env`'s region has one, or nil.
+-- What the Pokedex tells when there is one to collect in `env`'s region
+-- (src/dex/Homes.lua), or nil: who is the first to give it.
 function Models.news(env)
   local state = env.state()
   if #Models.due(env, state.badges) == 0 then return nil end
-  return "PROF. " .. PROFESSORS[state.family].name .. " HAS A GIFT FOR YOU"
+  return state.own < LEADERS and NEWS.leader or NEWS.professor:format(env.professor().name)
 end
 
--- The scripts by key that give `rows`, one at a time, and the first one's.
---   who = { name, start, stop, after }: "leader" or "professor", the rows
---   around the talk, and the script to go on to with nothing to give.
+-- The scripts by key that give `rows`, one after the other, and the first one's.
+--   who = { name, start, stop, after, says(row) }: "leader" or "professor",
+--   the rows around the talk, the script to go on to with nothing to give, and
+--   the name of the text for each one ("<name>.<style>" without it).
 -- The DEX CASE goes last, to who has none; with no room it comes later
 -- (`giveCase`).
 function Models.build(R, env, rows, who)
@@ -143,17 +135,17 @@ function Models.build(R, env, rows, who)
   for i = #rows, 1, -1 do
     local row, name = rows[i], key(env, who.name .. "." .. rows[i].style)
     local script = R.append(R.ifHas(row.number, first), who.start)
-    R.append(script, R.say(name))
+    R.append(script, R.say(who.says and key(env, who.says(row)) or name))
     R.append(script, R.give(row.number, full))
-    R.append(script, R.say(key(env, "after")))
-    scripts[name], first = R.append(script, R.jump(case)), name
+    if i == #rows then R.append(script, R.say(key(env, "after"))) end
+    scripts[name], first = R.append(script, R.jump(i == #rows and case or first)), name
   end
   return scripts, first
 end
 
 local function writeTexts(env, bundle)
-  local texts = { after = TEXT.after, case = TEXT.case, professorFull = TEXT.professorFull,
-    leaderFull = TEXT.leaderFull:format(PROFESSORS[env.state().family].name) }
+  local texts = { after = TEXT.after, case = TEXT.case, late = TEXT.late, professorFull = TEXT.professorFull,
+    leaderFull = TEXT.leaderFull:format(env.professor().name) }
   for _, row in ipairs(Models.ROWS) do
     for _, who in ipairs({ "leader", "professor" }) do texts[who .. "." .. row.style] = TEXT[who]:format(row.badges) end
   end
@@ -173,28 +165,39 @@ local function lastOf(scripts, name)
   return name
 end
 
-local function sets(rows, flags)
+-- The badge that a script gives, by its flag.
+local function badgeOf(rows, flags)
   for _, row in ipairs(rows) do
-    if row.op == "setflag" and flags[row.flag] then return true end
+    local number = row.op == "setflag" and flags[row.flag or row[1]]
+    if number then return number end
   end
-  return false
 end
 
--- Every leader calls `leader`, a script, as their talk ends, after the badge and
--- the TM.  Answers how many do.
+-- Where a talk is over: the row that lets the player go, or the one before it
+-- that closes the words.
+local function overAt(rows)
+  for i = #rows, 1, -1 do
+    if rows[i].op == "release" or rows[i].op == "releaseall" then
+      return i > 1 and rows[i - 1].op == "closemessage" and i - 1 or i
+    end
+  end
+end
+
+-- Every leader calls a script as their talk ends, after the badge and the TM.
+--   flags      the number of each badge, by its flag
+--   leader(n)  the script of who gives badge `n`
+-- Answers how many do.
 function Models.hookLeaders(scripts, flags, leader)
   local ends, count = {}, 0
   for name, rows in pairs(scripts) do
-    if sets(rows, flags) then ends[lastOf(scripts, name)] = true end
+    local number = badgeOf(rows, flags)
+    if number then ends[lastOf(scripts, name)] = number end
   end
-  for name in pairs(ends) do
-    local rows, at = {}, nil
-    for i, row in ipairs(scripts[name]) do
-      rows[i] = row
-      if row.op == "release" then at = i end
-    end
+  for name, number in pairs(ends) do
+    local at = overAt(scripts[name])
     if at then
-      table.insert(rows, at, { op = "call", leader, target = leader })
+      local rows, target = { unpack(scripts[name]) }, leader(number)
+      table.insert(rows, at, { op = "call", target, target = target })
       scripts[name], count = rows, count + 1
     end
   end
@@ -202,12 +205,14 @@ function Models.hookLeaders(scripts, flags, leader)
 end
 
 local function professorsTalk(env, bundle)
-  local professor = PROFESSORS[env.state().family]
-  local map = bundle.events and bundle.events[env.mapId(professor.map)]
+  local professor = env.professor()
+  local map = bundle.events and bundle.events[professor.map]
   for _, object in ipairs(map and map.objects or {}) do
     if object.localId == professor.localId then return object.scriptKey end
   end
 end
+
+local function leaderKey(env, number) return key(env, "leader" .. number) end
 
 -- Once for each time the game reads its scripts.
 local function prepare(env, bundle, talk)
@@ -215,8 +220,8 @@ local function prepare(env, bundle, talk)
   bundle.scripts[key(env, "own")] = bundle.scripts[talk]
   bundle.scripts[key(env, "return")] = { { op = "return" } }
   local flags = {}
-  for i = 1, 8 do flags[env.flagId(("FLAG_BADGE%02d_GET"):format(i)) or 0] = true end
-  Models.hookLeaders(bundle.scripts, flags, key(env, "leader"))
+  for i = 1, LEADERS do flags[env.badgeFlag(i) or 0] = i end
+  Models.hookLeaders(bundle.scripts, flags, function(number) return leaderKey(env, number) end)
   writeTexts(env, bundle)
 end
 
@@ -229,8 +234,18 @@ local function giveCase(env)
   end
 end
 
+-- What each leader does: their gift, `first`, once their badge has been given.
+-- A talk may end where that leader's other ones do (WHITNEY's in Johto), so
+-- before the badge there is nothing, nor from who had given it already.
+local function putLeaders(R, env, scripts, first)
+  for number = 1, LEADERS do
+    local flag = env.badgeFlag(number)
+    scripts[leaderKey(env, number)] = R.append(env.getFlag(flag) and {} or R.ifFlag(flag, first), { { op = "return" } })
+  end
+end
+
 -- What the leaders and the professor have to give now.  A leader's badge is
--- counted before it is won: nobody else's talk gets there.
+-- counted before it is won.
 function Models.refresh(R, env)
   for _, row in ipairs(Models.ROWS) do
     if env.has(row.number) then env.save:set("model." .. row.style, true) end
@@ -240,20 +255,22 @@ function Models.refresh(R, env)
   local talk = bundle and bundle.scripts and professorsTalk(env, bundle)
   if not talk or not bundle.scripts[talk] then return end
   prepare(env, bundle, talk)
-  local function put(name, rows, who)
+  local badges = env.state().badges
+  local function put(rows, who)
     local scripts, first = Models.build(R, env, rows, who)
     for id, script in pairs(scripts) do bundle.scripts[id] = script end
-    bundle.scripts[name] = first == who.after and bundle.scripts[first] or R.jump(first)
+    return first
   end
-  local badges = env.state().badges
-  put(key(env, "leader"), Models.earned(env, badges + 1), { name = "leader", start = {}, stop = { { op = "return" } },
-    after = key(env, "return") })
-  put(talk, Models.due(env, badges), { name = "professor", start = { { op = "lock" }, { op = "faceplayer" } },
-    stop = R.finish(), after = key(env, "own") })
+  putLeaders(R, env, bundle.scripts, put(Models.due(env, badges + 1), { name = "leader", start = {},
+    stop = { { op = "return" } }, after = key(env, "return"),
+    says = function(row) return row.badges == badges + 1 and "leader." .. row.style or "late" end }))
+  local own = key(env, "own")
+  local first = put(Models.due(env, badges), { name = "professor", start = { { op = "lock" }, { op = "faceplayer" } },
+    stop = R.finish(), after = own })
+  bundle.scripts[talk] = first == own and bundle.scripts[own] or R.jump(first)
 end
 
--- env = Legends', of one region, and { has(number) }; state().badges are
--- every region's.
+-- env = a home of src/dex/Homes.lua, with { has(number), put(number, on) }.
 function Models.install(R, env, events)
   local function refresh() Models.refresh(R, env) end
   events:on("map.entered", refresh)
