@@ -110,4 +110,15 @@ press(screen, "b")
 press(screen, "select")
 check(view.hour == "morning", "and around")
 
+-- The sun and the moon in the area, only at their own hour.
+local mark = require(SRC .. "AreaView").mark
+local HOURS = { morning = 1, day = 2, night = 3 }
+local function marked(hour, row) return mark({ hour = hour, icons = { HOURS = HOURS } }, row) end
+local zubat, caterpie = { side = "night", morning = 5, day = 9, night = 35 }, { side = "day", morning = 25, day = 30 }
+check(marked("night", zubat) == 3 and not marked("day", zubat) and not marked("morning", zubat), "no moon by day")
+check(marked("day", caterpie) == 2 and marked("morning", caterpie) == 2 and not marked("night", caterpie),
+  "the sun, by day and in a morning that is as good")
+check(not marked("morning", { side = "day", morning = 5, day = 30 }), "not in a morning that is worse")
+check(not marked("day", { day = 5, night = 5 }) and not marked(nil, {}), "nor on who comes at any hour")
+
 t.finish()

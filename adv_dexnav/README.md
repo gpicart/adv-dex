@@ -46,7 +46,7 @@ The rolls are made at the game's odds. With [Advance Shiny](https://github.com/g
 
 ## With other mods
 
-- **Advance Wild**: its guests are listed too, and with TIME OF DAY on a sun or a moon marks who comes out more by day or at night, with the shares of the hour.
+- **Advance Wild**: its guests are listed too, and with TIME OF DAY on a sun or a moon marks who comes out more at the hour on view, with the shares of the hour.
 - **Advance Challenge**: WILD SCALING raises the one you call like any other, and a chain's egg move and IVs stay on the raised one. The DexNav shows the levels before the raise.
 - **Advance Moves**: the types it shows are its own, Fairy included.
 

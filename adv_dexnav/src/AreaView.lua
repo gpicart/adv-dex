@@ -44,12 +44,21 @@ local function tile(ui, def, x, y)
   ui.drawing(def, x + 3, y + 3)
 end
 
+-- The sun or the moon of a Pokemon, only while its own hour is on view: a
+-- moon among those of the day looks like a mistake.  The card says it always.
+function AreaView.mark(view, row)
+  if row.side == view.hour then return view.icons.HOURS[row.side] end
+  local isOfBoth = row.side == "day" and view.hour == "morning" and 2 * (row.morning or 0) > row.day
+  return isOfBoth and view.icons.HOURS.day or nil
+end
+
 local function cell(ui, view, row, x, y, chosen)
   if chosen then ui.frame({ 248, 168, 32 }, { 255, 240, 200 }, x, y + 1, PITCH, LINE_H - 3) end
   if row.guest then ui.corner(x + PITCH - 2, y + 2) end
   local state = view.state(row.species)
   ui.icon(row.species, x - 3, y - 5, state == "unseen")
-  if row.side then ui.drawing(view.icons.HOURS[row.side], x + 2, y + 17) end
+  local mark = AreaView.mark(view, row)
+  if mark then ui.drawing(mark, x + 2, y + 17) end
   if state == "caught" then ui.drawing(view.icons.BALL, x + 17, y + 17) end
 end
 
@@ -71,7 +80,8 @@ local function foot(ui, view)
   if not row then return end
   ui.text(view.name(row.species), 6, FOOT, ui.INK)
   ui.textTo(234, view.levels(row), FOOT + 2, ui.INK)
-  if row.side then ui.drawing(view.icons.HOURS[row.side], 97, FOOT + 18) end
+  local mark = AreaView.mark(view, row)
+  if mark then ui.drawing(mark, 97, FOOT + 18) end
   ui.text(way.label .. (row.guest and "  GUEST" or ""), 6, FOOT + 14, row.guest and ui.ORANGE or ui.GREY, true)
   ui.share(110, FOOT + 19, 70, row.share)
   ui.text(view.percent(row.share), 184, FOOT + 14, ui.INK, true)
