@@ -30,6 +30,12 @@ local function isVitamins(items)
   return true
 end
 
+-- A shop of decorations numbers them as the game does its items: its posters
+-- would pass for vitamins.
+local function isDecor(entry)
+  return entry ~= nil and tostring(entry.martType):find("^DECOR") ~= nil
+end
+
 -- `items` with the evolution ones after them, but those of `elsewhere`.
 function EvoShop.extend(items, elsewhere)
   local out, sold = {}, {}
@@ -59,7 +65,7 @@ function EvoShop.install(engine, enabled)
   local itemsFor = engine.Marts.itemsFor
   function engine.Marts.itemsFor(key)
     local items, entry = itemsFor(key)
-    if not items or not enabled() or not isVitamins(items) then return items, entry end
+    if not items or isDecor(entry) or not enabled() or not isVitamins(items) then return items, entry end
     return EvoShop.extend(items, elsewhere(engine)), entry
   end
 end

@@ -7,7 +7,11 @@ local check = t.check
 
 local vitamins, potions = { 64, 67, 65, 70, 66, 63 }, { 13, 22 }
 local id, johto, clerks = "hoenn", false, {}
-local Marts = { itemsFor = function(key) return key == "v" and vitamins or key == "p" and potions or nil end }
+local posters = { 62, 63, 64, 65, 66, 67, 68, 69, 70 }
+local Marts = { itemsFor = function(key)
+  if key == "d" then return posters, { items = posters, martType = "DECOR2" } end
+  return key == "v" and vitamins or key == "p" and potions or nil
+end }
 local on = true
 EvoShop.install({
   Marts = Marts, Map = {}, regions = {
@@ -16,6 +20,7 @@ EvoShop.install({
 }, function() return on end)
 check(#Marts.itemsFor("v") == 18 and #vitamins == 6, "Hoenn: twelve more, and the game's list untouched")
 check(Marts.itemsFor("p") == potions and Marts.itemsFor("x") == nil, "the other clerks as they were")
+check(Marts.itemsFor("d") == posters, "decorations with the numbers of the vitamins are no vitamins")
 id = "kanto"
 check(#Marts.itemsFor("v") == 14, "Kanto: without the stones Celadon already sells")
 id = nil
