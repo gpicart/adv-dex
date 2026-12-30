@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With TRADE EVOS on beside the next A Tale Across the Sea, the counter of decorations in CELADON's DEPT. STORE sells its posters and mats. It opened a shop of vitamins and evolution items in their place.
+
 ## 1.2.0 (2026-12-28)
 
 - A NOTEBOOK or a DARK CASE you have not collected yet comes from the next gym leader you beat, in any game, and no longer from the professor alone. The Pokedex says THE NEXT GYM LEADER HAS A GIFT.
