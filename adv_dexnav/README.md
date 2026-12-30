@@ -30,6 +30,8 @@ It lists what the map's tables give: not Feebas's own tiles, outbreaks, roaming 
 
 With DEXNAV CALL on, A on the card starts a battle with that Pokemon, at one of the levels shown, as often as you like. You have to be where it is met, and the card's foot says what is missing: on foot for the grass, caves and buildings, surfing for the water, facing the water with that rod in the bag, or facing a rock with Rock Smash and its badge.
 
+Where Advance Scaling's WILD SCALING evolves the ones that live on the map, SELECT on the card calls the **base**: the one that lives there, at the raised level but not evolved. It is the small one at the top of the card.
+
 ## The chain
 
 With DEXNAV CHAIN on, beat or catch the same species again and again on one map, called or not, and the next one is better. Running away, losing, another species or leaving the map ends the chain; the card shows it.
@@ -47,7 +49,7 @@ The rolls are made at the game's odds. With [Advance Shiny](https://github.com/g
 ## With other mods
 
 - **Advance Wild**: its guests are listed too, and with TIME OF DAY on a sun or a moon marks who comes out more at the hour on view, with the shares of the hour.
-- **Advance Challenge**: WILD SCALING raises the one you call like any other, and a chain's egg move and IVs stay on the raised one. The DexNav shows the levels before the raise.
+- **Advance Challenge**: WILD SCALING raises the one you call like any other, and a chain's egg move and IVs stay on the raised one. The DexNav shows the Pokemon you will fight, evolved and at their raised levels, with a small picture of the one that lives there on the card. Both count on the same chain. It needs the Advance Scaling of the Advance Challenge after 1.2.0; with an older one it shows the map's own.
 - **Advance Moves**: the types it shows are its own, Fairy included.
 
 - **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: it works on the maps of both, with each one's guests and rocks.

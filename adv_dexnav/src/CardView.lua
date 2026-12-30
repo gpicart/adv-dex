@@ -40,7 +40,7 @@ end
 
 -- The chain's count and what it gives, lit once reached.
 local function chain(ui, view, row)
-  local count = view.chain(row.species)
+  local count = view.chain(row.lives or row.species)
   if not count then return end
   ui.text("CHAIN x" .. count, X, 79, count > 0 and ui.INK or ui.GREY, true)
   for i, mark in ipairs(view.marks) do
@@ -48,6 +48,19 @@ local function chain(ui, view, row)
     ui.box(lit and ui.GREEN or ui.EDGE, x, 80, 23, 12, 2)
     ui.text(mark[1], x + 12 - math.floor(ui.width(mark[1], true) / 2), 79, lit and ui.WHITE or ui.GREY, true)
   end
+end
+
+-- The one it evolved from by WILD SCALING, and SELECT, that calls it.
+local function base(ui, view, row)
+  if not row.base then return end
+  ui.frame(ui.EDGE, ui.PANEL, 170, 22, 64, 30)
+  ui.icon(row.base, 168, 19, view.state(row.base) == "unseen")
+  local callable = view.calls() and not view.refusal
+  if view.calls() then
+    ui.box(callable and ui.GREEN or ui.EDGE, 197, 25, 34, 12, 2)
+    ui.text("SELECT", 214 - math.floor(ui.width("SELECT", true) / 2), 24, callable and ui.WHITE or ui.GREY, true)
+  end
+  ui.text("BASE", 214 - math.floor(ui.width("BASE", true) / 2), view.calls() and 37 or 30, ui.INK, true)
 end
 
 local function who(ui, view, row)
@@ -64,6 +77,7 @@ local function who(ui, view, row)
     ui.drawing(view.icons.HOURS[row.side], 224 - ui.width(text, true), 70)
   end
   if row.guest then ui.textTo(234, "GUEST: ADDED BY WILD", 54, ui.ORANGE) end
+  base(ui, view, row)
   chain(ui, view, row)
 end
 

@@ -77,11 +77,14 @@ local function readRefusal(m, env, view)
 end
 
 -- A on the card: the battle, when calls are on and nothing stands in the way.
-local function call(m, env, view)
-  if not env.calls() then return end
+-- SELECT: with the one it evolved from (`base`), when there is one.
+local function call(m, env, view, base)
+  if not env.calls() or base and not select(2, view.cursor:at()).base then return end
   if view.refusal then return env.sound("SE_FAILURE") end
   env.sound("SE_SELECT")
-  env.fight(DexNav.LAYER, m.Call.encounter(rowNow(m, view), env.random))
+  local row = rowNow(m, view)
+  local encounter = base and row.base and m.Call.base or m.Call.encounter
+  env.fight(DexNav.LAYER, encounter(row, env.random))
 end
 
 -- SELECT: the next part of the day, to look at; the game's hour stays.
@@ -128,6 +131,7 @@ function DexNav.screen(m, env, held)
     if held and input:wasPressed("select") then return end
     held = false
     if input:wasPressed("a") and screen.card then return call(m, env, screen.view) end
+    if input:wasPressed("select") and screen.card then return call(m, env, screen.view, true) end
     if not screen.card and areaButton(m, env, screen.view, input) then
       return env.sound("SE_SELECT")
     end

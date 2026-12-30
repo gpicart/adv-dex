@@ -19,7 +19,8 @@ local MODULES = {
   "shared.Paint",
   "shared.Places", "shared.Screens", "shared.SeenWild", "shared.ShinyRoll", "shared.Ways", "shared.WildLink",
   "shared.Regions",
-  "Options", "Cursor", "AreaView", "CardView", "DexNav", "Call", "Field", "Chain", "ChainShiny", "PokeNav", "Select",
+  "Options", "Cursor", "AreaView", "CardView", "DexNav", "Call", "Scaled", "Field", "Chain", "ChainShiny", "PokeNav",
+  "Select",
 }
 
 -- What the steps below share: `mod`, the modules `m`, `option(key)`,
@@ -55,11 +56,21 @@ local function addMap(app, env, parts)
     return Ways.of(header, app.wild.guests(header), app.m["shared.Areas"], app.wild.guestOdds(),
       Ways.landOf(def and tonumber(def.mapType)), mark)
   end
+  -- As WILD SCALING, when it is there and on, sends them to a battle.
+  local function scaled(ways, header)
+    local scaling = app.find("adv_scaling")
+    local raise = header and scaling and scaling.wildPreview and scaling.wildPreview(header)
+    return app.m.Scaled.ways(ways, raise or nil, Ways.byShare)
+  end
   -- `hour`: one of env.parts(), or nil for the game's own.
   function env.ways(hour)
     local lists = app.mapHours.of(Map.current)
-    if lists then return MapHours.ways(lists, hour or lists.now, waysOf) end
-    return waysOf(Places.wildTable(parts, Map.current), app.wild.marker(Map.current, hour or true))
+    if lists then
+      hour = hour or lists.now
+      return scaled(MapHours.ways(lists, hour, waysOf), lists.tables[hour])
+    end
+    local header = Places.wildTable(parts, Map.current)
+    return scaled(waysOf(header, app.wild.marker(Map.current, hour or true)), header)
   end
   -- The part of the day it is, nil without a clock, and those there are.
   function env.hour()
@@ -184,12 +195,13 @@ end
 local function newTests(app)
   local tests = {}
   if not (app.dexNav and app.chain) then return tests end
-  -- The species of this map, by the DexNav.
+  -- The species that live on this map, by the DexNav.
   function tests.species()
     local out, seen = {}, {}
     for _, way in ipairs(app.dexNav.env.ways()) do
       for _, row in ipairs(way.rows) do
-        if not seen[row.species] then out[#out + 1], seen[row.species] = row.species, true end
+        local species = row.lives or row.species
+        if not seen[species] then out[#out + 1], seen[species] = species, true end
       end
     end
     return out
