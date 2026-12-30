@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With WILD SCALING on, from the next Advance Challenge, the DexNav shows the wild Pokemon you will fight: evolved and at their raised levels. It showed a MAREEP where a FLAAFFY came out. On the card SELECT calls its base, the MAREEP, at the raised level.
 - With TRADE EVOS on beside the next A Tale Across the Sea, the counter of decorations in CELADON's DEPT. STORE sells its posters and mats. It opened a shop of vitamins and evolution items in their place.
 
 ## 1.2.0 (2026-12-28)

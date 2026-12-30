@@ -16,23 +16,25 @@ local function addSlots(found, slots, area, weight, guest)
     if slot then
       local row = found.by[slot.species]
       if not row then
-        row = { species = slot.species, share = 0, min = slot.minLevel, max = slot.maxLevel, guest = guest }
+        row = { species = slot.species, share = 0, min = slot.minLevel, max = slot.maxLevel, guest = guest,
+          slots = {} }
         found.by[slot.species], found.list[#found.list + 1] = row, row
       end
       row.share = row.share + odds * weight
+      row.slots[#row.slots + 1] = { min = slot.minLevel, max = slot.maxLevel, odds = odds * weight }
       row.min, row.max = math.min(row.min, slot.minLevel), math.max(row.max, slot.maxLevel)
     end
   end
 end
 
 -- The likeliest first; the lower number breaks a tie.
-local function byShare(a, b)
+function Ways.byShare(a, b)
   if math.abs(a.share - b.share) > 1e-6 then return a.share > b.share end
   return a.species < b.species
 end
 
 -- A map's ways as { key, label, rows = { { species, share (of 100), min, max,
--- guest } ... } }.
+-- guest, slots } ... } }, `slots` being { min, max, odds } for each it has.
 --   header     the game's table for the map, nil for none;
 --   guests     its guests' slots by field, nil for none;
 --   areas      shared/Areas.lua;
@@ -48,7 +50,7 @@ function Ways.of(header, guests, areas, guestOdds, land, mark)
       addSlots(found, native, area, mine and 1 - 1 / guestOdds or 1, false)
       if mine then addSlots(found, mine, area, 1 / guestOdds, true) end
       if mark then mark(area.key, found.list) end
-      table.sort(found.list, byShare)
+      table.sort(found.list, Ways.byShare)
       local key = area.key == "land" and land or area.key
       out[#out + 1] = { key = key, label = Ways.LABELS[key], rows = found.list }
     end

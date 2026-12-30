@@ -110,6 +110,22 @@ press(screen, "b")
 press(screen, "select")
 check(view.hour == "morning", "and around")
 
+-- With WILD SCALING, a row that evolved: SELECT on the card calls its base.
+function env.ways()
+  local row = { species = 2, share = 100, min = 24, max = 24, lives = 1, base = 1,
+    rolls = { { species = 1, level = 14, weight = 100 } } }
+  return { { key = "land", label = "GRASS", rows = { row } } }
+end
+screen, fought = m.DexNav.screen(m, env), nil
+press(screen, "a")
+press(screen, "select")
+check(fought and fought.species == 1 and fought.level == 14 and fought.keepSpecies, "SELECT on the card: the base")
+press(screen, "a")
+check(fought.species == 1 and not fought.keepSpecies, "A: the one that evolves")
+fought, calls = nil, false
+press(screen, "select")
+check(fought == nil, "nothing with DEXNAV CALL off")
+
 -- The sun and the moon in the area, only at their own hour.
 local mark = require(SRC .. "AreaView").mark
 local HOURS = { morning = 1, day = 2, night = 3 }
