@@ -97,12 +97,12 @@ Raikou, Entei and Suicune roam one after the other, on REGION and NATIONAL: the 
 
 The Pokedex's AREA page shows the spots of the tables. A change of WILD counts from the next map.
 
-## Kanto and Hoenn in one game
+## Several regions in one game
 
-With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) each region has what is written here for its own game: its guests, its legendaries, its sailor, each waiting for that region's badges and League. What lives in the other region is left to it, because you can sail there:
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) each region has what is written here for its own game: its guests, its legendaries, its sailor, each waiting for that region's badges and League. What lives in another region is left to it, because you can sail there:
 
 - With WILD on NATIONAL, the guests of Hoenn's maps are Johto's species and not Kanto's 151, and those of Kanto's maps are Johto's and not Hoenn's. The others come as often as they do without it. One save still reaches the 386.
-- Articuno, Zapdos, Moltres, Mewtwo and Mew are only in Kanto; Regirock, Regice, Registeel, Latias, Latios, Jirachi, Groudon, Kyogre, Rayquaza and Deoxys only in Hoenn. Celebi waits in both, until you catch one.
+- Articuno, Zapdos, Moltres, Mewtwo and Mew are only in Kanto; Regirock, Regice, Registeel, Latias, Latios, Jirachi, Groudon, Kyogre, Rayquaza and Deoxys only in Hoenn. Celebi waits in both, until you catch one; with Johto open it waits in neither, because the GS Ball brings it to Ilex Forest.
 - The Mystic Ticket is Vermilion's sailor's and the Aurora Ticket Lilycove's. Raikou, Entei and Suicune stand on Hoenn's map with WILD on NATIONAL; in Kanto they roam one after the other, along Kanto's routes.
 
 ## With other mods
