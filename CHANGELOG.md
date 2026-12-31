@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-12-31)
 
-- With WILD SCALING on, from the next Advance Challenge, the DexNav shows the wild Pokemon you will fight: evolved and at their raised levels. It showed a MAREEP where a FLAAFFY came out. On the card SELECT calls its base, the MAREEP, at the raised level.
-- With TRADE EVOS on beside the next A Tale Across the Sea, the counter of decorations in CELADON's DEPT. STORE sells its posters and mats. It opened a shop of vitamins and evolution items in their place.
+- With WILD SCALING on, from Advance Challenge 1.3.0, the DexNav shows the wild Pokemon you will fight: evolved and at their raised levels. It showed a MAREEP where a FLAAFFY came out. On the card SELECT calls its base, the MAREEP, at the raised level.
+- With TRADE EVOS on beside A Tale Across the Sea, the counter of decorations in CELADON's DEPT. STORE sells its posters and mats. It opened a shop of vitamins and evolution items in their place.
+- In the Johto of A Tale Across the Sea 0.12.0, SELECT inside the DexNav goes through the morning, the day and the night, each with its own list, as Oddish in Ilex Forest, who comes only at night. A half sun is the morning's mark. Whoever does not come at this hour cannot be called.
+- Johto's gym leaders give the NOTEBOOK and the DARK CASE for the new Pokedex, as those of Kanto and Hoenn do, and PROF. ELM keeps what did not fit in the bag.
+- With the Johto of A Tale Across the Sea, Celebi waits no more in Petalburg Woods or Viridian Forest: it comes to Ilex Forest with the GS BALL. Without Johto both are where they were, and one you caught stays yours.
+- TIME OF DAY leaves alone the maps of Johto, which have a list for each hour.
+- With TRADE EVOS on, the vitamin clerk of GOLDENROD's DEPT. STORE leaves the evolution stones to the clerk of the stones, as LILYCOVE's does.
 
 ## 1.2.0 (2026-12-28)
 

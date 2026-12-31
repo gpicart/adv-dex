@@ -46,7 +46,7 @@ These are optional:
 - [Advance Moves](https://github.com/gpicart/adv-moves): newer moves. The Pokedex shows them too.
 - [Advance Challenge](https://github.com/gpicart/adv-challenge): difficulty options. Its level scaling also works on the added wild Pokemon.
 - [Advance Day](https://github.com/gpicart/adv-day): day and night. FireRed and LeafGreen need it for the day and night Pokemon.
-- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in the same save.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto, Hoenn and Johto in the same save.
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 

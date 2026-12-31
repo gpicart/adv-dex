@@ -49,10 +49,10 @@ The rolls are made at the game's odds. With [Advance Shiny](https://github.com/g
 ## With other mods
 
 - **Advance Wild**: its guests are listed too, and with TIME OF DAY on a sun or a moon marks who comes out more at the hour on view, with the shares of the hour.
-- **Advance Challenge**: WILD SCALING raises the one you call like any other, and a chain's egg move and IVs stay on the raised one. The DexNav shows the Pokemon you will fight, evolved and at their raised levels, with a small picture of the one that lives there on the card. Both count on the same chain. It needs the Advance Scaling of the Advance Challenge after 1.2.0; with an older one it shows the map's own.
+- **Advance Challenge**: WILD SCALING raises the one you call like any other, and a chain's egg move and IVs stay on the raised one. The DexNav shows the Pokemon you will fight, evolved and at their raised levels, with a small picture of the one that lives there on the card. Both count on the same chain. It needs the Advance Scaling of Advance Challenge 1.3.0 or later; with an older one it shows the map's own.
 - **Advance Moves**: the types it shows are its own, Fairy included.
 
-- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto and Hoenn in one game: it works on the maps of both, with each one's guests and rocks.
+- **[A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea)**, Kanto, Hoenn and Johto in one game: it works on the maps of the three, with each one's guests and rocks. Johto has a list of its own for the morning, the day and the night, also without Advance Wild: SELECT goes through the three, and whoever does not come at this hour cannot be called.
 
 None of them is needed. Other mods read the options with `mod.find("adv_dexnav").exports.option(key)`: `dexnav`, `dexnavCall` and `dexnavChain`.
 
